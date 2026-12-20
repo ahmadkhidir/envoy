@@ -34,7 +34,8 @@ class EnvoyApiException implements Exception {
   String toString() => 'EnvoyApiException($statusCode, $code, $message)';
 }
 
-/// Operations screens 01 and 04 call (C-001..C-016, C-052).
+/// Operations screens 01, 02, 03, 04, 06, 07, 08 call
+/// (C-001..C-023, C-028, C-031, C-032..C-047, C-052).
 abstract class EnvoyApi {
   /// Account id of the signed-in owner, once known (C-001 / C-004).
   String? get currentAccountId;
@@ -68,4 +69,76 @@ abstract class EnvoyApi {
     UpdateFriendGroupRequest request,
   );
   Future<SafetyReport> createSafetyReport(CreateSafetyReportRequest request);
+  Future<UpdateCurrentAccountResponse> updateMe(
+    UpdateCurrentAccountRequest request,
+  );
+
+  // Owner sessions and messages (C-017..C-022, FEAT-003).
+  Future<List<OwnerSession>> listOwnerSessions();
+  Future<OwnerSession> createOwnerSession();
+  Future<OwnerSession> getOwnerSession(String ownerSessionId);
+  Future<List<SessionMessage>> listSessionMessages(String ownerSessionId);
+  Future<SessionMessage> sendSessionMessage(String ownerSessionId, String body);
+  Future<List<SessionMessage>> searchOwnerSession(
+    String ownerSessionId,
+    String query,
+  );
+
+  // Friend-thread proposal and joining (C-023, C-024, C-028, C-031,
+  // FEAT-003/FEAT-004). C-024/C-031 are called from screen 03's
+  // add-participant proposal card.
+  Future<FriendThread> createFriendThread(CreateFriendThreadRequest request);
+  Future<List<FriendThread>> listFriendThreads();
+  Future<ThreadParticipant> recordJoiningDecision(
+    String friendThreadId,
+    ThreadParticipantJoiningStatus joiningStatus,
+  );
+  Future<ThreadParticipant> addThreadParticipant(
+    String friendThreadId,
+    String accountId,
+  );
+
+  // Agent controls: policy, response design, spend limit via C-005
+  // (C-032..C-036, FEAT-006).
+  Future<List<PolicyRule>> listPolicyRules();
+  Future<PolicyRule> createPolicyRule(CreatePolicyRuleRequest request);
+  Future<PolicyRule> updatePolicyRule(
+    String policyRuleId,
+    UpdatePolicyRuleRequest request,
+  );
+  Future<ResponseDesign> getResponseDesign();
+  Future<ResponseDesign> putResponseDesign(String instructionText);
+
+  // Confirmed memory (C-037..C-040, FEAT-010).
+  Future<List<ConfirmedMemory>> listConfirmedMemory();
+  Future<ConfirmedMemory> createConfirmedMemory(
+    CreateConfirmedMemoryRequest request,
+  );
+  Future<ConfirmedMemory> updateConfirmedMemory(
+    String confirmedMemoryId,
+    UpdateConfirmedMemoryRequest request,
+  );
+  Future<void> deleteConfirmedMemory(String confirmedMemoryId);
+
+  // Approvals (C-041..C-043, FEAT-007).
+  Future<List<ApprovalRequest>> listApprovalRequests({
+    ApprovalRequestStatus? status,
+  });
+  Future<ApprovalRequest> getApprovalRequest(String approvalRequestId);
+  Future<ApprovalRequest> recordApprovalDecision(
+    String approvalRequestId,
+    ApprovalRequestStatus status,
+  );
+
+  // Connected accounts (C-044..C-046, FEAT-006/FEAT-008) and the
+  // execution-result read (C-047).
+  Future<List<ListConnectedAccountsResponseItem>> listConnectedAccounts();
+  Future<ConnectConnectedAccountResponse> connectConnectedAccount(
+    ConnectedAccountProvider provider,
+    String authorizationCode,
+  );
+  Future<DisconnectConnectedAccountResponse> disconnectConnectedAccount(
+    String connectedAccountId,
+  );
+  Future<List<ListConnectedActionsResponseItem>> listConnectedActions();
 }

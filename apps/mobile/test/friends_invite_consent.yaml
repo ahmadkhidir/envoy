@@ -1,16 +1,17 @@
 # Maestro friend invite/consent flow (issue #26, screen 04,
-# FEAT-002). Preconditions: the Core Service is running with the
-# mock provider opted in locally (AUTH_MOCK_PROVIDER=true,
-# NODE_ENV=development) and the app was built with a dev provider
-# token, e.g.
-#   flutter run --dart-define=ENVOY_PROVIDER_ACCESS_TOKEN=dev-provider-token
-# Two accounts are seeded server-side: the signed-in owner and a
-# friend at alex@example.com who has already consented.
+# FEAT-002). Preconditions: Firebase project configuration is
+# present in this build (owner ran `flutterfire configure` in
+# apps/mobile, ADR-005; no mock provider remains) with an
+# email/password account for the owner, and the Core Service is
+# running. Two accounts are seeded server-side: the signed-in
+# owner and a friend at alex@example.com who has already consented.
 appId: com.example.mobile
 ---
 - launchApp
 - tapOn: "Email address"
 - inputText: "elena@vance.studio"
+- tapOn: "Password"
+- inputText: "correct horse battery"
 - tapOn: "Continue"
 - assertVisible: "Your personal agent is ready."
 - tapOn: "Enter Owner Sessions"

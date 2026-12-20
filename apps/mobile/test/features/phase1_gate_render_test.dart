@@ -29,8 +29,11 @@ void _setSurface(WidgetTester tester, double width, Brightness brightness) {
   });
 }
 
-Widget _signInApp(FakeEnvoyApi api, {bool online = true}) =>
-    EnvoyApp(api: api, connectivity: FakeConnectivity(online));
+Widget _signInApp(FakeEnvoyApi api, {bool online = true}) => EnvoyApp(
+  api: api,
+  connectivity: FakeConnectivity(online),
+  tokenProvider: FakeProviderAccessTokenProvider(),
+);
 
 Widget _friendsApp(FakeEnvoyApi api) => EnvoyApp(
   api: api,
@@ -97,6 +100,10 @@ void main() {
         find.byKey(const ValueKey('sign-in-email')),
         'elena@vance.studio',
       );
+      await tester.enterText(
+        find.byKey(const ValueKey('sign-in-password')),
+        'correct horse battery',
+      );
       await tester.tap(find.text(AppStrings.continueAction));
       await tester.pump();
 
@@ -124,6 +131,10 @@ void main() {
       await tester.enterText(
         find.byKey(const ValueKey('sign-in-email')),
         'elena@vance.studio',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('sign-in-password')),
+        'correct horse battery',
       );
       await tester.tap(find.text(AppStrings.continueAction));
       await tester.pumpAndSettle();

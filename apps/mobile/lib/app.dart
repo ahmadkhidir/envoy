@@ -29,7 +29,8 @@ class EnvoyApp extends StatefulWidget {
   final String? initialRoute;
 
   /// Overrides for tests/previews; production uses the providers'
-  /// defaults (Dio client, secure-backed session, defined token).
+  /// defaults (Dio client, secure-backed session, real Firebase
+  /// Auth token provider per ADR-005).
   final EnvoyApi? api;
   final ProviderAccessTokenProvider? tokenProvider;
   final ConnectivityChecker? connectivity;

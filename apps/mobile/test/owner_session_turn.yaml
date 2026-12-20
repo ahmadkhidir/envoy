@@ -1,0 +1,24 @@
+# Maestro owner-session turn flow (issue #46, screen 03, FEAT-003).
+# Preconditions: Firebase project configuration is present in this
+# build (owner ran `flutterfire configure` in apps/mobile) with an
+# email/password account for the owner, and the Core Service
+# (issue #44) is running with the model gateway configured so the
+# agent reply lands via C-020 polling. Without Firebase config the
+# app shows the setup-error state instead (by design, ADR-005).
+appId: com.example.mobile
+---
+- launchApp
+- tapOn: "Email address"
+- inputText: "elena@vance.studio"
+- tapOn: "Password"
+- inputText: "correct horse battery"
+- tapOn: "Continue"
+- assertVisible: "Your personal agent is ready."
+- tapOn: "Enter Owner Sessions"
+- assertVisible: "Your sessions"
+- tapOn: "New session"
+- assertVisible: "State a goal"
+- tapOn: "Message your personal agent"
+- inputText: "Plan a picnic with Maya on Sunday"
+- tapOn: "Send"
+- assertVisible: "Your personal agent"

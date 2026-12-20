@@ -1,10 +1,14 @@
 // Screen 01: Sign In — route `/sign-in` (docs/Envoy/screens/01-sign-in.md).
 // Visual Focus: Sign-in form. Composition follows Stitch screen 01:
 // brandmark header, the first-personal-agent-route illustration above
-// the form, provisioning pill, and footer disclosure. Auth and
-// provisioning state live in `authSessionProvider` (C-001 + C-006,
-// FEAT-001; ADR-004) — this widget owns only the email draft and
-// the device-offline probe.
+// the form, provisioning pill, and footer disclosure. Real Firebase
+// Auth (email/password and Google via firebase_auth + google_sign_in,
+// ADR-005): the Firebase ID token is exchanged on C-001, then C-006
+// provisions exactly one agent (FEAT-001). When this build has no
+// Firebase project configuration, the form shows the setup-error
+// state and both actions stay disabled — never a fake success.
+// Auth state lives in `authSessionProvider` (ADR-004); this widget
+// owns only the credential drafts and the device-offline probe.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,9 +29,12 @@ class SignInScreen extends ConsumerStatefulWidget {
 
 class _SignInScreenState extends ConsumerState<SignInScreen> {
   final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
   bool _deviceOffline = false;
   bool _submittedOnce = false;
+  bool _lastWasGoogle = false;
   String? _validationError;
+  String? _passwordValidationError;
 
   static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -40,6 +47,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   void dispose() {
     _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
@@ -49,26 +57,62 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     setState(() => _deviceOffline = true);
   }
 
-  void _submit() {
+  bool get _firebaseReady => ref.read(tokenProviderProvider).isConfigured;
+
+  void _submitEmail() {
     final auth = ref.read(authSessionProvider).value;
     if (auth?.status == AuthStatus.submitting) return;
     if (auth?.status == AuthStatus.signedIn && _submittedOnce) return;
-    if (_deviceOffline) return;
+    if (_deviceOffline || !_firebaseReady) return;
     final email = _emailController.text.trim();
     if (!_emailPattern.hasMatch(email)) {
       setState(() => _validationError = AppStrings.invalidEmail);
       return;
     }
+    if (_passwordController.text.isEmpty) {
+      setState(() {
+        _passwordValidationError = AppStrings.passwordHint;
+        _validationError = null;
+      });
+      return;
+    }
     setState(() {
       _validationError = null;
+      _passwordValidationError = null;
       _submittedOnce = true;
+      _lastWasGoogle = false;
     });
-    ref.read(authSessionProvider.notifier).signIn(email);
+    ref
+        .read(authSessionProvider.notifier)
+        .signInWithEmail(email, _passwordController.text);
+  }
+
+  void _submitGoogle() {
+    final auth = ref.read(authSessionProvider).value;
+    if (auth?.status == AuthStatus.submitting) return;
+    if (auth?.status == AuthStatus.signedIn && _submittedOnce) return;
+    if (_deviceOffline || !_firebaseReady) return;
+    setState(() {
+      _validationError = null;
+      _passwordValidationError = null;
+      _submittedOnce = true;
+      _lastWasGoogle = true;
+    });
+    ref.read(authSessionProvider.notifier).signInWithGoogle();
   }
 
   void _retry() {
     setState(() => _submittedOnce = true);
-    ref.read(authSessionProvider.notifier).signIn(_emailController.text.trim());
+    if (_lastWasGoogle) {
+      ref.read(authSessionProvider.notifier).signInWithGoogle();
+    } else {
+      ref
+          .read(authSessionProvider.notifier)
+          .signInWithEmail(
+            _emailController.text.trim(),
+            _passwordController.text,
+          );
+    }
   }
 
   @override
@@ -81,6 +125,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final submitting = authState.status == AuthStatus.submitting;
     final succeeded = _submittedOnce && authState.status == AuthStatus.signedIn;
     final offline = _deviceOffline || authState.status == AuthStatus.offline;
+    final setupError =
+        authState.status == AuthStatus.setupError || !_firebaseReady;
     final errorMessage = authState.status == AuthStatus.error
         ? authState.message
         : null;
@@ -88,7 +134,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       colors,
       submitting: submitting,
       succeeded: succeeded,
-      error: authState.status == AuthStatus.error,
+      error: authState.status == AuthStatus.error || setupError,
       offline: offline,
     );
 
@@ -170,6 +216,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     ),
                   ),
                   const SizedBox(height: EnvoySpacing.space4),
+                  if (setupError) ...[
+                    InlineFeedback(
+                      kind: InlineFeedbackKind.error,
+                      message:
+                          authState.message ?? AppStrings.firebaseSetupRequired,
+                    ),
+                    const SizedBox(height: EnvoySpacing.space4),
+                  ],
                   if (offline) ...[
                     InlineFeedback(
                       kind: InlineFeedbackKind.warning,
@@ -206,17 +260,35 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         TextField(
                           key: const ValueKey('sign-in-email'),
                           controller: _emailController,
-                          enabled: !submitting && !succeeded,
+                          enabled: !submitting && !succeeded && !setupError,
                           keyboardType: TextInputType.emailAddress,
                           autocorrect: false,
-                          textInputAction: TextInputAction.done,
-                          onSubmitted: (_) => _submit(),
+                          textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
                             labelText: AppStrings.emailLabel,
                             hintText: AppStrings.emailPlaceholder,
                             errorText: _validationError,
                             prefixIcon: const Icon(
                               Icons.mail_outline,
+                              size: EnvoySpacing.iconSm,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: EnvoySpacing.space3),
+                        TextField(
+                          key: const ValueKey('sign-in-password'),
+                          controller: _passwordController,
+                          enabled: !submitting && !succeeded && !setupError,
+                          obscureText: true,
+                          autocorrect: false,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => _submitEmail(),
+                          decoration: InputDecoration(
+                            labelText: AppStrings.passwordLabel,
+                            hintText: AppStrings.passwordHint,
+                            errorText: _passwordValidationError,
+                            prefixIcon: const Icon(
+                              Icons.lock_outline,
                               size: EnvoySpacing.iconSm,
                             ),
                           ),
@@ -247,7 +319,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                           ),
                         ] else ...[
                           FilledButton(
-                            onPressed: (submitting || offline) ? null : _submit,
+                            onPressed: (submitting || offline || setupError)
+                                ? null
+                                : _submitEmail,
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -281,6 +355,47 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                               ],
                             ),
                           ),
+                          const SizedBox(height: EnvoySpacing.space2),
+                          OutlinedButton(
+                            onPressed: (submitting || offline || setupError)
+                                ? null
+                                : _submitGoogle,
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(
+                                EnvoySpacing.controlTouchMin,
+                                EnvoySpacing.controlPrimary,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  EnvoyRadii.md,
+                                ),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.account_circle_outlined,
+                                  size: EnvoySpacing.iconSm,
+                                ),
+                                const SizedBox(width: EnvoySpacing.space2),
+                                const Flexible(
+                                  child: Text(
+                                    AppStrings.continueWithGoogle,
+                                    overflow: TextOverflow.ellipsis,
+                                    softWrap: false,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (setupError) ...[
+                            const SizedBox(height: EnvoySpacing.space3),
+                            Text(
+                              AppStrings.firebaseSetupBody,
+                              style: textTheme.bodySmall,
+                            ),
+                          ],
                           if (errorMessage != null) ...[
                             const SizedBox(height: EnvoySpacing.space4),
                             InlineFeedback(

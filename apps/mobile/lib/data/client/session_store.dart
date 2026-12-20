@@ -5,7 +5,10 @@
 // session at startup. Storage failures never break sign-in: memory
 // stays authoritative for the running process.
 
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 /// Key-value seam over secure storage, so tests inject an in-memory
 /// store and production injects [FlutterSecureTokenStorage].
@@ -137,31 +140,140 @@ class SessionStore {
   }
 }
 
-/// Supplies the deferred identity provider's access token that C-001
-/// exchanges for an Envoy session. The auth provider pin is deferred
-/// (ADR-001), so production wiring lands when that ADR pins a
-/// provider; until then the defined-token provider below serves
-/// local development against the server's explicitly opted-in mock
-/// verifier (AUTH_MOCK_PROVIDER, dev/test only on the server).
-abstract class ProviderAccessTokenProvider {
-  Future<String> accessTokenFor(String email);
+/// Firebase is not configured in this build: the owner has not yet
+/// created the Firebase project / run `flutterfire configure`
+/// (ADR-005), so no project configuration files exist for the
+/// platform. Sign-in surfaces this as a setup-error state; it never
+/// falls back to a local or fake credential.
+class FirebaseNotConfiguredException implements Exception {
+  const FirebaseNotConfiguredException();
 }
 
-/// Dev/test provider: reads `ENVOY_PROVIDER_ACCESS_TOKEN` from the
-/// build defines. The default placeholder is accepted only by the
-/// server's mock verifier in development/test; a real deployment
-/// rejects it and the pinned provider replaces this class.
-class DefinedProviderAccessTokenProvider
-    implements ProviderAccessTokenProvider {
-  const DefinedProviderAccessTokenProvider({
-    this.token = const String.fromEnvironment(
-      'ENVOY_PROVIDER_ACCESS_TOKEN',
-      defaultValue: 'dev-provider-token',
-    ),
-  });
+/// Result of a successful identity-provider sign-in: the verified
+/// email and the Firebase ID token exchanged on C-001 as
+/// `providerAccessToken` (ADR-005).
+class ProviderSignIn {
+  const ProviderSignIn({required this.email, required this.idToken});
 
-  final String token;
+  final String email;
+  final String idToken;
+}
+
+/// Seam over the Firebase Auth SDKs (firebase_auth + google_sign_in,
+/// ADR-005). Production uses [PluginFirebaseAuthGateway]; tests
+/// inject a fake at this boundary. No production code path accepts
+/// a locally invented token.
+abstract class FirebaseAuthGateway {
+  /// True once Firebase.initializeApp found project configuration.
+  bool get isConfigured;
+
+  Future<ProviderSignIn> signInWithEmail(String email, String password);
+
+  /// Returns null when the owner cancels the Google account picker.
+  Future<ProviderSignIn?> signInWithGoogle();
+}
+
+/// Real Firebase Auth gateway: email/password via
+/// [FirebaseAuth.signInWithEmailAndPassword] and Google via
+/// `google_sign_in` + [GoogleAuthProvider.credential]; both resolve
+/// to a Firebase ID token for C-001 (ADR-005, FEAT-001).
+class PluginFirebaseAuthGateway implements FirebaseAuthGateway {
+  PluginFirebaseAuthGateway({
+    FirebaseAuth? auth,
+    GoogleSignIn? googleSignIn,
+    String? googleServerClientId,
+  }) : _auth = auth ?? FirebaseAuth.instance,
+       _google = googleSignIn ?? GoogleSignIn.instance,
+       _googleServerClientId =
+           googleServerClientId ??
+           const String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+
+  final FirebaseAuth _auth;
+  final GoogleSignIn _google;
+  final String? _googleServerClientId;
 
   @override
-  Future<String> accessTokenFor(String email) async => token;
+  bool get isConfigured => Firebase.apps.isNotEmpty;
+
+  void _requireConfigured() {
+    if (!isConfigured) throw const FirebaseNotConfiguredException();
+  }
+
+  @override
+  Future<ProviderSignIn> signInWithEmail(String email, String password) async {
+    _requireConfigured();
+    final credential = await _auth.signInWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+    final user = credential.user;
+    final idToken = await user?.getIdToken();
+    if (user == null || idToken == null) {
+      throw const FirebaseNotConfiguredException();
+    }
+    return ProviderSignIn(email: user.email ?? email, idToken: idToken);
+  }
+
+  @override
+  Future<ProviderSignIn?> signInWithGoogle() async {
+    _requireConfigured();
+    await _google.initialize(
+      serverClientId: _googleServerClientId?.isEmpty ?? true
+          ? null
+          : _googleServerClientId,
+    );
+    GoogleSignInAccount account;
+    try {
+      account = await _google.authenticate();
+    } on GoogleSignInException catch (error) {
+      if (error.code == GoogleSignInExceptionCode.canceled) return null;
+      rethrow;
+    }
+    final idToken = account.authentication.idToken;
+    if (idToken == null) return null;
+    final credential = await _auth.signInWithCredential(
+      GoogleAuthProvider.credential(idToken: idToken),
+    );
+    final user = credential.user;
+    final firebaseIdToken = await user?.getIdToken(true);
+    if (user == null || firebaseIdToken == null) {
+      throw const FirebaseNotConfiguredException();
+    }
+    return ProviderSignIn(
+      email: user.email ?? account.email,
+      idToken: firebaseIdToken,
+    );
+  }
+}
+
+/// Supplies the Firebase ID token that C-001 exchanges for an Envoy
+/// session (ADR-005). The production implementation delegates to
+/// [FirebaseAuthGateway]; the earlier defined-token dev seam is
+/// deleted — there is no mock acceptance path in app code.
+abstract class ProviderAccessTokenProvider {
+  bool get isConfigured;
+
+  Future<ProviderSignIn?> signInWithEmail(String email, String password);
+
+  /// Returns null when the owner cancels the provider picker.
+  Future<ProviderSignIn?> signInWithGoogle();
+}
+
+/// Production [ProviderAccessTokenProvider] over a
+/// [FirebaseAuthGateway].
+class FirebaseProviderAccessTokenProvider
+    implements ProviderAccessTokenProvider {
+  FirebaseProviderAccessTokenProvider(this.gateway);
+
+  final FirebaseAuthGateway gateway;
+
+  @override
+  bool get isConfigured => gateway.isConfigured;
+
+  @override
+  Future<ProviderSignIn?> signInWithEmail(String email, String password) =>
+      gateway.signInWithEmail(email, password);
+
+  @override
+  Future<ProviderSignIn?> signInWithGoogle() => gateway.signInWithGoogle();
 }

@@ -22,6 +22,7 @@ void main() {
       EnvoyApp(
         api: api,
         connectivity: const FakeConnectivity(true),
+        tokenProvider: FakeProviderAccessTokenProvider(),
         sessionStore: memorySessionStore(),
       ),
     );
@@ -34,6 +35,10 @@ void main() {
     await tester.enterText(
       find.byKey(const ValueKey('sign-in-email')),
       'elena@vance.studio',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('sign-in-password')),
+      'correct horse battery',
     );
     await tester.tap(find.text(AppStrings.continueAction));
     await tester.pumpAndSettle();

@@ -300,6 +300,18 @@ abstract final class EnvoySizes {
   static const double signInIllustrationMaxWidth = 280;
   static const double emptyIllustrationMaxWidth = 180;
   static const double contentMaxWidth = 448;
+
+  /// Agent-activity motion panel geometry (Stitch Agent Activity
+  /// Motion canvas 360x140; screen 03 working panel).
+  static const double motionPanelMaxWidth = 320;
+  static const double motionCanvasWidth = 360;
+  static const double motionAspect = 140 / 360;
+  static const double motionGlideRange = 0.04;
+  static const double motionGrowthShare = 0.45;
+  static const double motionTravelShare = 0.85;
+  static const double motionNodeScale = 1.5;
+  static const double motionHaloAlphaStart = 0.25;
+  static const double motionHaloAlphaEnd = 0.55;
 }
 
 /// Radius tokens from `branding.md` (Spacing & Sizing).
