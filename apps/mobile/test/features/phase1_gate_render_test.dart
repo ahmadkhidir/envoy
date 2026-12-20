@@ -236,7 +236,7 @@ void main() {
       await tester.pumpAndSettle();
       // Visual Focus: the friendship list owns the first view.
       expect(find.text('Maya Lin'), findsWidgets);
-      expect(find.text(AppStrings.pillMutualConsent), findsWidgets);
+      expect(find.textContaining(AppStrings.pillMutualConsent), findsWidgets);
       expect(tester.takeException(), isNull);
     });
 

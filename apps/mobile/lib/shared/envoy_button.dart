@@ -16,6 +16,8 @@ class EnvoyButton extends StatelessWidget {
     this.onPressed,
     this.variant = EnvoyButtonVariant.primary,
     this.icon,
+    this.trailingIcon,
+    this.loading = false,
     this.expand = false,
     this.semanticLabel,
   });
@@ -24,6 +26,12 @@ class EnvoyButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final EnvoyButtonVariant variant;
   final IconData? icon;
+
+  /// Trailing icon after the label (Stitch screen 01 primary arrow).
+  final IconData? trailingIcon;
+
+  /// Shows a progress indicator in the leading slot while working.
+  final bool loading;
 
   /// Stretch to the available width (card footer actions, sheets).
   final bool expand;
@@ -101,7 +109,17 @@ class EnvoyButton extends StatelessWidget {
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (icon != null) ...[
+        if (loading) ...[
+          SizedBox(
+            width: EnvoySpacing.iconSm,
+            height: EnvoySpacing.iconSm,
+            child: CircularProgressIndicator(
+              strokeWidth: EnvoyFocus.ringWidth,
+              color: foreground,
+            ),
+          ),
+          const SizedBox(width: EnvoySpacing.space2),
+        ] else if (icon != null) ...[
           Icon(icon, size: EnvoySpacing.iconSm, color: foreground),
           const SizedBox(width: EnvoySpacing.space2),
         ],
@@ -113,6 +131,10 @@ class EnvoyButton extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
         ),
+        if (trailingIcon != null && !loading) ...[
+          const SizedBox(width: EnvoySpacing.space2),
+          Icon(trailingIcon, size: EnvoySpacing.iconSm, color: foreground),
+        ],
       ],
     );
 

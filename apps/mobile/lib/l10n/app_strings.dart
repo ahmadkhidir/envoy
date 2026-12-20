@@ -51,6 +51,7 @@ abstract final class AppStrings {
       'provisioned for your account.';
   static const String continueToAgentControls = 'Continue to Agent Controls';
   static const String enterOwnerSessions = 'Enter Owner Sessions';
+  static const String previewAgentControls = 'Preview Agent Controls';
   static const String signInFooterDisclosure =
       'US & EU launch · Every agent message is always disclosed as '
       'an agent.';
@@ -100,6 +101,9 @@ abstract final class AppStrings {
 
   // Invite (C-009)
   static const String inviteHeading = 'Invite a friend';
+  static const String inviteSheetCaption =
+      'Send an invitation to a mutual friend by their exact email '
+      'address.';
   static const String inviteEmailLabel = 'Friend\'s email address';
   static const String inviteEmailHint =
       'Enter your mutual friend\'s exact email address. '
@@ -202,9 +206,52 @@ abstract final class AppStrings {
       '$friend blocked this connection. Personal agent contact '
       'is stopped.';
 
+  // Friend threads list on Screen 04 (C-024/C-028; FEAT-004). The
+  // list shows every thread where the owner's personal agent is
+  // invited or joined, with purpose, joining state, and negotiation
+  // state.
+  static const String friendThreadsHeading = 'Friend threads';
+  static const String friendThreadsLoading = 'Loading your friend threads…';
+  static const String friendThreadsLoadError =
+      'Your friend threads couldn\'t load. Your friends are unchanged.';
+  static const String friendThreadsEmptyHeading = 'No friend threads yet';
+  static const String friendThreadsEmptyBody =
+      'State a goal in an Owner Session to propose a first friend '
+      'thread.';
+  static const String threadInvitedPill = 'Invited';
+  static const String threadJoinedPill = 'Joined';
+  static const String threadClosedPill = 'Closed';
+  static const String threadDeclinedPill = 'Declined';
+  static const String threadProposedLabel = 'Waiting to join';
+  static const String threadConfirmedLabel = 'Confirmed';
+  static const String threadNeedsApprovalLabel = 'Approval needed';
+  static const String threadBlockedLabel = 'Blocked';
+  static const String reviewJoiningAction = 'Review joining';
+  static const String openFriendThreadAction = 'Open friend thread';
+  static const String threadJoinPill = 'Friend thread consent';
+  static const String threadJoinHeading = 'Confirm your agent joining';
+  static const String threadJoinBody =
+      'Only your personal agent joins this thread. Each friend '
+      'confirms their own personal agent separately.';
+  static const String threadJoinPurposeLabel = 'Thread purpose';
+  static const String threadJoinAgentsLabel = 'Invited personal agents';
+  static const String threadJoinSelfAgent = 'Your personal agent';
+  static const String confirmThreadJoinAction = 'Confirm joining';
+  static const String declineThreadJoinAction = 'Decline joining';
+  static const String threadJoinBusy = 'Recording…';
+  static const String threadJoinError =
+      'Your joining decision didn\'t save. Nothing changed — try again.';
+  static const String threadJoinOffline =
+      'You\'re offline. Joining is paused until you reconnect.';
+  static const String threadJoined =
+      'Joined the friend thread. Your personal agent will join the '
+      'conversation.';
+  static const String threadDeclined =
+      'Declined joining. Your personal agent will not join this thread.';
+
   // Friend groups (C-013, C-014, C-016)
   static const String groupsHeading = 'Friend groups';
-  static const String groupsScopeNote = 'Used in Agent Controls';
+  static const String groupsScopeNote = 'Used in Controls';
   static const String groupsEmptyHeading = 'No friend groups yet';
   static const String groupsEmptyBody =
       'Create your first friend group from consenting mutual friends.';
@@ -300,6 +347,7 @@ abstract final class AppStrings {
   // Firebase setup (ADR-005): shown when this build has no Firebase
   // project configuration. Sign-in never falls back to a fake token.
   static const String passwordLabel = 'Password';
+  static const String passwordPlaceholder = 'Your password';
   static const String passwordHint = 'Enter your account password';
   static const String continueWithGoogle = 'Continue with Google';
   static const String googleCancelled =

@@ -20,6 +20,8 @@ class EnvoyCard extends StatefulWidget {
     this.padding,
     this.onTap,
     this.highlighted = false,
+    this.borderColor,
+    this.borderOpacity,
     this.semanticLabel,
   });
 
@@ -27,6 +29,12 @@ class EnvoyCard extends StatefulWidget {
   final EnvoyCardVariant variant;
   final EdgeInsetsGeometry? padding;
   final VoidCallback? onTap;
+
+  /// Overrides the variant's border colour for screens whose Stitch
+  /// composition declares a specific accent (for example the
+  /// lagoon-500/60 action-card border on screen 04).
+  final Color? borderColor;
+  final double? borderOpacity;
 
   /// Interactive cards can use the selected state from the DS sheet
   /// (primary-container fill, lagoon-300 border).
@@ -52,7 +60,11 @@ class _EnvoyCardState extends State<EnvoyCard> {
         : colors.surfaceVariant;
 
     final Color borderColor;
-    if (interactive) {
+    if (widget.borderColor != null) {
+      borderColor = widget.borderOpacity == null
+          ? widget.borderColor!
+          : widget.borderColor!.withValues(alpha: widget.borderOpacity!);
+    } else if (interactive) {
       if (_hovered) {
         borderColor = colors.lagoon500;
       } else if (widget.highlighted) {

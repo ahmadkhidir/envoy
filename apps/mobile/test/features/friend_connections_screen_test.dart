@@ -1,12 +1,15 @@
-// Screen 04 state-transition tests (issues #26, #38, FEAT-002/
-// FEAT-011): empty state carries the invite in-card; unknown-email
-// invite creates nothing; consent response moves a friendship to
-// awaiting; group save sends members; block confirmations and
-// sheet errors keep prior state until the server confirms. The
-// offline/error states are distinct (screen 04 states table): an
-// offline initial load shows only the offline notice, an online
-// load failure only the error card, and going offline after
-// load keeps the cached list readable with actions paused.
+// Screen 04 state-transition tests (issues #26, #38, #61, FEAT-002/
+// FEAT-004/FEAT-011): empty state carries the illustration and the
+// invite action opens the Stitch invite sheet; unknown-email invite
+// creates nothing; consent response moves a friendship to active;
+// group save sends members; block confirmations and sheet errors
+// keep prior state until the server confirms; the friend-thread
+// cards open join confirmation and record only the acting owner's
+// C-028 decision. The offline/error states are distinct (screen 04
+// states table): an offline initial load shows only the offline
+// notice, an online load failure only the error card, and going
+// offline after load keeps the cached list readable with actions
+// paused.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -59,6 +62,27 @@ Future<void> _loadRealFonts() async {
 }
 
 const _inviteKey = ValueKey('invite-email');
+const _inviteHeaderKey = ValueKey('invite-friend-header');
+const _inviteSubmitKey = ValueKey('invite-submit');
+
+Future<void> _openInviteSheet(WidgetTester tester) async {
+  await tester.tap(find.byKey(_inviteHeaderKey));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _submitInvite(WidgetTester tester, String email) async {
+  await tester.enterText(find.byKey(_inviteKey), email);
+  await tester.tap(find.byKey(_inviteSubmitKey));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _closeInviteSheet(WidgetTester tester) async {
+  await tester.tap(find.text(AppStrings.cancelAction));
+  await tester.pumpAndSettle();
+}
+
+bool _inviteEnabled(WidgetTester tester) =>
+    tester.widget<EnvoyButton>(find.byKey(_inviteHeaderKey)).onPressed != null;
 
 ListFriendshipsResponseItem _pendingMine() => FakeEnvoyApi.friendship(
   id: 'fs-jordan',
@@ -77,10 +101,25 @@ ListFriendshipsResponseItem _active() => FakeEnvoyApi.friendship(
   status: 'active',
 );
 
+FriendThread _thread({
+  String id = 'thread-1',
+  String purpose = 'Saturday Marin Headlands hike',
+  FriendThreadStatus status = FriendThreadStatus.pending,
+  FriendThreadNegotiationStatus negotiation =
+      FriendThreadNegotiationStatus.proposed,
+}) => FriendThread(
+  id: id,
+  purpose: purpose,
+  status: status,
+  negotiationStatus: negotiation,
+  createdAt: DateTime.utc(2026, 12, 20),
+  updatedAt: DateTime.utc(2026, 12, 20),
+);
+
 void main() {
   setUpAll(_loadRealFonts);
 
-  testWidgets('empty state shows illustration with invite in-card', (
+  testWidgets('empty state shows illustration and invite action opens sheet', (
     tester,
   ) async {
     final api = FakeEnvoyApi();
@@ -88,8 +127,15 @@ void main() {
 
     expect(find.byType(EnvoyAssetImage), findsOneWidget);
     expect(find.text(AppStrings.friendsEmptyHeading), findsOneWidget);
-    expect(find.byKey(_inviteKey), findsOneWidget);
+    expect(find.byKey(_inviteHeaderKey), findsOneWidget);
+    expect(find.text(AppStrings.friendThreadsEmptyHeading), findsOneWidget);
     expect(find.text(AppStrings.groupsEmptyHeading), findsOneWidget);
+
+    await _openInviteSheet(tester);
+    expect(find.byKey(_inviteKey), findsOneWidget);
+    expect(find.text(AppStrings.inviteHeading), findsOneWidget);
+    await _closeInviteSheet(tester);
+    expect(find.byKey(_inviteKey), findsNothing);
   });
 
   testWidgets('populated rows render counterpart display names (#34)', (
@@ -120,13 +166,14 @@ void main() {
       );
     await _pump(tester, api);
 
-    await tester.enterText(find.byKey(_inviteKey), 'nobody@example.com');
-    await tester.tap(find.text(AppStrings.inviteAction));
-    await tester.pumpAndSettle();
+    await _openInviteSheet(tester);
+    await _submitInvite(tester, 'nobody@example.com');
 
     expect(find.text(AppStrings.inviteNoAccount), findsOneWidget);
     expect(api.friendships, isEmpty);
     expect(find.text(AppStrings.friendsEmptyHeading), findsOneWidget);
+    await _closeInviteSheet(tester);
+    expect(find.byKey(_inviteKey), findsNothing);
   });
 
   testWidgets('successful invite lands in awaiting-consent notice', (
@@ -135,10 +182,10 @@ void main() {
     final api = FakeEnvoyApi();
     await _pump(tester, api);
 
-    await tester.enterText(find.byKey(_inviteKey), 'alex@example.com');
-    await tester.tap(find.text(AppStrings.inviteAction));
-    await tester.pumpAndSettle();
+    await _openInviteSheet(tester);
+    await _submitInvite(tester, 'alex@example.com');
 
+    expect(find.byKey(_inviteKey), findsNothing);
     expect(find.text(AppStrings.inviteSent), findsOneWidget);
     expect(find.text(AppStrings.awaitingHeading), findsOneWidget);
     expect(api.invitedEmails, ['alex@example.com']);
@@ -156,8 +203,12 @@ void main() {
       ('fs-jordan', FriendshipAccountAConsentStatus.consented),
     ]);
     expect(find.text(AppStrings.consentRecorded), findsOneWidget);
-    // The other side had already consented, so this activates.
-    expect(find.text(AppStrings.pillMutualConsent), findsOneWidget);
+    // The other side had already consented, so this activates and
+    // the connected row's caption owns the consent state.
+    expect(
+      find.text(AppStrings.mutualConsentCaption('Jordan Kim')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('declining consent shows declined state, no contact', (
@@ -245,6 +296,30 @@ void main() {
     expect(find.text(AppStrings.pillBlocked), findsWidgets);
   });
 
+  testWidgets('withdraw sheet confirm sends C-011 withdrawn', (tester) async {
+    final api = FakeEnvoyApi(friendships: [_active()]);
+    await _pump(tester, api);
+
+    await tester.tap(
+      find.byTooltip('${AppStrings.manageFriendSemantics} Maya Lin'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.withdrawAgentConsent));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(AppStrings.withdrawConfirmBody('Maya Lin')),
+      findsOneWidget,
+    );
+    await tester.tap(find.text(AppStrings.confirmWithdraw));
+    await tester.pumpAndSettle();
+
+    expect(api.consentResponses, [
+      ('fs-maya', FriendshipAccountAConsentStatus.withdrawn),
+    ]);
+    expect(find.text(AppStrings.consentWithdrawn), findsOneWidget);
+    expect(find.text(AppStrings.pillWithdrawn), findsOneWidget);
+  });
+
   testWidgets('block failure stays in sheet with retry; row unchanged', (
     tester,
   ) async {
@@ -272,7 +347,7 @@ void main() {
 
     expect(find.text(AppStrings.sheetError), findsOneWidget);
     // Prior server state unchanged in the UI.
-    expect(find.text(AppStrings.pillMutualConsent), findsWidgets);
+    expect(find.textContaining(AppStrings.pillMutualConsent), findsWidgets);
 
     await tester.tap(find.text(AppStrings.confirmBlock));
     await tester.pumpAndSettle();
@@ -348,9 +423,10 @@ void main() {
     expect(find.text(AppStrings.friendsOfflineBanner), findsNothing);
     expect(find.text('Jordan Kim'), findsOneWidget);
 
-    await tester.enterText(find.byKey(_inviteKey), 'alex@example.com');
-    await tester.tap(find.text(AppStrings.inviteAction));
-    await tester.pumpAndSettle();
+    await _openInviteSheet(tester);
+    await _submitInvite(tester, 'alex@example.com');
+    expect(find.text(AppStrings.inviteGenericError), findsOneWidget);
+    await _closeInviteSheet(tester);
 
     expect(find.text(AppStrings.friendsOfflineBanner), findsOneWidget);
     expect(find.text(AppStrings.friendsLoadError), findsNothing);
@@ -358,10 +434,7 @@ void main() {
     expect(find.text('Jordan Kim'), findsOneWidget);
     expect(find.text('Maya Lin'), findsWidgets);
     // Invite and consent actions are paused while offline.
-    final invite = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, AppStrings.inviteAction),
-    );
-    expect(invite.onPressed, isNull);
+    expect(_inviteEnabled(tester), isFalse);
     final respond = tester.widget<FilledButton>(
       find.widgetWithText(FilledButton, AppStrings.respondAction),
     );
@@ -380,19 +453,12 @@ void main() {
       ..inviteFailures.add(const EnvoyOfflineException());
     await _pump(tester, api);
 
-    await tester.enterText(find.byKey(_inviteKey), 'alex@example.com');
-    await tester.tap(find.text(AppStrings.inviteAction));
-    await tester.pumpAndSettle();
+    await _openInviteSheet(tester);
+    await _submitInvite(tester, 'alex@example.com');
+    await _closeInviteSheet(tester);
 
     expect(find.text(AppStrings.friendsOfflineBanner), findsOneWidget);
-    expect(
-      tester
-          .widget<FilledButton>(
-            find.widgetWithText(FilledButton, AppStrings.inviteAction),
-          )
-          .onPressed,
-      isNull,
-    );
+    expect(_inviteEnabled(tester), isFalse);
     expect(
       tester
           .widget<FilledButton>(
@@ -404,7 +470,10 @@ void main() {
 
     // Connectivity recovered: the sole banner Retry reloads.
     final bannerRetry = find.descendant(
-      of: find.widgetWithText(InlineFeedback, AppStrings.friendsOfflineBanner),
+      of: find.widgetWithText(
+        EnvoyFeedbackStrip,
+        AppStrings.friendsOfflineBanner,
+      ),
       matching: find.text(AppStrings.retryAction),
     );
     expect(bannerRetry, findsOneWidget);
@@ -415,14 +484,7 @@ void main() {
     expect(find.text(AppStrings.friendsLoadError), findsNothing);
     expect(find.text('Jordan Kim'), findsOneWidget);
     expect(find.text('Maya Lin'), findsWidgets);
-    expect(
-      tester
-          .widget<FilledButton>(
-            find.widgetWithText(FilledButton, AppStrings.inviteAction),
-          )
-          .onPressed,
-      isNotNull,
-    );
+    expect(_inviteEnabled(tester), isTrue);
     expect(
       tester
           .widget<FilledButton>(
@@ -447,9 +509,9 @@ void main() {
       ..inviteFailures.add(const EnvoyOfflineException());
     await _pump(tester, api);
 
-    await tester.enterText(find.byKey(_inviteKey), 'alex@example.com');
-    await tester.tap(find.text(AppStrings.inviteAction));
-    await tester.pumpAndSettle();
+    await _openInviteSheet(tester);
+    await _submitInvite(tester, 'alex@example.com');
+    await _closeInviteSheet(tester);
     expect(find.text(AppStrings.friendsOfflineBanner), findsOneWidget);
 
     // The reload itself now fails offline (both lists).
@@ -457,7 +519,10 @@ void main() {
       ..listFriendshipsPersistentError = const EnvoyOfflineException()
       ..listFriendGroupsPersistentError = const EnvoyOfflineException();
     final bannerRetry = find.descendant(
-      of: find.widgetWithText(InlineFeedback, AppStrings.friendsOfflineBanner),
+      of: find.widgetWithText(
+        EnvoyFeedbackStrip,
+        AppStrings.friendsOfflineBanner,
+      ),
       matching: find.text(AppStrings.retryAction),
     );
     await tester.tap(bannerRetry);
@@ -468,14 +533,7 @@ void main() {
     // Prior rows stay readable; actions stay paused.
     expect(find.text('Jordan Kim'), findsOneWidget);
     expect(find.text('Maya Lin'), findsWidgets);
-    expect(
-      tester
-          .widget<FilledButton>(
-            find.widgetWithText(FilledButton, AppStrings.inviteAction),
-          )
-          .onPressed,
-      isNull,
-    );
+    expect(_inviteEnabled(tester), isFalse);
     expect(
       tester
           .widget<FilledButton>(
@@ -494,14 +552,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.friendsOfflineBanner), findsNothing);
-    expect(
-      tester
-          .widget<FilledButton>(
-            find.widgetWithText(FilledButton, AppStrings.inviteAction),
-          )
-          .onPressed,
-      isNotNull,
-    );
+    expect(_inviteEnabled(tester), isTrue);
     expect(
       tester
           .widget<FilledButton>(
@@ -513,8 +564,162 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // ---- Friend threads (C-024/C-028, FEAT-004, issue #61) ------------
+
+  testWidgets('friend thread card confirms joining via C-028', (tester) async {
+    final api = FakeEnvoyApi(friendships: [_active()])
+      ..friendThreads = [_thread()];
+    await _pump(tester, api, size: const Size(390, 2400));
+
+    expect(find.text(AppStrings.friendThreadsHeading), findsOneWidget);
+    expect(find.text('Saturday Marin Headlands hike'), findsOneWidget);
+    expect(find.text(AppStrings.threadInvitedPill), findsOneWidget);
+    expect(find.text(AppStrings.threadProposedLabel), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.reviewJoiningAction));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.threadJoinHeading), findsOneWidget);
+    expect(find.text(AppStrings.threadJoinPurposeLabel), findsOneWidget);
+    expect(find.text(AppStrings.threadJoinSelfAgent), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.confirmThreadJoinAction));
+    await tester.pumpAndSettle();
+
+    expect(api.joiningDecisions, [
+      ('thread-1', ThreadParticipantJoiningStatus.confirmed),
+    ]);
+    expect(find.text(AppStrings.threadJoinHeading), findsNothing);
+    expect(find.text(AppStrings.threadJoined), findsOneWidget);
+    expect(find.text(AppStrings.threadJoinedPill), findsOneWidget);
+    expect(find.text(AppStrings.openFriendThreadAction), findsOneWidget);
+    expect(find.text(AppStrings.reviewJoiningAction), findsNothing);
+  });
+
+  testWidgets('friend thread card declines joining via C-028', (tester) async {
+    final api = FakeEnvoyApi(friendships: [_active()])
+      ..friendThreads = [_thread()];
+    await _pump(tester, api, size: const Size(390, 2400));
+
+    await tester.tap(find.text(AppStrings.reviewJoiningAction));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.declineThreadJoinAction));
+    await tester.pumpAndSettle();
+
+    expect(api.joiningDecisions, [
+      ('thread-1', ThreadParticipantJoiningStatus.declined),
+    ]);
+    expect(find.text(AppStrings.threadDeclined), findsOneWidget);
+    expect(find.text(AppStrings.threadDeclinedPill), findsOneWidget);
+    expect(find.text(AppStrings.reviewJoiningAction), findsNothing);
+  });
+
+  testWidgets('join confirmation failure stays unjoined and retries', (
+    tester,
+  ) async {
+    final api = FakeEnvoyApi(friendships: [_active()])
+      ..friendThreads = [_thread()]
+      ..threadFailures.add(
+        const EnvoyApiException(
+          statusCode: 500,
+          code: 'internal',
+          message: 'boom',
+        ),
+      );
+    await _pump(tester, api, size: const Size(390, 2400));
+
+    await tester.tap(find.text(AppStrings.reviewJoiningAction));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.confirmThreadJoinAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.threadJoinError), findsOneWidget);
+    expect(find.text(AppStrings.openFriendThreadAction), findsNothing);
+
+    await tester.tap(find.text(AppStrings.retryAction));
+    await tester.pumpAndSettle();
+
+    expect(api.joiningDecisions, [
+      ('thread-1', ThreadParticipantJoiningStatus.confirmed),
+      ('thread-1', ThreadParticipantJoiningStatus.confirmed),
+    ]);
+    expect(find.text(AppStrings.threadJoined), findsOneWidget);
+    expect(find.text(AppStrings.openFriendThreadAction), findsOneWidget);
+  });
+
+  testWidgets('join confirmation offline disables confirm until reconnect', (
+    tester,
+  ) async {
+    final api = FakeEnvoyApi(friendships: [_active()])
+      ..friendThreads = [_thread()]
+      ..threadFailures.add(const EnvoyOfflineException());
+    await _pump(tester, api, size: const Size(390, 2400));
+
+    await tester.tap(find.text(AppStrings.reviewJoiningAction));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.confirmThreadJoinAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.threadJoinOffline), findsWidgets);
+    expect(find.text(AppStrings.threadJoinedPill), findsNothing);
+    final confirm = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, AppStrings.confirmThreadJoinAction),
+    );
+    expect(confirm.onPressed, isNull);
+
+    await tester.tap(find.byTooltip(AppStrings.cancelJoiningAction));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.reviewJoiningAction), findsOneWidget);
+    expect(find.text(AppStrings.openFriendThreadAction), findsNothing);
+  });
+
+  testWidgets('joined friend thread card opens the thread route', (
+    tester,
+  ) async {
+    final api = FakeEnvoyApi(friendships: [_active()])
+      ..friendThreads = [
+        _thread(
+          id: 'thread-42',
+          purpose: 'Friday dinner at Flour + Water',
+          status: FriendThreadStatus.active,
+          negotiation: FriendThreadNegotiationStatus.needsApproval,
+        ),
+      ];
+    await _pump(tester, api, size: const Size(390, 2400));
+
+    expect(find.text(AppStrings.threadJoinedPill), findsOneWidget);
+    expect(find.text(AppStrings.threadNeedsApprovalLabel), findsOneWidget);
+    await tester.tap(find.text(AppStrings.openFriendThreadAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.threadTitle), findsWidgets);
+  });
+
+  testWidgets('friend threads load failure offers retry then empty prompt', (
+    tester,
+  ) async {
+    final api = FakeEnvoyApi(friendships: [_active()])
+      ..listFriendThreadsPersistentError = const EnvoyApiException(
+        statusCode: 500,
+        code: 'internal',
+        message: 'boom',
+      );
+    await _pump(tester, api, size: const Size(390, 2200));
+
+    expect(find.text(AppStrings.friendThreadsLoadError), findsOneWidget);
+    expect(find.text(AppStrings.friendThreadsEmptyHeading), findsNothing);
+
+    api.listFriendThreadsPersistentError = null;
+    await tester.tap(find.text(AppStrings.retryAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.friendThreadsLoadError), findsNothing);
+    expect(find.text(AppStrings.friendThreadsEmptyHeading), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('fits 320px populated without overflow', (tester) async {
-    final api = FakeEnvoyApi(friendships: [_pendingMine(), _active()]);
+    final api = FakeEnvoyApi(friendships: [_pendingMine(), _active()])
+      ..friendThreads = [_thread()];
     // True 320px width: the pumped surface is 320 wide, not the
     // helper's 390 default (#38 correcting the mislabeled test).
     await _pump(tester, api, size: const Size(320, 1600));
