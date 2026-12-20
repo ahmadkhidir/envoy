@@ -95,6 +95,12 @@ class FakeEnvoyApi implements EnvoyApi {
   /// When true, sendSessionMessage records the owner turn but the
   /// agent reply lands only via [releaseAgentReply] (working panel).
   bool holdAgentReply = false;
+
+  /// Timestamp stamped on owner turns from [sendSessionMessage];
+  /// defaults to the shared fixture instant. Screenshot goldens pin
+  /// a local wall-clock value so the rendered bubble time is
+  /// identical in every host timezone (issue #54).
+  DateTime? sentMessageCreatedAt;
   final List<String> sentBodies = [];
   final List<CreateFriendThreadRequest> threadRequests = [];
   final List<(String, ThreadParticipantJoiningStatus)> joiningDecisions = [];
@@ -654,7 +660,7 @@ class FakeEnvoyApi implements EnvoyApi {
       sessionId: ownerSessionId,
       senderKind: 'owner',
       body: body,
-      createdAt: _now,
+      createdAt: sentMessageCreatedAt ?? _now,
     );
     final list = sessionMessages.putIfAbsent(ownerSessionId, () => []);
     list.add(owner);
