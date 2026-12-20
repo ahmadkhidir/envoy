@@ -1,0 +1,100 @@
+<svg viewBox="0 0 360 140" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Personal agent working, route connecting to next message area">
+  <style>
+    .glide-scene {
+      animation: camera-glide 4.2s cubic-bezier(0.2, 0, 0, 1) infinite;
+      transform-origin: 180px 70px;
+      transform-box: view-box;
+    }
+    .route-grow {
+      stroke-dasharray: 180;
+      stroke-dashoffset: 180;
+      animation: route-loop 4.2s cubic-bezier(0.2, 0, 0, 1) infinite;
+    }
+    .pointer-drop {
+      stroke-dasharray: 44;
+      stroke-dashoffset: 44;
+      animation: pointer-loop 4.2s cubic-bezier(0.2, 0, 0, 1) infinite;
+    }
+    .node-left {
+      animation: node-pulse-left 4.2s cubic-bezier(0.2, 0, 0, 1) infinite;
+      transform-origin: 76px 56px;
+      transform-box: view-box;
+    }
+    .node-right {
+      animation: node-pulse-right 4.2s cubic-bezier(0.2, 0, 0, 1) infinite;
+      transform-origin: 284px 56px;
+      transform-box: view-box;
+    }
+    .node-center {
+      animation: node-settle-center 4.2s cubic-bezier(0.2, 0, 0, 1) infinite;
+      transform-origin: 180px 56px;
+      transform-box: view-box;
+    }
+    @keyframes camera-glide {
+      0%, 100% { transform: scale(1); }
+      45%, 70% { transform: scale(1.045); }
+    }
+    @keyframes route-loop {
+      0% { stroke-dashoffset: 180; opacity: 0.35; }
+      38% { stroke-dashoffset: 0; opacity: 1; }
+      72% { stroke-dashoffset: 0; opacity: 1; }
+      92%, 100% { stroke-dashoffset: -180; opacity: 0.25; }
+    }
+    @keyframes pointer-loop {
+      0%, 35% { stroke-dashoffset: 44; opacity: 0; }
+      55%, 78% { stroke-dashoffset: 0; opacity: 1; }
+      94%, 100% { stroke-dashoffset: 0; opacity: 0; }
+    }
+    @keyframes node-pulse-left {
+      0%, 100% { transform: scale(1); }
+      20% { transform: scale(1.12); }
+      50%, 75% { transform: scale(1); }
+    }
+    @keyframes node-pulse-right {
+      0%, 25%, 100% { transform: scale(1); }
+      42% { transform: scale(1.12); }
+      65%, 80% { transform: scale(1); }
+    }
+    @keyframes node-settle-center {
+      0%, 30% { transform: scale(0.7); opacity: 0.35; }
+      48%, 74% { transform: scale(1.08); opacity: 1; }
+      92%, 100% { transform: scale(0.7); opacity: 0.35; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .glide-scene,
+      .route-grow,
+      .pointer-drop,
+      .node-left,
+      .node-right,
+      .node-center {
+        animation: none;
+        stroke-dashoffset: 0;
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+  <g class="glide-scene">
+    <!-- Ambient route track -->
+    <path d="M76 56 C120 26, 144 86, 180 56 C216 26, 240 86, 284 56" stroke="#8FA39B" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round"></path>
+    <!-- Animated growing lagoon route -->
+    <path class="route-grow" d="M76 56 C120 26, 144 86, 180 56 C216 26, 240 86, 284 56" stroke="#06B6D4" stroke-width="5" stroke-linecap="round"></path>
+    <!-- Pointer route down to next message area -->
+    <path class="pointer-drop" d="M180 68 L180 112 M171 103 L180 113 L189 103" stroke="#06B6D4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
+    <!-- Left agent node -->
+    <g class="node-left">
+      <circle cx="76" cy="56" r="14" fill="#22D3EE" stroke="#155E75" stroke-width="2"></circle>
+      <circle cx="76" cy="56" r="5" fill="#083344"></circle>
+    </g>
+    <!-- Center coordination node -->
+    <g class="node-center">
+      <circle cx="180" cy="56" r="11" fill="#06B6D4" stroke="#155E75" stroke-width="2"></circle>
+      <circle cx="180" cy="56" r="4" fill="#083344"></circle>
+    </g>
+    <!-- Right agent node -->
+    <g class="node-right">
+      <circle cx="284" cy="56" r="14" fill="#22D3EE" stroke="#155E75" stroke-width="2"></circle>
+      <circle cx="284" cy="56" r="5" fill="#083344"></circle>
+    </g>
+  </g>
+</svg>

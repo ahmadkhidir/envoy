@@ -80,8 +80,8 @@ Flat geometric-organic vector illustration in a 180x110 horizontal frame, transp
 
 | Slot | File | Status |
 |---|---|---|
-| master | no-confirmed-memory-route/master.svg | Pending |
-| dark | no-confirmed-memory-route/dark.svg | Pending |
+| master | no-confirmed-memory-route/master.svg | Done |
+| dark | no-confirmed-memory-route/dark.svg | Done |
 
 ## no-approval-requests-route — Illustration
 
@@ -97,8 +97,8 @@ Flat geometric-organic vector illustration on a 180 by 110 landscape canvas, tra
 
 | Slot | File | Status |
 |---|---|---|
-| master | no-approval-requests-route/master.svg | Pending |
-| dark | no-approval-requests-route/dark.svg | Pending |
+| master | no-approval-requests-route/master.svg | Done |
+| dark | no-approval-requests-route/dark.svg | Done |
 
 ## no-action-log-route — Illustration
 
@@ -133,5 +133,5 @@ Extract the existing animated SVG described below without redesign. Animated SVG
 
 | Slot | File | Status |
 |---|---|---|
-| master | agent-activity-motion/master.svg | Pending |
-| dark | agent-activity-motion/dark.svg | Pending |
+| master | agent-activity-motion/master.svg | Done |
+| dark | agent-activity-motion/dark.svg | Done |
