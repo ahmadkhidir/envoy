@@ -36,8 +36,10 @@ and fonts.
 Prerequisites: Node 24 LTS (the root `package.json` pins pnpm 9.15.9 via `packageManager`, so
 Corepack picks it up), Flutter on the stable channel (CI pins 3.50.3, the version the baseline
 was verified with), and Docker for the local PostgreSQL used by the server and the boot smoke
-check. Copy [`.env.example`](.env.example) for the server's environment variables; the local
-defaults match `docker-compose.yml` and are throwaway development values only.
+check. Copy [`.env.example`](.env.example) to `.env` at the repository root — the one
+environment file for the whole workspace, loaded by both the server and the evaluation
+harness (git-ignored); the local defaults match `docker-compose.yml` and are throwaway
+development values only.
 
 Install dependencies once (the Flutter step runs in `apps/mobile`):
 

@@ -132,26 +132,20 @@ export function parseEnv(
 }
 
 /**
- * Loads a local .env file when one exists (Node's built-in loader; values
- * already present in the environment win). Missing files are ignored so
+ * Loads the repository-root `.env` when it exists (Node's built-in loader;
+ * values already present in the environment win). The root `.env` is the
+ * single environment file for the workspace; missing files are ignored so
  * deployments that inject real environment variables are unaffected.
  */
 export function loadDotEnv(): void {
   const here = dirname(fileURLToPath(import.meta.url));
-  const candidates = [
-    join(here, "..", "..", ".env"), // src/shared -> apps/server/.env; dist/shared -> apps/server/.env
-    join(process.cwd(), ".env"),
-    join(process.cwd(), "apps", "server", ".env"),
-  ];
-  for (const candidate of candidates) {
-    if (existsSync(candidate)) {
-      try {
-        process.loadEnvFile(candidate);
-      } catch {
-        // A malformed local file must surface through parseEnv, not silently pass.
-      }
-      return;
-    }
+  // src/shared and dist/shared are both four levels below the repository root.
+  const rootEnv = join(here, "..", "..", "..", "..", ".env");
+  if (!existsSync(rootEnv)) return;
+  try {
+    process.loadEnvFile(rootEnv);
+  } catch {
+    // A malformed local file must surface through parseEnv, not silently pass.
   }
 }
 

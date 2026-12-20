@@ -31,8 +31,9 @@ everything outside `Own` is read-only.
   read-only (see Discipline).
 - `test/` — harness unit tests mirroring `src/`; shared fixtures in `test/fixtures/`.
   Tests run offline against the mocked gateway only.
-- `.env.example` at the package root is the single documented source of non-secret
-  configuration. Real `.env` files and local run output under `out/` stay git-ignored and
+- The workspace root `.env` (template: root `.env.example`) is the single documented
+  environment source; the CLI loads it when present and process environment values win.
+  `.env`, package-local env files, and local run output under `out/` stay git-ignored and
   are never treated as release records.
 - Place new work by role: a new deterministic check goes in `src/scorers/` with its test
   in `test/scorers/`; new gateway behavior goes in `src/gateway/`; a new evaluation set

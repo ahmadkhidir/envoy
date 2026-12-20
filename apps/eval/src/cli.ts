@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -133,11 +134,29 @@ export function formatSummary(summary: EvalRunSummary): string[] {
   return formatGateReport(summary, EVAL_MODEL_PIN);
 }
 
+/**
+ * Loads the repository-root `.env` (the single workspace environment file)
+ * when present; values already in the process environment win. Skipped when
+ * `options.env` is injected so tests stay hermetic.
+ */
+function loadRootDotEnv(): void {
+  const here = dirname(fileURLToPath(import.meta.url));
+  // src/cli.ts and dist/cli.js are both three levels below the repository root.
+  const rootEnv = join(here, "..", "..", "..", ".env");
+  if (!existsSync(rootEnv)) return;
+  try {
+    process.loadEnvFile(rootEnv);
+  } catch {
+    // A malformed local file surfaces through the missing-variable checks.
+  }
+}
+
 export async function main(
   argv: readonly string[],
   write: (line: string) => void,
   options: CliOptions = {},
 ): Promise<number> {
+  if (options.env === undefined) loadRootDotEnv();
   const env = options.env ?? process.env;
   let casesDir = options.casesDir ?? defaultCasesDir();
   let reportOut: string | undefined;
