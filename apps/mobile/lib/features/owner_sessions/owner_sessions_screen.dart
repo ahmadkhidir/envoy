@@ -1,10 +1,15 @@
 // Screen 02: Owner Sessions — route `/sessions`
 // (docs/Envoy/screens/02-owner-sessions.md). Visual Focus: Owner
-// session list owns the screen. Wired to C-017/C-018 (FEAT-003):
-// rows open the session detail, the new-session FAB creates a
-// fresh session and navigates to it. Server state lives in
-// `ownerSessionsProvider` (ADR-004); offline keeps cached rows
-// readable with open/create paused.
+// session list owns the screen. Composition translates Stitch screen
+// 02 (project 2559229289860396007) on the #66/#61 shared shell and DS
+// primitives: app-shell header, intro line with the Memory quick
+// link, surface-variant session cards with heading/caption/body/pill
+// and chevron, inline status notice, pill New session FAB, and the
+// fixed five-tab bottom navigation with Sessions active (no invented
+// link-list navigation). Wired to C-017/C-018 (FEAT-003): rows open
+// the session detail, the FAB creates a fresh session and navigates
+// to it. Server state lives in `ownerSessionsProvider` (ADR-004);
+// offline keeps cached rows readable with open/create paused.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -77,7 +82,6 @@ class _OwnerSessionsScreenState extends ConsumerState<OwnerSessionsScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.envoyColors;
-    final textTheme = Theme.of(context).textTheme;
     final sessionsAsync = ref.watch(ownerSessionsProvider);
     final sessions = sessionsAsync.value;
     final sessionExpired =
@@ -85,138 +89,142 @@ class _OwnerSessionsScreenState extends ConsumerState<OwnerSessionsScreen> {
         (sessionsAsync.error as EnvoyApiException).isUnauthorized;
     final loadFailed = sessionsAsync.hasError && sessions == null;
     final offlineInitialLoad = loadFailed && _offline;
+    final fabEnabled =
+        !_creating &&
+        !_offline &&
+        !sessionExpired &&
+        sessionsAsync.value != null;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Row(
+    return EnvoyAppShell(
+      title: AppStrings.sessionsTitle,
+      activeTab: EnvoyShellTab.sessions,
+      fabLabel: _creating
+          ? AppStrings.sessionsCreating
+          : AppStrings.newSessionAction,
+      fabIcon: Icons.add,
+      fabEnabled: fabEnabled,
+      onFabPressed: _createAndOpen,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          EnvoySpacing.space4,
+          EnvoySpacing.space5,
+          EnvoySpacing.space4,
+          EnvoySpacing.space8 + EnvoySpacing.space6,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Brandmark(size: EnvoySpacing.iconMd),
-            SizedBox(width: EnvoySpacing.space2),
-            Text(AppStrings.sessionsTitle),
+            _introRow(colors),
+            const SizedBox(height: EnvoySpacing.space5),
+            if (_offline) ...[
+              EnvoyFeedbackStrip(
+                kind: EnvoyFeedbackKind.warning,
+                message: AppStrings.sessionsOfflineBanner,
+                onRetry: sessionsAsync.isLoading ? null : _reload,
+              ),
+              const SizedBox(height: EnvoySpacing.space4),
+            ],
+            if (_createError != null) ...[
+              EnvoyFeedbackStrip(
+                kind: EnvoyFeedbackKind.error,
+                message: _createError!,
+                onRetry: _creating ? null : _createAndOpen,
+              ),
+              const SizedBox(height: EnvoySpacing.space4),
+            ],
+            if (sessionExpired)
+              _sessionExpired(colors)
+            else if (sessionsAsync.isLoading && sessions == null)
+              _loading(colors)
+            else if (offlineInitialLoad)
+              const SizedBox.shrink()
+            else if (loadFailed)
+              EnvoyFeedbackStrip(
+                kind: EnvoyFeedbackKind.error,
+                message: AppStrings.sessionsLoadError,
+                onRetry: _reload,
+              )
+            else if (sessions != null && sessions.isEmpty)
+              _emptyCard(colors)
+            else if (sessions != null)
+              _sessionList(sessions),
+            if (!offlineInitialLoad) ...[
+              const SizedBox(height: EnvoySpacing.space5),
+              _inlineNotice(colors),
+            ],
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: (_creating || _offline || sessionExpired)
-            ? null
-            : _createAndOpen,
-        icon: _creating
-            ? SizedBox(
-                width: EnvoySpacing.iconSm,
-                height: EnvoySpacing.iconSm,
-                child: CircularProgressIndicator(
-                  strokeWidth: EnvoyFocus.ringWidth,
-                  color: colors.lagoon100,
-                ),
-              )
-            : const Icon(Icons.add, size: EnvoySpacing.iconSm),
-        label: Text(
-          _creating ? AppStrings.sessionsCreating : AppStrings.newSessionAction,
-        ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(EnvoySpacing.space4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (_offline) ...[
-                InlineFeedback(
-                  kind: InlineFeedbackKind.warning,
-                  message: AppStrings.sessionsOfflineBanner,
-                  onRetry: sessionsAsync.isLoading ? null : _reload,
-                ),
-                shellSectionGap,
-              ],
-              if (_createError != null) ...[
-                InlineFeedback(
-                  kind: InlineFeedbackKind.error,
-                  message: _createError!,
-                  onRetry: _creating ? null : _createAndOpen,
-                ),
-                shellSectionGap,
-              ],
-              if (sessionExpired)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    InlineFeedback(
-                      kind: InlineFeedbackKind.error,
-                      message: AppStrings.sessionExpired,
-                    ),
-                    const SizedBox(height: EnvoySpacing.space3),
-                    FilledButton(
-                      onPressed: () => context.go(AppRoutes.signIn),
-                      child: const Text(AppStrings.goToSignIn),
-                    ),
-                  ],
-                )
-              else if (sessionsAsync.isLoading && sessions == null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: EnvoySpacing.space8,
-                  ),
-                  child: Column(
-                    children: [
-                      CircularProgressIndicator(
-                        strokeWidth: EnvoyFocus.ringWidth,
-                        color: colors.lagoon700,
-                      ),
-                      const SizedBox(height: EnvoySpacing.space3),
-                      Text(
-                        AppStrings.sessionsLoading,
-                        style: textTheme.bodyMedium,
-                      ),
-                    ],
-                  ),
-                )
-              else if (offlineInitialLoad)
-                const SizedBox.shrink()
-              else if (loadFailed)
-                InlineFeedback(
-                  kind: InlineFeedbackKind.error,
-                  message: AppStrings.sessionsLoadError,
-                  onRetry: _reload,
-                )
-              else if (sessions != null && sessions.isEmpty)
-                _emptyCard(colors)
-              else if (sessions != null)
-                for (final session in sessions) ...[
-                  _sessionRow(session, colors),
-                  const SizedBox(height: EnvoySpacing.space3),
-                ],
-              shellSectionGap,
-              DestinationList(
-                links: const [
-                  (label: AppStrings.friendsTitle, route: AppRoutes.friends),
-                  (
-                    label: AppStrings.approvalsTitle,
-                    route: AppRoutes.approvals,
-                  ),
-                  (
-                    label: AppStrings.actionLogTitle,
-                    route: AppRoutes.actionLog,
-                  ),
-                  (
-                    label: AppStrings.agentControlsTitle,
-                    route: AppRoutes.agentControls,
-                  ),
-                  (label: AppStrings.memoryTitle, route: AppRoutes.memory),
-                ],
-              ),
-            ],
+    );
+  }
+
+  Widget _introRow(EnvoyColors colors) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Text(
+            AppStrings.sessionsIntro,
+            style: EnvoyTypography.body.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
           ),
         ),
+        const SizedBox(width: EnvoySpacing.space2),
+        EnvoyButton(
+          variant: EnvoyButtonVariant.secondary,
+          label: AppStrings.memoryTitle,
+          icon: Icons.psychology_outlined,
+          onPressed: _offline ? null : () => context.push(AppRoutes.memory),
+        ),
+      ],
+    );
+  }
+
+  Widget _loading(EnvoyColors colors) {
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: EnvoySpacing.space8),
+      child: Column(
+        children: [
+          CircularProgressIndicator(
+            strokeWidth: EnvoyFocus.ringWidth,
+            color: colors.primary,
+          ),
+          const SizedBox(height: EnvoySpacing.space3),
+          Text(AppStrings.sessionsLoading, style: textTheme.bodyMedium),
+        ],
       ),
+    );
+  }
+
+  Widget _sessionExpired(EnvoyColors colors) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const EnvoyFeedbackStrip(
+          kind: EnvoyFeedbackKind.error,
+          message: AppStrings.sessionExpired,
+        ),
+        const SizedBox(height: EnvoySpacing.space3),
+        EnvoyButton(
+          label: AppStrings.goToSignIn,
+          expand: true,
+          onPressed: () => context.go(AppRoutes.signIn),
+        ),
+      ],
     );
   }
 
   Widget _emptyCard(EnvoyColors colors) {
     final textTheme = Theme.of(context).textTheme;
     // Screen 02 empty state (docs/Envoy/screens/02-owner-sessions.md):
-    // the declared no-owner-sessions-route illustration with the
-    // new-session action.
+    // the declared no-owner-sessions-route illustration from .assets
+    // with the new-session action, preserved inside the Stitch card.
     return EnvoyCard(
+      padding: const EdgeInsets.all(EnvoySpacing.space6),
+      borderColor: colors.outline,
+      borderOpacity: EnvoyOpacity.borderStrong,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -242,96 +250,131 @@ class _OwnerSessionsScreenState extends ConsumerState<OwnerSessionsScreen> {
           Text(
             AppStrings.sessionsEmptyBody,
             textAlign: TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
+            style: EnvoyTypography.body.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: EnvoySpacing.space4),
-          FilledButton(
+          EnvoyButton(
+            label: _creating
+                ? AppStrings.sessionsCreating
+                : AppStrings.newSessionAction,
+            expand: true,
+            loading: _creating,
             onPressed: (_creating || _offline) ? null : _createAndOpen,
-            child: Text(
-              _creating
-                  ? AppStrings.sessionsCreating
-                  : AppStrings.newSessionAction,
-            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _sessionRow(OwnerSession session, EnvoyColors colors) {
-    final textTheme = Theme.of(context).textTheme;
+  Widget _sessionList(List<OwnerSession> sessions) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < sessions.length; i++) ...[
+          _sessionCard(sessions[i]),
+          if (i < sessions.length - 1)
+            const SizedBox(height: EnvoySpacing.space3),
+        ],
+      ],
+    );
+  }
+
+  Widget _sessionCard(OwnerSession session) {
+    final colors = context.envoyColors;
     final localizations = MaterialLocalizations.of(context);
     final startedDate = localizations.formatMediumDate(session.createdAt);
+    final activeDate = localizations.formatMediumDate(session.updatedAt);
     final active = session.status == OwnerSessionStatus.active;
     final enabled = !_offline && active;
-    return Material(
-      color: colors.surfaceSecondary,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(EnvoyRadii.md),
-        side: BorderSide(color: colors.border),
-      ),
-      child: InkWell(
-        onTap: enabled
-            ? () => context.push(AppRoutes.sessionDetail(session.id))
-            : null,
-        child: Padding(
-          padding: const EdgeInsets.all(EnvoySpacing.space4),
-          child: Column(
+    final body = active
+        ? AppStrings.sessionCardBodyActive
+        : AppStrings.sessionCardBodyClosed;
+
+    return EnvoyCard(
+      variant: EnvoyCardVariant.interactive,
+      onTap: enabled
+          ? () => context.push(AppRoutes.sessionDetail(session.id))
+          : null,
+      semanticLabel: enabled ? AppStrings.openSessionSemantics : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
                       AppStrings.sessionTitle,
-                      style: textTheme.labelLarge,
+                      style: EnvoyTypography.heading.copyWith(
+                        color: colors.onSurface,
+                      ),
                     ),
-                  ),
-                  StatusPill(
-                    label: active
-                        ? AppStrings.sessionActive
-                        : AppStrings.sessionClosed,
-                    icon: active
-                        ? Icons.chat_bubble_outline
-                        : Icons.lock_outline,
-                    background: active ? colors.lagoon100 : colors.neutral100,
-                    foreground: active ? colors.lagoon900 : colors.neutral900,
-                  ),
-                ],
-              ),
-              const SizedBox(height: EnvoySpacing.space1),
-              Text(
-                AppStrings.sessionStarted(startedDate),
-                style: textTheme.bodySmall,
-              ),
-              Text(
-                AppStrings.sessionLastActivity(
-                  localizations.formatMediumDate(session.updatedAt),
+                    const SizedBox(height: EnvoySpacing.space1),
+                    Text(
+                      AppStrings.sessionStarted(startedDate),
+                      style: EnvoyTypography.caption.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: EnvoySpacing.space1),
+                    Text(
+                      AppStrings.sessionLastActivity(activeDate),
+                      style: EnvoyTypography.caption.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
-                style: textTheme.bodySmall,
               ),
-              if (_offline)
-                Padding(
-                  padding: const EdgeInsets.only(top: EnvoySpacing.space2),
-                  child: Text(
-                    AppStrings.sessionsOfflineBanner,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colors.warning900,
-                    ),
-                  ),
-                )
-              else if (!active)
-                Padding(
-                  padding: const EdgeInsets.only(top: EnvoySpacing.space2),
-                  child: Text(
-                    AppStrings.sessionClosed,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                ),
+              const SizedBox(width: EnvoySpacing.space2),
+              Icon(
+                Icons.chevron_right,
+                size: EnvoySpacing.iconSm,
+                color: colors.onSurfaceVariant,
+              ),
             ],
+          ),
+          const SizedBox(height: EnvoySpacing.space2),
+          Text(
+            body,
+            style: EnvoyTypography.body.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: EnvoySpacing.space2),
+          EnvoyPill(
+            label: active ? AppStrings.sessionActive : AppStrings.sessionClosed,
+            tone: active ? EnvoyPillTone.success : EnvoyPillTone.neutral,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _inlineNotice(EnvoyColors colors) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceVariant,
+        borderRadius: BorderRadius.circular(EnvoyRadii.sm),
+        border: Border.all(
+          color: colors.outline.withValues(alpha: EnvoyOpacity.borderSubtle),
+          width: EnvoyStroke.hairline,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: EnvoySpacing.space3,
+          vertical: EnvoySpacing.space2,
+        ),
+        child: Text(
+          AppStrings.sessionsInlineNotice,
+          style: EnvoyTypography.caption.copyWith(
+            color: colors.onSurfaceVariant,
           ),
         ),
       ),

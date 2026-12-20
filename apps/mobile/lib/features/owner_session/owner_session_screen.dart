@@ -27,6 +27,9 @@ import '../../shared/agent_activity_motion.dart';
 import '../../shared/shell_scaffold.dart';
 import '../../theme/envoy_tokens.dart';
 
+const _ownerBubbleMaxWidthFactor = 0.85;
+const _agentBubbleMaxWidthFactor = 0.9;
+
 class OwnerSessionScreen extends ConsumerStatefulWidget {
   const OwnerSessionScreen({super.key, required this.sessionId});
 
@@ -305,6 +308,39 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
     return f.accountAId == myId ? f.accountBId : f.accountAId;
   }
 
+  Widget _sheetHandle(EnvoyColors colors) {
+    return Center(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.neutral300,
+          borderRadius: BorderRadius.circular(EnvoyRadii.full),
+        ),
+        child: const SizedBox(
+          width: EnvoySizes.sheetHandleWidth,
+          height: EnvoySpacing.space1,
+        ),
+      ),
+    );
+  }
+
+  Widget _sheetSurfaceBox(EnvoyColors colors, {required Widget child}) {
+    return Material(
+      color: colors.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(EnvoyRadii.md),
+        side: BorderSide(
+          color: colors.outline.withValues(alpha: EnvoyOpacity.borderSubtle),
+          width: EnvoyStroke.hairline,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(EnvoySpacing.space4),
+        child: child,
+      ),
+    );
+  }
+
   Future<void> _openJoinSheet(
     List<SessionMessage> messages,
     SessionMessage proposal,
@@ -358,6 +394,7 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
             final colors = context.envoyColors;
             final textTheme = Theme.of(context).textTheme;
             final friends = _activeFriends();
+            final offlineMessage = _joinError == AppStrings.joinSheetOffline;
             return SafeArea(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(EnvoySpacing.space5),
@@ -365,140 +402,186 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Center(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: colors.border,
-                          borderRadius: BorderRadius.circular(EnvoyRadii.full),
+                    _sheetHandle(colors),
+                    const SizedBox(height: EnvoySpacing.space4),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const EnvoyPill(
+                                label: AppStrings.joinSheetPill,
+                                tone: EnvoyPillTone.primary,
+                                icon: Icons.group_outlined,
+                              ),
+                              const SizedBox(height: EnvoySpacing.space2),
+                              Text(
+                                AppStrings.joinSheetHeading,
+                                style: textTheme.headlineMedium,
+                              ),
+                              const SizedBox(height: EnvoySpacing.space2),
+                              Text(
+                                AppStrings.joinSheetBody,
+                                style: EnvoyTypography.caption.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: EnvoySpacing.space2),
+                              Text(
+                                AppStrings.yourAgentJoinsLine,
+                                style: EnvoyTypography.caption.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        child: const SizedBox(
-                          width: EnvoySizes.sheetHandleWidth,
-                          height: EnvoySpacing.space1,
+                        const SizedBox(width: EnvoySpacing.space3),
+                        EnvoyIconButton(
+                          icon: Icons.close,
+                          semanticLabel: AppStrings.cancelJoiningAction,
+                          onPressed: _joinBusy
+                              ? null
+                              : () => Navigator.of(sheetContext).pop(),
                         ),
-                      ),
+                      ],
                     ),
                     const SizedBox(height: EnvoySpacing.space4),
-                    Text(
-                      AppStrings.joinSheetHeading,
-                      style: textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: EnvoySpacing.space2),
-                    Text(AppStrings.joinSheetBody, style: textTheme.bodySmall),
-                    const SizedBox(height: EnvoySpacing.space2),
-                    Text(
-                      AppStrings.yourAgentJoinsLine,
-                      style: textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: EnvoySpacing.space4),
-                    TextField(
-                      key: const ValueKey('join-purpose'),
-                      controller: _purpose,
-                      enabled: !_joinBusy && !_offline,
-                      autocorrect: false,
-                      decoration: InputDecoration(
-                        labelText: AppStrings.threadPurposeLabel,
+                    _sheetSurfaceBox(
+                      colors,
+                      child: EnvoyInputField(
+                        label: AppStrings.threadPurposeLabel,
+                        fieldKey: const ValueKey('join-purpose'),
+                        controller: _purpose,
+                        enabled: !_joinBusy && !_offline,
+                        autocorrect: false,
                         hintText: AppStrings.threadPurposeHint,
                         errorText: _joinPurposeError,
+                        maxLines: 2,
                       ),
                     ),
                     const SizedBox(height: EnvoySpacing.space3),
-                    Text(
-                      AppStrings.threadParticipantsLegend,
-                      style: textTheme.bodySmall,
-                    ),
-                    if (_joinParticipantsError != null)
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          top: EnvoySpacing.space1,
-                        ),
-                        child: Text(
-                          _joinParticipantsError!,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colors.danger900,
+                    _sheetSurfaceBox(
+                      colors,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppStrings.threadParticipantsLegend,
+                            style: EnvoyTypography.caption.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
                           ),
-                        ),
+                          if (_joinParticipantsError != null)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                top: EnvoySpacing.space1,
+                              ),
+                              child: Text(
+                                _joinParticipantsError!,
+                                style: EnvoyTypography.caption.copyWith(
+                                  color: colors.danger900,
+                                ),
+                              ),
+                            ),
+                          const SizedBox(height: EnvoySpacing.space2),
+                          if (friends.isEmpty)
+                            Text(
+                              AppStrings.noActiveFriendsForThread,
+                              style: EnvoyTypography.body.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            )
+                          else
+                            for (final f in friends)
+                              CheckboxListTile(
+                                value: _joinParticipants.contains(
+                                  _friendAccountId(f),
+                                ),
+                                enabled: !_joinBusy && !_offline,
+                                controlAffinity:
+                                    ListTileControlAffinity.leading,
+                                contentPadding: EdgeInsets.zero,
+                                dense: true,
+                                title: Text(
+                                  '${f.counterpartDisplayName}\'s personal agent',
+                                  style: EnvoyTypography.label.copyWith(
+                                    color: colors.onSurface,
+                                  ),
+                                ),
+                                onChanged: (checked) {
+                                  refresh(() {
+                                    final id = _friendAccountId(f);
+                                    if (checked == true) {
+                                      _joinParticipants.add(id);
+                                    } else {
+                                      _joinParticipants.remove(id);
+                                    }
+                                    _joinParticipantsError = null;
+                                  });
+                                },
+                              ),
+                        ],
                       ),
-                    const SizedBox(height: EnvoySpacing.space2),
-                    if (friends.isEmpty)
-                      Text(
-                        AppStrings.noActiveFriendsForThread,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: colors.textSecondary,
-                        ),
-                      )
-                    else
-                      for (final f in friends)
-                        CheckboxListTile(
-                          value: _joinParticipants.contains(
-                            _friendAccountId(f),
-                          ),
-                          enabled: !_joinBusy && !_offline,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          contentPadding: EdgeInsets.zero,
-                          dense: true,
-                          title: Text(
-                            '${f.counterpartDisplayName}\'s personal agent',
-                            style: textTheme.labelLarge,
-                          ),
-                          onChanged: (checked) {
-                            refresh(() {
-                              final id = _friendAccountId(f);
-                              if (checked == true) {
-                                _joinParticipants.add(id);
-                              } else {
-                                _joinParticipants.remove(id);
-                              }
-                              _joinParticipantsError = null;
-                            });
-                          },
-                        ),
-                    const SizedBox(height: EnvoySpacing.space3),
-                    if (_joinError != null) ...[
-                      InlineFeedback(
-                        kind: InlineFeedbackKind.error,
+                    ),
+                    if (_offline) ...[
+                      const SizedBox(height: EnvoySpacing.space4),
+                      const EnvoyFeedbackStrip(
+                        kind: EnvoyFeedbackKind.warning,
+                        message: AppStrings.joinSheetOffline,
+                      ),
+                    ] else if (_joinError != null && !offlineMessage) ...[
+                      const SizedBox(height: EnvoySpacing.space4),
+                      EnvoyFeedbackStrip(
+                        kind: EnvoyFeedbackKind.error,
                         message: _joinError!,
                         onRetry: _joinBusy
                             ? null
                             : () => _sendJoining(sheetContext, refresh),
                       ),
-                      const SizedBox(height: EnvoySpacing.space4),
                     ],
-                    FilledButton(
-                      onPressed: (_joinBusy || _offline)
-                          ? null
-                          : () => _sendJoining(sheetContext, refresh),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          if (_joinBusy) ...[
-                            SizedBox(
-                              width: EnvoySpacing.iconSm,
-                              height: EnvoySpacing.iconSm,
-                              child: CircularProgressIndicator(
-                                strokeWidth: EnvoyFocus.ringWidth,
-                                color: colors.lagoon100,
-                              ),
-                            ),
-                            const SizedBox(width: EnvoySpacing.space2),
+                    const SizedBox(height: EnvoySpacing.space4),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final cancel = EnvoyButton(
+                          variant: EnvoyButtonVariant.secondary,
+                          label: AppStrings.cancelJoiningAction,
+                          expand: true,
+                          onPressed: _joinBusy
+                              ? null
+                              : () => Navigator.of(sheetContext).pop(),
+                        );
+                        final confirm = EnvoyButton(
+                          label: _joinBusy
+                              ? AppStrings.joiningSending
+                              : AppStrings.confirmJoiningAction,
+                          expand: true,
+                          loading: _joinBusy,
+                          onPressed: (_joinBusy || _offline)
+                              ? null
+                              : () => _sendJoining(sheetContext, refresh),
+                        );
+                        if (constraints.maxWidth <
+                            EnvoySizes.modalMaxWidth - EnvoySpacing.space8) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              confirm,
+                              const SizedBox(height: EnvoySpacing.space2),
+                              cancel,
+                            ],
+                          );
+                        }
+                        return Row(
+                          children: [
+                            Expanded(child: cancel),
+                            const SizedBox(width: EnvoySpacing.space3),
+                            Expanded(child: confirm),
                           ],
-                          Flexible(
-                            child: Text(
-                              _joinBusy
-                                  ? AppStrings.joiningSending
-                                  : AppStrings.confirmJoiningAction,
-                              overflow: TextOverflow.ellipsis,
-                              softWrap: false,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: EnvoySpacing.space2),
-                    TextButton(
-                      onPressed: _joinBusy
-                          ? null
-                          : () => Navigator.of(sheetContext).pop(),
-                      child: const Text(AppStrings.cancelJoiningAction),
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -633,10 +716,20 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
 
   // ---- build --------------------------------------------------------
 
+  void _goBack() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.sessions);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final colors = context.envoyColors;
     if (_isNew) {
       return Scaffold(
+        backgroundColor: colors.surface,
         appBar: AppBar(title: const Text(AppStrings.newSessionTitle)),
         body: SafeArea(
           child: Padding(
@@ -646,20 +739,22 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (_offline)
-                        const InlineFeedback(
-                          kind: InlineFeedbackKind.warning,
+                        const EnvoyFeedbackStrip(
+                          kind: EnvoyFeedbackKind.warning,
                           message: AppStrings.sessionOfflineBanner,
                         ),
-                      const SizedBox(height: EnvoySpacing.space3),
-                      InlineFeedback(
-                        kind: InlineFeedbackKind.error,
+                      if (_offline) const SizedBox(height: EnvoySpacing.space3),
+                      EnvoyFeedbackStrip(
+                        kind: EnvoyFeedbackKind.error,
                         message: AppStrings.sessionCreateOnOpenError,
                         onRetry: _isNewPending ? null : _createFromNew,
                       ),
                       const SizedBox(height: EnvoySpacing.space3),
-                      FilledButton(
+                      EnvoyButton(
+                        label: AppStrings.retryCreateSession,
+                        expand: true,
+                        loading: _isNewPending,
                         onPressed: _isNewPending ? null : _createFromNew,
-                        child: const Text(AppStrings.retryCreateSession),
                       ),
                     ],
                   )
@@ -669,7 +764,7 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
                       children: [
                         CircularProgressIndicator(
                           strokeWidth: EnvoyFocus.ringWidth,
-                          color: context.envoyColors.lagoon700,
+                          color: colors.primary,
                         ),
                         const SizedBox(height: EnvoySpacing.space3),
                         Text(
@@ -684,7 +779,6 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
       );
     }
 
-    final colors = context.envoyColors;
     final textTheme = Theme.of(context).textTheme;
     final async = ref.watch(ownerSessionProvider(widget.sessionId));
     final data = async.value;
@@ -702,17 +796,13 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
     final offlineInitialLoad = loadFailed && _offline;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          data?.session == null
-              ? AppStrings.sessionTitle
-              : AppStrings.sessionTitle,
-        ),
-      ),
+      backgroundColor: colors.surface,
       body: SafeArea(
+        bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            _contextualHeader(colors),
             if (_screenMessage != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -721,8 +811,8 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
                   EnvoySpacing.space4,
                   0,
                 ),
-                child: InlineFeedback(
-                  kind: InlineFeedbackKind.success,
+                child: EnvoyFeedbackStrip(
+                  kind: EnvoyFeedbackKind.success,
                   message: _screenMessage!,
                 ),
               ),
@@ -734,73 +824,180 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
                   EnvoySpacing.space4,
                   0,
                 ),
-                child: InlineFeedback(
-                  kind: InlineFeedbackKind.warning,
+                child: EnvoyFeedbackStrip(
+                  kind: EnvoyFeedbackKind.warning,
                   message: AppStrings.sessionOfflineBanner,
                   onRetry: () => ref
                       .read(ownerSessionProvider(widget.sessionId).notifier)
                       .reload(),
                 ),
               ),
-            if (sessionExpired)
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(EnvoySpacing.space4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      InlineFeedback(
-                        kind: InlineFeedbackKind.error,
-                        message: AppStrings.sessionExpired,
-                      ),
-                      const SizedBox(height: EnvoySpacing.space3),
-                      FilledButton(
-                        onPressed: () => context.go(AppRoutes.signIn),
-                        child: const Text(AppStrings.goToSignIn),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            else if (async.isLoading && data == null)
-              Expanded(
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CircularProgressIndicator(
-                        strokeWidth: EnvoyFocus.ringWidth,
-                        color: colors.lagoon700,
-                      ),
-                      const SizedBox(height: EnvoySpacing.space3),
-                      Text(
-                        AppStrings.sessionLoading,
-                        style: textTheme.bodyMedium,
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            else if (offlineInitialLoad)
-              const Expanded(child: SizedBox.shrink())
-            else if (loadFailed)
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(EnvoySpacing.space4),
-                  child: InlineFeedback(
-                    kind: InlineFeedbackKind.error,
-                    message: AppStrings.sessionLoadError,
-                    onRetry: () =>
-                        ref.invalidate(ownerSessionProvider(widget.sessionId)),
-                  ),
-                ),
-              )
-            else if (data != null) ...[
-              Expanded(child: _messageRegion(data, colors)),
-              if (data.working) _workingPanel(colors),
+            Expanded(
+              child: sessionExpired
+                  ? _sessionExpired(colors)
+                  : async.isLoading && data == null
+                  ? _loading(colors)
+                  : offlineInitialLoad
+                  ? const SizedBox.shrink()
+                  : loadFailed
+                  ? _loadError(colors)
+                  : data != null
+                  ? _messageRegion(data, colors)
+                  : const SizedBox.shrink(),
+            ),
+            if (data != null && !sessionExpired) ...[
+              if (data.working) _workingPanel(colors, textTheme),
               _searchBar(colors),
               _composerBar(colors),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _contextualHeader(EnvoyColors colors) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(
+          bottom: BorderSide(
+            color: colors.outline.withValues(alpha: EnvoyOpacity.borderSubtle),
+            width: EnvoyStroke.hairline,
+          ),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: EnvoySpacing.space3,
+          vertical: EnvoySpacing.space3,
+        ),
+        child: Row(
+          children: [
+            EnvoyIconButton(
+              icon: Icons.arrow_back,
+              semanticLabel: AppStrings.backToSessions,
+              onPressed: _goBack,
+            ),
+            const SizedBox(width: EnvoySpacing.space2),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppStrings.sessionTitle,
+                    style: EnvoyTypography.heading.copyWith(
+                      color: colors.onSurface,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: EnvoySpacing.space1),
+                  Text(
+                    AppStrings.sessionHeaderSubtitle,
+                    style: EnvoyTypography.caption.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: EnvoySpacing.space2),
+            EnvoyIconButton(
+              icon: Icons.settings_outlined,
+              semanticLabel: AppStrings.agentControlsTitle,
+              onPressed: () => context.push(AppRoutes.agentControls),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sessionExpired(EnvoyColors colors) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(EnvoySpacing.space4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const EnvoyFeedbackStrip(
+            kind: EnvoyFeedbackKind.error,
+            message: AppStrings.sessionExpired,
+          ),
+          const SizedBox(height: EnvoySpacing.space3),
+          EnvoyButton(
+            label: AppStrings.goToSignIn,
+            expand: true,
+            onPressed: () => context.go(AppRoutes.signIn),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _loading(EnvoyColors colors) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CircularProgressIndicator(
+            strokeWidth: EnvoyFocus.ringWidth,
+            color: colors.primary,
+          ),
+          const SizedBox(height: EnvoySpacing.space3),
+          Text(
+            AppStrings.sessionLoading,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _loadError(EnvoyColors colors) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(EnvoySpacing.space4),
+      child: EnvoyFeedbackStrip(
+        kind: EnvoyFeedbackKind.error,
+        message: AppStrings.sessionLoadError,
+        onRetry: () => ref.invalidate(ownerSessionProvider(widget.sessionId)),
+      ),
+    );
+  }
+
+  Widget _scopeNotice(EnvoyColors colors) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceVariant,
+        borderRadius: BorderRadius.circular(EnvoyRadii.sm),
+        border: Border.all(
+          color: colors.outline.withValues(alpha: EnvoyOpacity.borderSubtle),
+          width: EnvoyStroke.hairline,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: EnvoySpacing.space3,
+          vertical: EnvoySpacing.space2,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.lock_outline,
+              size: EnvoySizes.pillIcon,
+              color: colors.primary,
+            ),
+            const SizedBox(width: EnvoySpacing.space2),
+            Expanded(
+              child: Text(
+                AppStrings.sessionScopeNotice,
+                style: EnvoyTypography.caption.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -812,16 +1009,23 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
     final showingSearch = data.searchResults != null;
     final messages = showingSearch ? data.searchResults! : data.messages;
 
-    Widget bubble(SessionMessage message) => _bubble(message, colors);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            EnvoySpacing.space4,
+            EnvoySpacing.space4,
+            EnvoySpacing.space4,
+            0,
+          ),
+          child: _scopeNotice(colors),
+        ),
         if (showingSearch) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(
               EnvoySpacing.space4,
-              EnvoySpacing.space3,
+              EnvoySpacing.space4,
               EnvoySpacing.space4,
               0,
             ),
@@ -837,14 +1041,19 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
               EnvoySpacing.space4,
               0,
             ),
-            child: Text(AppStrings.searchScopeNote, style: textTheme.bodySmall),
+            child: Text(
+              AppStrings.searchScopeNote,
+              style: EnvoyTypography.caption.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               EnvoySpacing.space4,
-              0,
+              EnvoySpacing.space1,
               EnvoySpacing.space4,
-              EnvoySpacing.space2,
+              EnvoySpacing.space1,
             ),
             child: Align(
               alignment: Alignment.centerLeft,
@@ -857,45 +1066,31 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
         ],
         Expanded(
           child: messages.isEmpty
-              ? Padding(
+              ? SingleChildScrollView(
                   padding: const EdgeInsets.all(EnvoySpacing.space4),
-                  child: EnvoyCard(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          showingSearch
-                              ? AppStrings.searchResultsHeading
-                              : AppStrings.sessionEmptyHeading,
-                          style: textTheme.headlineSmall,
-                        ),
-                        const SizedBox(height: EnvoySpacing.space2),
-                        Text(
-                          showingSearch
-                              ? AppStrings.searchNoMatches
-                              : AppStrings.sessionEmptyBody,
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  child: _emptyConversationCard(showingSearch, colors),
                 )
               : ListView.separated(
                   padding: const EdgeInsets.all(EnvoySpacing.space4),
                   itemCount: messages.length,
                   separatorBuilder: (_, _) =>
-                      const SizedBox(height: EnvoySpacing.space3),
+                      const SizedBox(height: EnvoySpacing.space4),
                   itemBuilder: (context, index) {
                     final message = messages[index];
+                    final isAgent =
+                        message.senderKind ==
+                        SessionMessageSenderKind.personalAgent;
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        bubble(message),
-                        if (!showingSearch) ...[
-                          _proposalAffordances(message, data.messages),
+                        _bubble(
+                          message,
+                          colors,
+                          allMessages: data.messages,
+                          showingSearch: showingSearch,
+                        ),
+                        if (!showingSearch && isAgent) ...[
+                          _belowAffordances(message, data.messages),
                           _memoryCardFor(message),
                           _addCardFor(message),
                         ],
@@ -908,8 +1103,53 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
     );
   }
 
-  Widget _bubble(SessionMessage message, EnvoyColors colors) {
+  Widget _emptyConversationCard(bool showingSearch, EnvoyColors colors) {
     final textTheme = Theme.of(context).textTheme;
+    return EnvoyCard(
+      borderColor: colors.outline,
+      borderOpacity: EnvoyOpacity.borderStrong,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            showingSearch
+                ? AppStrings.searchResultsHeading
+                : AppStrings.sessionEmptyHeading,
+            style: textTheme.headlineSmall,
+          ),
+          const SizedBox(height: EnvoySpacing.space2),
+          Text(
+            showingSearch
+                ? AppStrings.searchNoMatches
+                : AppStrings.sessionEmptyBody,
+            style: EnvoyTypography.body.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  bool _isLatestAgentMessage(
+    SessionMessage message,
+    List<SessionMessage> allMessages,
+  ) {
+    return message.id ==
+        allMessages
+            .where(
+              (m) => m.senderKind == SessionMessageSenderKind.personalAgent,
+            )
+            .lastOrNull
+            ?.id;
+  }
+
+  Widget _bubble(
+    SessionMessage message,
+    EnvoyColors colors, {
+    required List<SessionMessage> allMessages,
+    required bool showingSearch,
+  }) {
     final isAgent =
         message.senderKind == SessionMessageSenderKind.personalAgent;
     final localizations = MaterialLocalizations.of(context);
@@ -919,72 +1159,155 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
     final semanticsLabel = isAgent
         ? '${AppStrings.yourPersonalAgent}: ${message.body}'
         : '${AppStrings.youLabel}: ${message.body}';
+    final showThreadProposal =
+        isAgent &&
+        !showingSearch &&
+        _isLatestAgentMessage(message, allMessages) &&
+        _threadProposalFor(message.body);
+    final radius = BorderRadius.only(
+      topLeft: Radius.circular(isAgent ? EnvoyRadii.sm : EnvoyRadii.md),
+      topRight: Radius.circular(isAgent ? EnvoyRadii.md : EnvoyRadii.sm),
+      bottomLeft: Radius.circular(EnvoyRadii.md),
+      bottomRight: Radius.circular(EnvoyRadii.md),
+    );
+    final shadows = context.envoyShadows;
+
     final bubble = DecoratedBox(
       decoration: BoxDecoration(
-        color: isAgent ? colors.surfaceSecondary : colors.lagoon700,
-        borderRadius: BorderRadius.circular(EnvoyRadii.md),
-        border: Border.all(color: colors.border),
+        color: isAgent ? colors.surfaceVariant : colors.primary,
+        borderRadius: radius,
+        border: isAgent
+            ? Border.all(
+                color: colors.outline.withValues(
+                  alpha: EnvoyOpacity.borderStrong,
+                ),
+                width: EnvoyStroke.hairline,
+              )
+            : null,
+        boxShadow: shadows.shadow1.boxShadows,
       ),
       child: Padding(
-        padding: const EdgeInsets.all(EnvoySpacing.space3),
+        padding: const EdgeInsets.symmetric(
+          horizontal: EnvoySpacing.space4,
+          vertical: EnvoySpacing.space3,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (isAgent) ...[
-              Row(
-                children: [
-                  Icon(
-                    Icons.smart_toy_outlined,
-                    size: EnvoySpacing.iconSm,
-                    color: colors.lagoon700,
-                  ),
-                  const SizedBox(width: EnvoySpacing.space1),
-                  Flexible(
-                    child: Text(
-                      AppStrings.yourPersonalAgent,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: colors.lagoon900,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                      softWrap: false,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: EnvoySpacing.space1),
-            ],
             Text(
               message.body,
-              style: textTheme.bodyMedium?.copyWith(
-                color: isAgent ? colors.textPrimary : colors.lagoon100,
+              style: EnvoyTypography.body.copyWith(
+                color: isAgent ? colors.onSurface : colors.onPrimary,
               ),
             ),
-            const SizedBox(height: EnvoySpacing.space1),
-            Text(
-              time,
-              style: textTheme.bodySmall?.copyWith(
-                color: isAgent ? colors.textSecondary : colors.lagoon100,
-              ),
-            ),
+            if (showThreadProposal) ...[
+              const SizedBox(height: EnvoySpacing.space3),
+              _threadProposalCard(message, allMessages),
+            ],
           ],
         ),
       ),
     );
+
+    final turn = Column(
+      crossAxisAlignment: isAgent
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.end,
+      children: [
+        if (isAgent)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const EnvoyPill(
+                label: AppStrings.yourPersonalAgent,
+                tone: EnvoyPillTone.primary,
+              ),
+              const SizedBox(width: EnvoySpacing.space2),
+              Text(
+                time,
+                style: EnvoyTypography.caption.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          )
+        else
+          Text(
+            AppStrings.youAt(time),
+            style: EnvoyTypography.caption.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        const SizedBox(height: EnvoySpacing.space1),
+        bubble,
+      ],
+    );
+
     return Semantics(
       label: semanticsLabel,
-      child: Align(
-        alignment: isAgent ? Alignment.centerLeft : Alignment.centerRight,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: EnvoySizes.contentMaxWidth * 3 / 4,
-          ),
-          child: bubble,
-        ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final maxWidth =
+              constraints.maxWidth *
+              (isAgent
+                  ? _agentBubbleMaxWidthFactor
+                  : _ownerBubbleMaxWidthFactor);
+          return Align(
+            alignment: isAgent ? Alignment.centerLeft : Alignment.centerRight,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxWidth),
+              child: turn,
+            ),
+          );
+        },
       ),
     );
   }
 
-  Widget _proposalAffordances(
+  Widget _threadProposalCard(
+    SessionMessage message,
+    List<SessionMessage> allMessages,
+  ) {
+    final colors = context.envoyColors;
+    return EnvoyCard(
+      variant: EnvoyCardVariant.interactive,
+      highlighted: true,
+      padding: const EdgeInsets.all(EnvoySpacing.space3),
+      onTap: () => _openJoinSheet(allMessages, message),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  AppStrings.reviewProposalAction,
+                  style: EnvoyTypography.label.copyWith(
+                    color: colors.onPrimaryContainer,
+                  ),
+                ),
+              ),
+              const SizedBox(width: EnvoySpacing.space2),
+              Icon(
+                Icons.north_east,
+                size: EnvoySizes.pillIcon,
+                color: colors.onPrimaryContainer,
+              ),
+            ],
+          ),
+          const SizedBox(height: EnvoySpacing.space1),
+          Text(
+            AppStrings.reviewProposalCaption,
+            style: EnvoyTypography.caption.copyWith(
+              color: colors.onPrimaryContainer,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _belowAffordances(
     SessionMessage message,
     List<SessionMessage> allMessages,
   ) {
@@ -992,45 +1315,37 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
       return const SizedBox.shrink();
     }
     final memoryDetail = _memoryProposalFor(message.body);
-    final isLatestAgent =
-        message.id ==
-        allMessages
-            .where(
-              (m) => m.senderKind == SessionMessageSenderKind.personalAgent,
-            )
-            .lastOrNull
-            ?.id;
+    final isLatestAgent = _isLatestAgentMessage(message, allMessages);
     final buttons = <Widget>[];
     if (!_memoryDismissed.contains(message.id) &&
         !_memoryConfirmed.contains(message.id)) {
       buttons.add(
-        TextButton(
+        EnvoyButton(
+          variant: EnvoyButtonVariant.tertiary,
+          label: AppStrings.rememberThisAction,
+          icon: Icons.bookmark_add_outlined,
           onPressed: () => _openMemoryCard(message, detail: memoryDetail),
-          child: const Text(AppStrings.rememberThisAction),
-        ),
-      );
-    }
-    if (isLatestAgent && _threadProposalFor(message.body)) {
-      buttons.add(
-        TextButton(
-          onPressed: () => _openJoinSheet(allMessages, message),
-          child: const Text(AppStrings.reviewProposalAction),
         ),
       );
     }
     if (isLatestAgent && _addParticipantProposalFor(message.body)) {
       buttons.add(
-        TextButton(
+        EnvoyButton(
+          variant: EnvoyButtonVariant.tertiary,
+          label: AppStrings.addParticipantAction,
+          icon: Icons.group_add_outlined,
           onPressed: () => _openAddCard(message),
-          child: const Text(AppStrings.addParticipantAction),
         ),
       );
     }
     if (buttons.isEmpty) return const SizedBox.shrink();
-    return Wrap(
-      alignment: WrapAlignment.start,
-      spacing: EnvoySpacing.space1,
-      children: buttons,
+    return Padding(
+      padding: const EdgeInsets.only(top: EnvoySpacing.space1),
+      child: Wrap(
+        alignment: WrapAlignment.start,
+        spacing: EnvoySpacing.space1,
+        children: buttons,
+      ),
     );
   }
 
@@ -1052,70 +1367,79 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
       _memoryOpenFor = message.id;
     }
     final colors = context.envoyColors;
-    final textTheme = Theme.of(context).textTheme;
     final busy = _memoryBusy;
     return Padding(
-      padding: const EdgeInsets.only(top: EnvoySpacing.space2),
+      padding: const EdgeInsets.only(top: EnvoySpacing.space3),
       child: EnvoyCard(
+        borderColor: colors.outline,
+        borderOpacity: EnvoyOpacity.borderStrong,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(AppStrings.memoryPromptHeading, style: textTheme.titleSmall),
-            const SizedBox(height: EnvoySpacing.space1),
-            Text(AppStrings.memoryPromptBody, style: textTheme.bodySmall),
+            Row(
+              children: [
+                const Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: EnvoyPill(
+                      label: AppStrings.memoryPromptPill,
+                      tone: EnvoyPillTone.primary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: EnvoySpacing.space2),
+                Text(
+                  AppStrings.memoryPromptFromSession,
+                  style: EnvoyTypography.caption.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: EnvoySpacing.space3),
-            TextField(
-              key: const ValueKey('memory-prompt-label'),
+            Text(
+              AppStrings.memoryPromptHeading,
+              style: EnvoyTypography.label.copyWith(color: colors.onSurface),
+            ),
+            const SizedBox(height: EnvoySpacing.space1),
+            Text(
+              AppStrings.memoryPromptBody,
+              style: EnvoyTypography.caption.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: EnvoySpacing.space3),
+            EnvoyInputField(
+              label: AppStrings.memoryLabelField,
+              fieldKey: const ValueKey('memory-prompt-label'),
               controller: _memoryLabel,
               enabled: !busy && !_offline,
               autocorrect: false,
-              decoration: const InputDecoration(
-                labelText: AppStrings.memoryLabelField,
-              ),
-            ),
-            const SizedBox(height: EnvoySpacing.space2),
-            TextField(
-              key: const ValueKey('memory-prompt-detail'),
-              controller: _memoryDetail,
-              enabled: !busy && !_offline,
-              minLines: 2,
-              maxLines: 4,
-              decoration: const InputDecoration(
-                labelText: AppStrings.memoryDetailField,
-              ),
             ),
             const SizedBox(height: EnvoySpacing.space3),
-            FilledButton(
+            EnvoyInputField(
+              label: AppStrings.memoryDetailField,
+              fieldKey: const ValueKey('memory-prompt-detail'),
+              controller: _memoryDetail,
+              enabled: !busy && !_offline,
+              maxLines: 3,
+            ),
+            const SizedBox(height: EnvoySpacing.space3),
+            EnvoyButton(
+              label: busy
+                  ? AppStrings.memoryConfirming
+                  : AppStrings.confirmMemoryAction,
+              expand: true,
+              loading: busy,
               onPressed: (busy || _offline)
                   ? null
                   : () => _confirmMemory(message),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (busy) ...[
-                    SizedBox(
-                      width: EnvoySpacing.iconSm,
-                      height: EnvoySpacing.iconSm,
-                      child: CircularProgressIndicator(
-                        strokeWidth: EnvoyFocus.ringWidth,
-                        color: colors.lagoon100,
-                      ),
-                    ),
-                    const SizedBox(width: EnvoySpacing.space2),
-                  ],
-                  Flexible(
-                    child: Text(
-                      busy
-                          ? AppStrings.memoryConfirming
-                          : AppStrings.confirmMemoryAction,
-                      overflow: TextOverflow.ellipsis,
-                      softWrap: false,
-                    ),
-                  ),
-                ],
-              ),
             ),
-            TextButton(
+            const SizedBox(height: EnvoySpacing.space2),
+            EnvoyButton(
+              variant: EnvoyButtonVariant.secondary,
+              label: AppStrings.dismissMemoryAction,
+              expand: true,
               onPressed: busy
                   ? null
                   : () => setState(() {
@@ -1123,12 +1447,11 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
                       _memoryOpenFor = null;
                       _memoryError = null;
                     }),
-              child: const Text(AppStrings.dismissMemoryAction),
             ),
             if (_memoryError != null) ...[
-              const SizedBox(height: EnvoySpacing.space2),
-              InlineFeedback(
-                kind: InlineFeedbackKind.error,
+              const SizedBox(height: EnvoySpacing.space3),
+              EnvoyFeedbackStrip(
+                kind: EnvoyFeedbackKind.error,
                 message: _memoryError!,
                 onRetry: busy ? null : () => _confirmMemory(message),
               ),
@@ -1145,17 +1468,35 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
     if (!show || message.senderKind != SessionMessageSenderKind.personalAgent) {
       return const SizedBox.shrink();
     }
-    final textTheme = Theme.of(context).textTheme;
+    final colors = context.envoyColors;
     final friends = _activeFriends();
     return Padding(
-      padding: const EdgeInsets.only(top: EnvoySpacing.space2),
+      padding: const EdgeInsets.only(top: EnvoySpacing.space3),
       child: EnvoyCard(
+        borderColor: colors.outline,
+        borderOpacity: EnvoyOpacity.borderStrong,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(AppStrings.addParticipantHeading, style: textTheme.titleSmall),
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: EnvoyPill(
+                label: AppStrings.addParticipantAction,
+                tone: EnvoyPillTone.primary,
+              ),
+            ),
+            const SizedBox(height: EnvoySpacing.space3),
+            Text(
+              AppStrings.addParticipantHeading,
+              style: EnvoyTypography.label.copyWith(color: colors.onSurface),
+            ),
             const SizedBox(height: EnvoySpacing.space1),
-            Text(AppStrings.addParticipantBody, style: textTheme.bodySmall),
+            Text(
+              AppStrings.addParticipantBody,
+              style: EnvoyTypography.caption.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
             const SizedBox(height: EnvoySpacing.space3),
             FutureBuilder<List<FriendThread>>(
               future: _threadsFuture,
@@ -1164,12 +1505,20 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
                 return DropdownButtonFormField<String>(
                   key: const ValueKey('add-participant-thread'),
                   initialValue: _addThreadId,
+                  isExpanded: true,
                   decoration: const InputDecoration(
                     labelText: AppStrings.threadPickerLabel,
                   ),
                   items: [
                     for (final t in threads)
-                      DropdownMenuItem(value: t.id, child: Text(t.purpose)),
+                      DropdownMenuItem(
+                        value: t.id,
+                        child: Text(
+                          t.purpose,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                   ],
                   onChanged: (_addBusy || _offline)
                       ? null
@@ -1181,6 +1530,7 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
             DropdownButtonFormField<String>(
               key: const ValueKey('add-participant-friend'),
               initialValue: _addAccountId,
+              isExpanded: true,
               decoration: const InputDecoration(
                 labelText: AppStrings.addParticipantPickerLabel,
               ),
@@ -1190,6 +1540,8 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
                     value: _friendAccountId(f),
                     child: Text(
                       '${f.counterpartDisplayName}\'s personal agent',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
               ],
@@ -1198,15 +1550,19 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
                   : (value) => setState(() => _addAccountId = value),
             ),
             const SizedBox(height: EnvoySpacing.space3),
-            FilledButton(
+            EnvoyButton(
+              label: _addBusy
+                  ? AppStrings.addingParticipant
+                  : AppStrings.confirmAddParticipantAction,
+              expand: true,
+              loading: _addBusy,
               onPressed: (_addBusy || _offline) ? null : _confirmAdd,
-              child: Text(
-                _addBusy
-                    ? AppStrings.addingParticipant
-                    : AppStrings.confirmAddParticipantAction,
-              ),
             ),
-            TextButton(
+            const SizedBox(height: EnvoySpacing.space2),
+            EnvoyButton(
+              variant: EnvoyButtonVariant.secondary,
+              label: AppStrings.dismissAddParticipantAction,
+              expand: true,
               onPressed: _addBusy
                   ? null
                   : () => setState(() {
@@ -1214,12 +1570,11 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
                       _addOpenFor = null;
                       _addError = null;
                     }),
-              child: const Text(AppStrings.dismissAddParticipantAction),
             ),
             if (_addError != null) ...[
-              const SizedBox(height: EnvoySpacing.space2),
-              InlineFeedback(
-                kind: InlineFeedbackKind.error,
+              const SizedBox(height: EnvoySpacing.space3),
+              EnvoyFeedbackStrip(
+                kind: EnvoyFeedbackKind.error,
                 message: _addError!,
                 onRetry: _addBusy ? null : _confirmAdd,
               ),
@@ -1230,34 +1585,30 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
     );
   }
 
-  Widget _workingPanel(EnvoyColors colors) {
-    final textTheme = Theme.of(context).textTheme;
+  Widget _workingPanel(EnvoyColors colors, TextTheme textTheme) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        EnvoySpacing.space4,
-        0,
-        EnvoySpacing.space4,
-        EnvoySpacing.space3,
+      padding: const EdgeInsets.symmetric(
+        horizontal: EnvoySpacing.space4,
+        vertical: EnvoySpacing.space2,
       ),
-      child: EnvoyCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const AgentActivityMotion(
-              semanticLabel: AppStrings.agentWorkingSemantics,
-            ),
-            const SizedBox(height: EnvoySpacing.space2),
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                '${AppStrings.yourPersonalAgent} — ${AppStrings.agentWorkingStatus}',
-                style: textTheme.bodySmall?.copyWith(
-                  color: colors.textSecondary,
-                ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const AgentActivityMotion(
+            semanticLabel: AppStrings.agentWorkingSemantics,
+          ),
+          const SizedBox(height: EnvoySpacing.space1),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              '${AppStrings.yourPersonalAgent} — ${AppStrings.agentWorkingStatus}',
+              textAlign: TextAlign.center,
+              style: EnvoyTypography.caption.copyWith(
+                color: colors.onSurfaceVariant,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -1274,47 +1625,49 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: TextField(
-                  key: const ValueKey('session-search'),
-                  controller: _search,
-                  enabled: !_searching && !_offline,
-                  autocorrect: false,
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: (_) => _runSearch(),
-                  decoration: const InputDecoration(
-                    labelText: AppStrings.searchThisSessionLabel,
-                    hintText: AppStrings.searchThisSessionHint,
-                    prefixIcon: Icon(Icons.search, size: EnvoySpacing.iconSm),
+                child: Semantics(
+                  label: AppStrings.searchThisSessionLabel,
+                  child: TextField(
+                    key: const ValueKey('session-search'),
+                    controller: _search,
+                    enabled: !_searching && !_offline,
+                    autocorrect: false,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (_) => _runSearch(),
+                    style: EnvoyTypography.body.copyWith(
+                      color: colors.onSurface,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: AppStrings.searchThisSessionLabel,
+                      prefixIcon: const Icon(
+                        Icons.search,
+                        size: EnvoySpacing.iconSm,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: EnvoySpacing.space4,
+                        vertical: EnvoySpacing.space3,
+                      ),
+                    ),
                   ),
                 ),
               ),
               const SizedBox(width: EnvoySpacing.space2),
-              OutlinedButton(
+              EnvoyButton(
+                variant: EnvoyButtonVariant.secondary,
+                label: _searching
+                    ? AppStrings.sendingAction
+                    : AppStrings.searchAction,
+                loading: _searching,
                 onPressed: (_searching || _offline) ? null : _runSearch,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(
-                    EnvoySpacing.controlTouchMin,
-                    EnvoySpacing.controlPrimary,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(EnvoyRadii.md),
-                  ),
-                ),
-                child: Text(
-                  _searching
-                      ? AppStrings.sendingAction
-                      : AppStrings.searchAction,
-                ),
               ),
             ],
           ),
           if (_searchError != null) ...[
             const SizedBox(height: EnvoySpacing.space2),
-            InlineFeedback(
-              kind: InlineFeedbackKind.error,
+            EnvoyFeedbackStrip(
+              kind: EnvoyFeedbackKind.error,
               message: _searchError!,
               onRetry: _searching ? null : _runSearch,
             ),
@@ -1326,71 +1679,109 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
 
   Widget _composerBar(EnvoyColors colors) {
     final canSend = !_sending && !_offline && _composer.text.trim().isNotEmpty;
+    final inputRadius = BorderRadius.circular(EnvoyRadii.md);
+    final inputBorder = OutlineInputBorder(
+      borderRadius: inputRadius,
+      borderSide: BorderSide(
+        color: colors.outline,
+        width: EnvoyStroke.hairline,
+      ),
+    );
+    final focusedBorder = OutlineInputBorder(
+      borderRadius: inputRadius,
+      borderSide: BorderSide(
+        color: colors.lagoon500,
+        width: EnvoyFocus.ringWidth,
+      ),
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surfaceSecondary,
-        border: Border(top: BorderSide(color: colors.border)),
+        color: colors.surfaceVariant,
+        border: Border(
+          top: BorderSide(
+            color: colors.outline.withValues(alpha: EnvoyOpacity.borderStrong),
+            width: EnvoyStroke.hairline,
+          ),
+        ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(EnvoySpacing.space3),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: TextField(
-                    key: const ValueKey('session-composer'),
-                    controller: _composer,
-                    enabled: !_sending,
-                    minLines: 1,
-                    maxLines: 4,
-                    textInputAction: TextInputAction.send,
-                    onChanged: (_) => setState(() {}),
-                    onSubmitted: (_) => _send(),
-                    decoration: const InputDecoration(
-                      labelText: AppStrings.composerLabel,
-                      hintText: AppStrings.composerHint,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: EnvoySpacing.space2),
-                FilledButton(
-                  onPressed: canSend ? _send : null,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (_sending) ...[
-                        SizedBox(
-                          width: EnvoySpacing.iconSm,
-                          height: EnvoySpacing.iconSm,
-                          child: CircularProgressIndicator(
-                            strokeWidth: EnvoyFocus.ringWidth,
-                            color: colors.lagoon100,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: EnvoySpacing.space4,
+            vertical: EnvoySpacing.space3,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      label: AppStrings.composerLabel,
+                      child: TextField(
+                        key: const ValueKey('session-composer'),
+                        controller: _composer,
+                        enabled: !_sending,
+                        minLines: 1,
+                        maxLines: 4,
+                        textInputAction: TextInputAction.send,
+                        onChanged: (_) => setState(() {}),
+                        onSubmitted: (_) => _send(),
+                        style: EnvoyTypography.body.copyWith(
+                          color: colors.onSurface,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: AppStrings.sessionComposerPlaceholder,
+                          hintStyle: EnvoyTypography.body.copyWith(
+                            color: colors.neutral500,
+                          ),
+                          filled: true,
+                          fillColor: colors.surface,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: EnvoySpacing.space4,
+                            vertical: EnvoySpacing.space3,
+                          ),
+                          constraints: const BoxConstraints(
+                            minHeight: EnvoySpacing.controlPrimary,
+                          ),
+                          border: inputBorder,
+                          enabledBorder: inputBorder,
+                          focusedBorder: focusedBorder,
+                          disabledBorder: OutlineInputBorder(
+                            borderRadius: inputRadius,
+                            borderSide: BorderSide(
+                              color: colors.outline.withValues(
+                                alpha: EnvoyOpacity.disabled,
+                              ),
+                              width: EnvoyStroke.hairline,
+                            ),
                           ),
                         ),
-                        const SizedBox(width: EnvoySpacing.space1),
-                      ],
-                      Text(
-                        _sending
-                            ? AppStrings.sendingAction
-                            : AppStrings.sendAction,
                       ),
-                    ],
+                    ),
                   ),
+                  const SizedBox(width: EnvoySpacing.space2),
+                  EnvoyButton(
+                    label: _sending
+                        ? AppStrings.sendingAction
+                        : AppStrings.sendAction,
+                    loading: _sending,
+                    onPressed: canSend ? _send : null,
+                  ),
+                ],
+              ),
+              if (_sendError != null) ...[
+                const SizedBox(height: EnvoySpacing.space2),
+                EnvoyFeedbackStrip(
+                  kind: EnvoyFeedbackKind.error,
+                  message: _sendError!,
+                  onRetry: _sending ? null : _send,
                 ),
               ],
-            ),
-            if (_sendError != null) ...[
-              const SizedBox(height: EnvoySpacing.space2),
-              InlineFeedback(
-                kind: InlineFeedbackKind.error,
-                message: _sendError!,
-                onRetry: _sending ? null : _send,
-              ),
             ],
-          ],
+          ),
         ),
       ),
     );
