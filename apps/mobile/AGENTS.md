@@ -47,12 +47,18 @@ manifest and platform scaffolding; place all later work in the layout below.
 - `test/` — `flutter test` suites mirroring the `lib/` layout they cover, and the
   Maestro flow files for end-to-end journeys.
 
-Design authority, in precedence order for distinct questions: `docs/Envoy/branding.md`
-governs tokens, typography, and accessibility; the screen documents under
-`docs/Envoy/screens/` govern each screen's requirements, components, and states; the
-Stitch project at https://stitch.google.com/projects/2559229289860396007 (design
-system Envoy, its screens, and Agent Activity Motion) governs screen composition and
-component appearance. On a token or font conflict, `branding.md` wins over Stitch.
+Design authority, in precedence order for distinct questions: the Stitch project at
+https://stitch.google.com/projects/2559229289860396007 (design system "Envoy - Design
+System", its screens, and Agent Activity Motion) governs the visual look — layout,
+surfaces, component styling, spacing, radius, elevation, icon usage, and copy; the
+screen documents under `docs/Envoy/screens/` govern each screen's requirements,
+states, data bindings, and routes; `docs/Envoy/branding.md` governs the base token
+palette, the embedded Clash Display/Satoshi fonts (the Stitch substitutes Alata and
+Instrument Sans never ship), copy tone, and accessibility. Where Stitch names a role
+token the branding palette does not list (for example `surface-variant` #FFFFFF
+light / #1B2D2A dark, `on-primary` #FFFFFF / #083344), the Stitch look definition is
+the value used. A screen that renders with a different look from its Stitch screen is
+a defect even when its layout and behaviour read correctly.
 
 ## Task rules
 
@@ -91,17 +97,42 @@ component appearance. On a token or font conflict, `branding.md` wins over Stitc
   target carries the screen's focus and its primary action; secondary content appears
   only where there is room. Never scale a wide layout down and never drop a required
   action at any width. Verify the narrowest rendered target before accepting a screen.
-- **Composition and screen focus:** Each screen document states requirements, not a
-  layout. Read the screen document the `docs/Envoy/screens.md` inventory links for the
-  route, take its Visual Focus and design note as the composition brief, and compose
-  arrangement, hierarchy, spacing, type, and colour — against the matching Stitch
-  screen — so the declared focus owns the first view and every other component is
-  quieter. Stacking the Components table in order is not the screen.
+- **Stitch look first, per phase:** The matching Stitch screen is the visual
+  specification for the screen you build or change — its surfaces, cards, pills,
+  borders, radii, shadows, buttons, inputs, sheets, app-shell header, bottom
+  navigation, floating action button, icon choices, and visible copy. Fetch its HTML
+  from the Stitch project (stitch MCP `list_screens` → `download_file` on the screen's
+  `htmlCode.name`) and the design system's component sheets (`list_design_systems` →
+  manifest `components/*.html`: button, card, input-field, join-confirmation, modal,
+  typography) before writing any UI. Translate that HTML into Flutter + `lib/theme/`
+  tokens: Tailwind config roles (`surface`, `surface-variant`, `primary`,
+  `primary-container`, `outline`, `success/warning/danger` and their `on-*` pairs),
+  `space-*` spacing, `rounded-sm/md/lg/full`, `shadow-sm/md/lg`, `min-h-[44px|48px]`
+  targets, `font-display/heading/body/label/caption` sizes. Shared widgets that both
+  a Stitch screen and a DS component sheet define (app-shell header, 5-tab bottom
+  navigation, pill FAB, card variants, button variants, input-field, pills/chips,
+  bottom sheet) are built once in `lib/shared/` to the DS component markup and reused
+  — never re-invented per screen.
+  Build only the screens the current issue or phase owns; do not restyle screens
+  belonging to other phases. A later phase reuses the shared primitives and applies
+  them to its own screens.
+- **No invented look:** The screen document's Components table and States table add
+  requirements, states, and data bindings — not a new visual language. Keep Stitch's
+  surface assignments (cards are `surface-variant` white in light / #1B2D2A dark on
+  the `surface` canvas — never lagoon-tinted cards unless the Stitch screen tints
+  them), Stitch's component shapes (pill FAB with `shadow-lg`, rounded-md buttons and
+  cards, rounded-sm inputs, pill badges), Stitch's border treatment (`outline/80`,
+  `outline/60` header divider), and Stitch's shell (brandmark 28px + title header,
+  fixed bottom nav). If Stitch's happy-path screen lacks a declared state (loading,
+  empty, error, offline, submitting, working), design that state in the same visual
+  language with the same primitives; if a screen needs something Stitch does not show
+  and no DS component fits, raise it to the coordinator before inventing it.
 - **Design direction and craft:** Read the Design Character in `branding.md` before
   composing: modern, beautiful, liquid, smart, trustworthy; refuse clinical enterprise
   software, a toy-like companion, and decorative glass that hides who sent a message.
   One dominant element; space and type from the token scales; shade tokens and token
-  elevation do the hierarchy work; fewer borders; no element stretched to fill.
+  elevation do the hierarchy work; no element stretched to fill. A screen that renders
+  with a different look from its Stitch screen fails the Definition of Done.
 - **Every state is composed:** Implement every row of the screen document's States
   table — screen scope and each component or overlay scope: loading, empty, error,
   offline, and working. Each state gets a designed treatment, not a bare message: the
@@ -137,11 +168,14 @@ component appearance. On a token or font conflict, `branding.md` wins over Stitc
   destination is the entry gate: unauthenticated routes go there, and authenticated
   exits follow the map. Dispose text controllers, listeners, timers, and stream
   subscriptions in `State.dispose`; never leak a listener past unmount.
-- **Look at the rendered result:** Run the app with `flutter run` on a device or
-  simulator and view every declared state at every declared target, including the
-  narrowest. Fix what reads weak — hierarchy, spacing, contrast, overflow, a broken
-  layout, content that should be dropped at a narrower target — and look again. A
-  green build and passing tests are the floor, not the bar.
+- **Look at the rendered result against Stitch:** Render the current Stitch screen
+  HTML at 390px (headless Chromium; its Tailwind config and font links resolve from
+  the public CDN) and compare it side by side with the app render at the same width and
+  mode for every declared state. Fix what reads different — surface colours, card and
+  button styling, radii, shadows, header and bottom-nav presence, spacing rhythm,
+  type scale, contrast, overflow — and look again. Put the side-by-side montage in the
+  PR and list every intentional remaining difference with its reason. A green build
+  and passing tests are the floor, not the bar.
 - **Client boundary:** Talk only to the Core Service. The app holds no model provider
   credentials and no connected-account secrets; send owner commands and confirmations
   to the Core Service and render its decisions and results. Never implement policy,
