@@ -1,7 +1,10 @@
 // Screen 03 state tests (issue #46, FEAT-003/FEAT-004/FEAT-010):
 // agent messages always name the acting personal agent; a send
 // appends the owner turn and the working panel until the reply
-// lands; offline keeps the draft and pauses sending; session
+// lands; offline keeps the draft and pauses sending and, on an
+// initial load, shows only the offline banner (issue #60: the
+// offline and error states are distinct — no generic load-error
+// card stacked or substituted); session
 // search is scoped to this session; the remembered-detail card
 // confirms via C-038 (errors keep it unconfirmed); the join sheet
 // sends C-023 then C-028 and keeps its draft on cancel.
@@ -244,6 +247,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.joinSheetHeading), findsOneWidget);
+    // Issue #60 (gate #48): the joins line must not duplicate its
+    // own opening segment ("Your personal agent · Your personal
+    // agent · joins after you confirm").
+    expect(find.text(AppStrings.yourAgentJoinsLine), findsOneWidget);
+    expect(
+      find.textContaining('Your personal agent · Your personal agent'),
+      findsNothing,
+    );
     // Purpose prefilled from the owner's goal; Maya pre-checked.
     final purpose = tester.widget<TextField>(
       find.byKey(const ValueKey('join-purpose')),
@@ -300,6 +311,54 @@ void main() {
       find.byKey(const ValueKey('join-purpose')),
     );
     expect(purpose.controller!.text, 'Edited picnic purpose');
+  });
+
+  testWidgets('offline initial load shows only the offline banner', (
+    tester,
+  ) async {
+    // Issue #60 (gate #48): an initial load that fails offline must
+    // show the offline banner as the sole recovery affordance —
+    // one Retry, no generic load-error card (screens/03 states:
+    // offline and error are distinct). Sibling screens 02/06/07/08
+    // already suppress the error card in this state.
+    final api = _seeded()
+      ..sessionMessagesPersistentError = const EnvoyOfflineException();
+    await _pump(tester, api);
+
+    expect(find.text(AppStrings.sessionOfflineBanner), findsOneWidget);
+    expect(find.text(AppStrings.sessionLoadError), findsNothing);
+    expect(find.text(AppStrings.retryAction), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // The sole Retry reloads once reconnected.
+    api.sessionMessagesPersistentError = null;
+    await tester.tap(find.text(AppStrings.retryAction));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.sessionOfflineBanner), findsNothing);
+    expect(find.text('Plan a picnic with Maya Lin on Sunday.'), findsOneWidget);
+  });
+
+  testWidgets('online load failure shows only the error card', (tester) async {
+    // Issue #60 regression pair for the offline-initial test above:
+    // a non-offline load failure keeps the single error + retry.
+    final api = _seeded()
+      ..sessionMessagesPersistentError = const EnvoyApiException(
+        statusCode: 500,
+        code: 'internal',
+        message: 'boom',
+      );
+    await _pump(tester, api);
+
+    expect(find.text(AppStrings.sessionLoadError), findsOneWidget);
+    expect(find.text(AppStrings.sessionOfflineBanner), findsNothing);
+    expect(find.text(AppStrings.retryAction), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    api.sessionMessagesPersistentError = null;
+    await tester.tap(find.text(AppStrings.retryAction));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.sessionLoadError), findsNothing);
+    expect(find.text('Plan a picnic with Maya Lin on Sunday.'), findsOneWidget);
   });
 
   testWidgets('empty session prompts to state a goal', (tester) async {

@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app.dart';
+import 'package:mobile/data/client/envoy_api.dart';
 import 'package:mobile/data/envoy_models.dart';
 import 'package:mobile/l10n/app_strings.dart';
 import 'package:mobile/routing/app_routes.dart';
@@ -238,6 +239,76 @@ void main() {
       api.releaseAgentReply('session-a', 'Noon works for the picnic.');
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
+    });
+  }
+
+  // Screen 03 offline-initial (issue #60, gate #48): the offline
+  // banner is the sole recovery affordance — a single Retry and no
+  // generic load-error card stacked under or substituted for it.
+  for (final combo in [
+    (390.0, Brightness.light, '390-light'),
+    (390.0, Brightness.dark, '390-dark'),
+  ]) {
+    final (width, brightness, suffix) = combo;
+    testWidgets('03-session-offline-initial $suffix', (tester) async {
+      _setSurface(tester, width, brightness);
+      final api = _populatedApi()
+        ..sessionMessagesPersistentError = const EnvoyOfflineException();
+      await tester.pumpWidget(_app(api, '/sessions/session-a'));
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
+
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile(
+          '../goldens/phase2/03-session-offline-initial-$suffix.png',
+        ),
+      );
+    });
+  }
+
+  // Screen 03 join-confirmation sheet (issue #60, gate #48): the
+  // joins line reads without its duplicated opening segment;
+  // judged at 390px and the narrowest 320px target.
+  for (final combo in [
+    (390.0, Brightness.light, '390-light'),
+    (320.0, Brightness.light, '320-light'),
+  ]) {
+    final (width, brightness, suffix) = combo;
+    testWidgets('03-session-join-sheet $suffix', (tester) async {
+      _setSurface(tester, width, brightness);
+      final api = _populatedApi();
+      api.sessionMessages['session-a']!.add(
+        FakeEnvoyApi.sessionMessage(
+          id: 'm-agent-2',
+          sessionId: 'session-a',
+          senderKind: 'personalAgent',
+          body:
+              'I propose a friend thread so Maya Lin\'s personal agent '
+              'can join the picnic planning. Please confirm before I '
+              'send any invitations.',
+          createdAt: DateTime(2026, 12, 20, 10, 2),
+        ),
+      );
+      await tester.pumpWidget(_app(api, '/sessions/session-a'));
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
+
+      await tester.tap(find.text(AppStrings.reviewProposalAction));
+      await tester.pumpAndSettle();
+
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile(
+          '../goldens/phase2/03-session-join-sheet-$suffix.png',
+        ),
+      );
     });
   }
 }

@@ -92,7 +92,8 @@ class FakeEnvoyApi implements EnvoyApi {
   Object? memoriesPersistentError;
   Object? approvalsPersistentError;
 
-  /// Persistent listSessionMessages failure (Phase 2 gate, issue #48):
+  /// Persistent listSessionMessages failure (Phase 2 gate, issue #48;
+  /// also used by the screen 03 offline-initial tests, issue #60):
   /// every call throws this until cleared, same contract as
   /// [ownerSessionsPersistentError].
   Object? sessionMessagesPersistentError;

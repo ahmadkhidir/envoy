@@ -386,7 +386,7 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
                     Text(AppStrings.joinSheetBody, style: textTheme.bodySmall),
                     const SizedBox(height: EnvoySpacing.space2),
                     Text(
-                      '${AppStrings.yourPersonalAgent} · ${AppStrings.yourAgentJoinsLine}',
+                      AppStrings.yourAgentJoinsLine,
                       style: textTheme.bodySmall,
                     ),
                     const SizedBox(height: EnvoySpacing.space4),
@@ -692,6 +692,14 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
         async.error is EnvoyApiException &&
         (async.error as EnvoyApiException).isUnauthorized;
     final loadFailed = async.hasError && data == null;
+    // Issue #60 (gate #48): an initial load that fails offline shows
+    // only the offline banner — its Retry is the sole recovery
+    // affordance. The generic load-error card is for online
+    // failures; screen 03's offline and error states are distinct
+    // and must not stack or substitute for each other. Cached
+    // (data != null) offline keeps the banner over readable
+    // messages, unchanged.
+    final offlineInitialLoad = loadFailed && _offline;
 
     return Scaffold(
       appBar: AppBar(
@@ -718,7 +726,7 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
                   message: _screenMessage!,
                 ),
               ),
-            if (_offline && data != null)
+            if (_offline)
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   EnvoySpacing.space4,
@@ -773,6 +781,8 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
                   ),
                 ),
               )
+            else if (offlineInitialLoad)
+              const Expanded(child: SizedBox.shrink())
             else if (loadFailed)
               Expanded(
                 child: Padding(
