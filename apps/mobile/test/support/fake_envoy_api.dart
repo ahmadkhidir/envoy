@@ -47,6 +47,10 @@ class FakeEnvoyApi implements EnvoyApi {
   /// and the screen leaves its error/offline state (gate tests).
   Object? listFriendshipsPersistentError;
 
+  /// Persistent listFriendGroups failure, same contract as
+  /// [listFriendshipsPersistentError] (#40 reload-offline tests).
+  Object? listFriendGroupsPersistentError;
+
   final List<String> calls = [];
   final List<String> invitedEmails = [];
   final List<(String, FriendshipAccountAConsentStatus)> consentResponses = [];
@@ -328,6 +332,9 @@ class FakeEnvoyApi implements EnvoyApi {
   @override
   Future<List<ListFriendGroupsResponseItem>> listFriendGroups() async {
     calls.add('listFriendGroups');
+    if (listFriendGroupsPersistentError != null) {
+      throw listFriendGroupsPersistentError!;
+    }
     return List.of(groups);
   }
 
