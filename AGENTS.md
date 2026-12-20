@@ -99,7 +99,8 @@ repository. Never copy live state into a file.
 | Tests | Vitest, `flutter test`, Maestro | Unit/integration in Vitest and Flutter tests; mobile e2e in Maestro flows |
 | Local infrastructure | Docker PostgreSQL | Development and staging parity; no production vendor pinned yet |
 | Model | Muse Ember 1.1 via OpenCode Go inference API (AI SDK, server-side only) | Pinned `muse-ember-1.1` per `.decisions/ADR-002-model-provider.md`; go-live gated on NFR-020/NFR-021/NFR-022 evaluations and the retention processor review |
-| Deferred pins | Cloud region, OIDC auth provider | Recorded by ADR before staging; see `.decisions/ADR-001-stack.md` and `.decisions/ADR-002-model-provider.md` |
+| Auth | Firebase Auth (ID-token verification server-side) | Pinned per `.decisions/ADR-005-firebase-auth.md`; project config files land when the owner creates the Firebase project |
+| Deferred pins | Cloud region | Recorded by ADR before staging; see `.decisions/ADR-001-stack.md`, `.decisions/ADR-002-model-provider.md`, `.decisions/ADR-005-firebase-auth.md` |
 
 Changing a stack choice is a decision: record it in `.decisions/` and update this table.
 
