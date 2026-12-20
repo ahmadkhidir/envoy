@@ -25,6 +25,7 @@ const describeIntegration = databaseUrl ? describe : describe.skip;
 
 const EXPECTED_TABLES = [
   "accounts",
+  "auth_sessions",
   "personal_agents",
   "friendships",
   "friend_groups",
@@ -58,7 +59,7 @@ describeIntegration("server baseline (Postgres)", () => {
     await database?.close();
   });
 
-  it("creates all 19 entity tables and migration reruns idempotently", async () => {
+  it("creates all 19 entity tables plus auth_sessions and migration reruns idempotently", async () => {
     await runMigrations(database);
     // Second run must be a no-op, not an error or duplicate-object failure.
     await runMigrations(database);
