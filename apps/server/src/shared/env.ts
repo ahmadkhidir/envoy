@@ -23,6 +23,12 @@ export interface EnvConfig {
   port: number;
   logLevel: string;
   databaseUrl?: string;
+  /**
+   * Explicit opt-in for the deterministic mock auth provider (development
+   * and test only; the real provider pin is deferred per ADR-001). Never
+   * enables credential acceptance in staging or production.
+   */
+  authMockProvider: boolean;
 }
 
 const NODE_ENVS = new Set(["development", "test", "staging", "production"]);
@@ -96,7 +102,9 @@ export function parseEnv(
     throw new EnvError(invalid, "Invalid or missing environment variables");
   }
 
-  return { nodeEnv, host, port, logLevel, databaseUrl };
+  const authMockProvider = value(source, "AUTH_MOCK_PROVIDER") === "true";
+
+  return { nodeEnv, host, port, logLevel, databaseUrl, authMockProvider };
 }
 
 /**

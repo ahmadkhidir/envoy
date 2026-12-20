@@ -1,4 +1,5 @@
 import {
+  index,
   integer,
   pgEnum,
   pgTable,
@@ -17,7 +18,10 @@ import {
  * ConnectedAccount holds only secretReference (Secrets Store, NFR-015).
  * Uniqueness is applied only where an entity declares an exactly-one or
  * one-membership rule, an identity lookup (Account), or an idempotency key
- * (ConnectedAction).
+ * (ConnectedAction). The one addition beyond the 19 entities is the
+ * transport-only auth_sessions table below: rotating, revocable Envoy
+ * sessions (NFR-017) are wire state, not a product entity, so no contract
+ * projects it and only token hashes are stored.
  */
 
 const createdAt = () =>
@@ -511,6 +515,38 @@ export const safetyReports = pgTable("safety_reports", {
   createdAt: createdAt(),
   closedAt: timestamp("closed_at", { withTimezone: true }),
 });
+
+/**
+ * AuthSession — one issued Envoy bearer/refresh pair (transport-only,
+ * NFR-015/NFR-017). Only SHA-256 hashes of the opaque tokens are stored.
+ * Rotation revokes the predecessor row and links it to its successor;
+ * rows sharing familyId descend from one sign-in, so sign-out and
+ * refresh-token reuse detection revoke the whole family.
+ */
+export const authSessions = pgTable(
+  "auth_sessions",
+  {
+    id: text("id").primaryKey(),
+    accountId: text("account_id")
+      .notNull()
+      .references(() => accounts.id),
+    familyId: text("family_id").notNull(),
+    accessTokenHash: text("access_token_hash").notNull().unique(),
+    refreshTokenHash: text("refresh_token_hash").notNull().unique(),
+    accessExpiresAt: timestamp("access_expires_at", {
+      withTimezone: true,
+    }).notNull(),
+    refreshExpiresAt: timestamp("refresh_expires_at", {
+      withTimezone: true,
+    }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    replacedBySessionId: text("replaced_by_session_id").references(
+      (): AnyPgColumn => authSessions.id,
+    ),
+    createdAt: createdAt(),
+  },
+  (table) => [index("auth_sessions_family_id_idx").on(table.familyId)],
+);
 
 /** ModelUsageRecord — one measured model step against the pinned model (NFR-020..022). */
 export const modelUsageRecords = pgTable("model_usage_records", {

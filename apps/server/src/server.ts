@@ -1,6 +1,14 @@
 import { pathToFileURL } from "node:url";
-import Fastify from "fastify";
+import Fastify, { type FastifyError } from "fastify";
 import { createDatabase } from "./db/client.js";
+import { createDrizzleCoreStore } from "./db/core-repository.js";
+import {
+  createCoreService,
+  type CoreService,
+} from "./modules/core/core-service.js";
+import { createProviderVerifier } from "./modules/core/auth-service.js";
+import { registerCoreRoutes } from "./modules/core/routes.js";
+import { ApiError } from "./shared/errors.js";
 import {
   loadDotEnv,
   parseEnv,
@@ -23,12 +31,67 @@ export interface BuildAppOptions {
   logLevel?: string;
   /** Returns true when the Relational Store answers; omit in unit boots. */
   dbPing?: () => Promise<boolean>;
+  /**
+   * Core Service (C-001..C-016, C-052). Omit only for health-only unit
+   * boots; the real entrypoint always wires the Drizzle-backed service.
+   */
+  core?: CoreService;
 }
 
+/**
+ * Renders every failure as the contract Error shape ({ code, message }):
+ * domain ApiErrors keep their status, boundary validation failures are
+ * 400, and anything else is a generic 500 with the cause logged
+ * server-side only (never leaked to the client).
+ */
 export function buildApp(options: BuildAppOptions = {}) {
+  const logger = options.logger ?? createLogger(options.logLevel);
+  // removeAdditional off: contract bodies are additionalProperties:false,
+  // and unknown fields must fail validation (400), never be stripped.
   const app = Fastify({
-    loggerInstance: options.logger ?? createLogger(options.logLevel),
+    loggerInstance: logger,
+    ajv: { customOptions: { removeAdditional: false } },
   });
+  app.setErrorHandler((error: FastifyError, _request, reply) => {
+    if (error instanceof ApiError) {
+      return reply.status(error.statusCode).send({
+        code: error.code,
+        message: error.message,
+      });
+    }
+    if (error.validation) {
+      return reply.status(400).send({
+        code: "bad_request",
+        message: "The request is invalid.",
+      });
+    }
+    const statusCode = error.statusCode ?? 500;
+    if (statusCode >= 400 && statusCode < 500) {
+      return reply.status(statusCode).send({
+        code: statusCode === 401 ? "unauthorized" : "bad_request",
+        message:
+          statusCode === 401
+            ? "Authentication required."
+            : "The request is invalid.",
+      });
+    }
+    logger.error({ err: error }, "unhandled request error");
+    return reply.status(500).send({
+      code: "internal_error",
+      message: "Internal server error.",
+    });
+  });
+
+  app.setNotFoundHandler((_request, reply) => {
+    return reply.status(404).send({
+      code: "not_found",
+      message: "Not found.",
+    });
+  });
+
+  if (options.core) {
+    registerCoreRoutes(app, options.core);
+  }
 
   app.get("/healthz", async (_request, reply) => {
     let database = "not_configured";
@@ -68,7 +131,15 @@ export async function main(): Promise<void> {
 
   const logger = createLogger(env.logLevel);
   const database = createDatabase(requireDatabaseUrl(env));
-  const app = buildApp({ logger, dbPing: () => database.ping() });
+  const core = createCoreService({
+    store: createDrizzleCoreStore(database),
+    providerVerifier: createProviderVerifier({
+      mockEnabled: env.authMockProvider,
+      nodeEnv: env.nodeEnv,
+    }),
+    logger,
+  });
+  const app = buildApp({ logger, dbPing: () => database.ping(), core });
 
   const shutdown = async (signal: string): Promise<void> => {
     logger.info({ signal }, "shutting down");

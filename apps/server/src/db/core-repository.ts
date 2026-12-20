@@ -1,0 +1,367 @@
+import { and, asc, eq, isNull, or } from "drizzle-orm";
+import type { Database } from "./client.js";
+import {
+  accounts,
+  actionLogEntries,
+  authSessions,
+  friendGroupMembers,
+  friendGroups,
+  friendships,
+  personalAgents,
+  safetyReports,
+  threadMessages,
+  threadParticipants,
+  friendThreads,
+} from "./schema.js";
+import {
+  EmailSubjectMismatchError,
+  type CoreStore,
+  type FriendshipPatch,
+  type RotateSessionResult,
+} from "../modules/core/repository.js";
+
+/**
+ * Relational Store implementation of the Core seam. Owner scoping lives
+ * in each query's own predicate (see repository.ts). Multi-record writes
+ * that must land together — group plus members, safety report plus its
+ * audit entry, session rotation — run in one transaction.
+ */
+export function createDrizzleCoreStore(database: Database): CoreStore {
+  const db = database.db;
+
+  return {
+    async findAccountById(accountId) {
+      const [row] = await db
+        .select()
+        .from(accounts)
+        .where(eq(accounts.id, accountId))
+        .limit(1);
+      return row ?? null;
+    },
+
+    async findAccountByEmail(email) {
+      const [row] = await db
+        .select()
+        .from(accounts)
+        .where(eq(accounts.email, email))
+        .limit(1);
+      return row ?? null;
+    },
+
+    async upsertAccountForSignIn(record) {
+      const inserted = await db
+        .insert(accounts)
+        .values(record)
+        .onConflictDoNothing()
+        .returning();
+      if (inserted[0]) return { account: inserted[0], created: true };
+      const [bySubject] = await db
+        .select()
+        .from(accounts)
+        .where(eq(accounts.externalSubjectId, record.externalSubjectId))
+        .limit(1);
+      if (bySubject) return { account: bySubject, created: false };
+      const [byEmail] = await db
+        .select()
+        .from(accounts)
+        .where(eq(accounts.email, record.email))
+        .limit(1);
+      if (byEmail) throw new EmailSubjectMismatchError();
+      throw new Error("account sign-in upsert lost a concurrent insert");
+    },
+
+    async updateAccountProfile(accountId, patch) {
+      const [row] = await db
+        .update(accounts)
+        .set({ ...patch })
+        .where(eq(accounts.id, accountId))
+        .returning();
+      return row ?? null;
+    },
+
+    async findPersonalAgentByAccountId(accountId) {
+      const [row] = await db
+        .select()
+        .from(personalAgents)
+        .where(eq(personalAgents.accountId, accountId))
+        .limit(1);
+      return row ?? null;
+    },
+
+    async findPersonalAgentById(id) {
+      const [row] = await db
+        .select()
+        .from(personalAgents)
+        .where(eq(personalAgents.id, id))
+        .limit(1);
+      return row ?? null;
+    },
+
+    async ensurePersonalAgent(record) {
+      const inserted = await db
+        .insert(personalAgents)
+        .values(record)
+        .onConflictDoNothing({ target: personalAgents.accountId })
+        .returning();
+      if (inserted[0]) return { agent: inserted[0], created: true };
+      const existing = await db
+        .select()
+        .from(personalAgents)
+        .where(eq(personalAgents.accountId, record.accountId))
+        .limit(1);
+      if (!existing[0]) {
+        throw new Error("personal-agent provisioning lost a concurrent insert");
+      }
+      return { agent: existing[0], created: false };
+    },
+
+    async listFriendshipsForAccount(accountId) {
+      return db
+        .select()
+        .from(friendships)
+        .where(
+          or(
+            eq(friendships.accountAId, accountId),
+            eq(friendships.accountBId, accountId),
+          ),
+        )
+        .orderBy(asc(friendships.createdAt), asc(friendships.id));
+    },
+
+    async findFriendshipByIdForParty(friendshipId, accountId) {
+      const [row] = await db
+        .select()
+        .from(friendships)
+        .where(
+          and(
+            eq(friendships.id, friendshipId),
+            or(
+              eq(friendships.accountAId, accountId),
+              eq(friendships.accountBId, accountId),
+            ),
+          ),
+        )
+        .limit(1);
+      return row ?? null;
+    },
+
+    async findFriendshipsBetween(accountAId, accountBId) {
+      return db
+        .select()
+        .from(friendships)
+        .where(
+          or(
+            and(
+              eq(friendships.accountAId, accountAId),
+              eq(friendships.accountBId, accountBId),
+            ),
+            and(
+              eq(friendships.accountAId, accountBId),
+              eq(friendships.accountBId, accountAId),
+            ),
+          ),
+        )
+        .orderBy(asc(friendships.createdAt), asc(friendships.id));
+    },
+
+    async insertFriendship(record) {
+      const [row] = await db.insert(friendships).values(record).returning();
+      return row as typeof record;
+    },
+
+    async updateFriendshipForParty(friendshipId, accountId, patch) {
+      const party = or(
+        eq(friendships.accountAId, accountId),
+        eq(friendships.accountBId, accountId),
+      );
+      const [row] = await db
+        .update(friendships)
+        .set({ ...patch } satisfies FriendshipPatch)
+        .where(and(eq(friendships.id, friendshipId), party))
+        .returning();
+      return row ?? null;
+    },
+
+    async listFriendGroupsForOwner(ownerAccountId) {
+      return db
+        .select()
+        .from(friendGroups)
+        .where(eq(friendGroups.ownerAccountId, ownerAccountId))
+        .orderBy(asc(friendGroups.createdAt), asc(friendGroups.id));
+    },
+
+    async findFriendGroupByIdForOwner(friendGroupId, ownerAccountId) {
+      const [row] = await db
+        .select()
+        .from(friendGroups)
+        .where(
+          and(
+            eq(friendGroups.id, friendGroupId),
+            eq(friendGroups.ownerAccountId, ownerAccountId),
+          ),
+        )
+        .limit(1);
+      return row ?? null;
+    },
+
+    async listFriendGroupMembers(friendGroupId) {
+      return db
+        .select()
+        .from(friendGroupMembers)
+        .where(eq(friendGroupMembers.friendGroupId, friendGroupId))
+        .orderBy(asc(friendGroupMembers.createdAt), asc(friendGroupMembers.id));
+    },
+
+    async insertFriendGroupWithMembers(group, members) {
+      return db.transaction(async (tx) => {
+        await tx.insert(friendGroups).values(group);
+        if (members.length > 0) {
+          await tx.insert(friendGroupMembers).values(members);
+        }
+        return group;
+      });
+    },
+
+    async updateFriendGroupForOwner(friendGroupId, ownerAccountId, patch) {
+      return db.transaction(async (tx) => {
+        const [group] = await tx
+          .select()
+          .from(friendGroups)
+          .where(
+            and(
+              eq(friendGroups.id, friendGroupId),
+              eq(friendGroups.ownerAccountId, ownerAccountId),
+            ),
+          )
+          .limit(1);
+        if (!group) return null;
+        const nextName = patch.name ?? group.name;
+        await tx
+          .update(friendGroups)
+          .set({ name: nextName, updatedAt: patch.updatedAt })
+          .where(eq(friendGroups.id, friendGroupId));
+        if (patch.members !== undefined) {
+          await tx
+            .delete(friendGroupMembers)
+            .where(eq(friendGroupMembers.friendGroupId, friendGroupId));
+          if (patch.members.length > 0) {
+            await tx.insert(friendGroupMembers).values(patch.members);
+          }
+        }
+        return { ...group, name: nextName, updatedAt: patch.updatedAt };
+      });
+    },
+
+    async findFriendThreadById(friendThreadId) {
+      const [row] = await db
+        .select({ id: friendThreads.id })
+        .from(friendThreads)
+        .where(eq(friendThreads.id, friendThreadId))
+        .limit(1);
+      return row ?? null;
+    },
+
+    async findThreadMessageById(threadMessageId) {
+      const [row] = await db
+        .select({
+          id: threadMessages.id,
+          friendThreadId: threadMessages.friendThreadId,
+        })
+        .from(threadMessages)
+        .where(eq(threadMessages.id, threadMessageId))
+        .limit(1);
+      return row ?? null;
+    },
+
+    async isThreadParticipant(friendThreadId, accountId) {
+      const [row] = await db
+        .select({ id: threadParticipants.id })
+        .from(threadParticipants)
+        .where(
+          and(
+            eq(threadParticipants.friendThreadId, friendThreadId),
+            eq(threadParticipants.accountId, accountId),
+          ),
+        )
+        .limit(1);
+      return row !== undefined;
+    },
+
+    async insertSafetyReportWithAudit(report, audit) {
+      return db.transaction(async (tx) => {
+        await tx.insert(safetyReports).values(report);
+        await tx.insert(actionLogEntries).values(audit);
+        return report;
+      });
+    },
+
+    async appendActionLogEntry(entry) {
+      const [row] = await db
+        .insert(actionLogEntries)
+        .values(entry)
+        .returning();
+      return row as typeof entry;
+    },
+
+    async insertAuthSession(record) {
+      const [row] = await db.insert(authSessions).values(record).returning();
+      return row as typeof record;
+    },
+
+    async findAuthSessionByAccessTokenHash(hash) {
+      const [row] = await db
+        .select()
+        .from(authSessions)
+        .where(eq(authSessions.accessTokenHash, hash))
+        .limit(1);
+      return row ?? null;
+    },
+
+    async findAuthSessionByRefreshTokenHash(hash) {
+      const [row] = await db
+        .select()
+        .from(authSessions)
+        .where(eq(authSessions.refreshTokenHash, hash))
+        .limit(1);
+      return row ?? null;
+    },
+
+    async rotateAuthSession(previousSessionId, next, revokedAt) {
+      return db.transaction(async (tx) => {
+        const [previous] = await tx
+          .select()
+          .from(authSessions)
+          .where(eq(authSessions.id, previousSessionId))
+          .limit(1);
+        if (!previous) return { kind: "not-found" } satisfies RotateSessionResult;
+        const revoked = await tx
+          .update(authSessions)
+          .set({ revokedAt, replacedBySessionId: next.id })
+          .where(
+            and(
+              eq(authSessions.id, previousSessionId),
+              isNull(authSessions.revokedAt),
+            ),
+          )
+          .returning({ id: authSessions.id });
+        if (revoked.length === 0) {
+          return { kind: "already-revoked" } satisfies RotateSessionResult;
+        }
+        await tx.insert(authSessions).values(next);
+        return { kind: "rotated", session: next } satisfies RotateSessionResult;
+      });
+    },
+
+    async revokeAuthSessionFamily(familyId, revokedAt) {
+      await db
+        .update(authSessions)
+        .set({ revokedAt })
+        .where(
+          and(
+            eq(authSessions.familyId, familyId),
+            isNull(authSessions.revokedAt),
+          ),
+        );
+    },
+  };
+}

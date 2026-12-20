@@ -48,6 +48,13 @@ describe("parseEnv", () => {
     }
   });
 
+  it("parses AUTH_MOCK_PROVIDER only for the exact opt-in value", () => {
+    expect(parseEnv({}).authMockProvider).toBe(false);
+    expect(parseEnv({ AUTH_MOCK_PROVIDER: "true" }).authMockProvider).toBe(true);
+    expect(parseEnv({ AUTH_MOCK_PROVIDER: "TRUE" }).authMockProvider).toBe(false);
+    expect(parseEnv({ AUTH_MOCK_PROVIDER: "1" }).authMockProvider).toBe(false);
+  });
+
   it("rejects invalid PORT, NODE_ENV, and LOG_LEVEL", () => {
     expect(() => parseEnv({ PORT: "0" })).toThrowError(EnvError);
     expect(() => parseEnv({ PORT: "not-a-port" })).toThrowError(EnvError);
