@@ -21,7 +21,7 @@ import '../../routing/app_routes.dart';
 import '../../shared/shell_scaffold.dart';
 import '../../theme/envoy_tokens.dart';
 
-/// Consent state of one side of a [Friendship], normalized across
+/// Consent state of one side of a [ListFriendshipsResponseItem], normalized across
 /// the A/B wire enums.
 enum _ConsentSide { pending, consented, declined, withdrawn }
 
@@ -58,7 +58,7 @@ class _FriendConnectionsScreenState
   // Read-through mirrors of the provider values, refreshed at the
   // top of build so the derived-state helpers below stay pure
   // functions of the current server snapshot.
-  List<Friendship> _friendships = const [];
+  List<ListFriendshipsResponseItem> _friendships = const [];
   List<ListFriendGroupsResponseItem> _groups = const [];
   String? _myAccountId;
 
@@ -106,48 +106,51 @@ class _FriendConnectionsScreenState
 
   // ---- derived friendship facts ------------------------------------
 
-  bool _isMineA(Friendship f) =>
+  bool _isMineA(ListFriendshipsResponseItem f) =>
       _myAccountId != null && f.accountAId == _myAccountId;
 
-  String _otherAccountId(Friendship f) =>
+  String _otherAccountId(ListFriendshipsResponseItem f) =>
       _isMineA(f) ? f.accountBId : f.accountAId;
 
-  _ConsentSide _myConsent(Friendship f) => _sideOf(
+  _ConsentSide _myConsent(ListFriendshipsResponseItem f) => _sideOf(
     (_isMineA(f)
         ? f.accountAConsentStatus.wireValue
         : f.accountBConsentStatus.wireValue),
   );
 
-  _ConsentSide _otherConsent(Friendship f) => _sideOf(
+  _ConsentSide _otherConsent(ListFriendshipsResponseItem f) => _sideOf(
     (_isMineA(f)
         ? f.accountBConsentStatus.wireValue
         : f.accountAConsentStatus.wireValue),
   );
 
-  String _friendLabel(Friendship f) =>
-      AppStrings.friendLabel(_otherAccountId(f));
+  // Counterpart owner's display name from the wire
+  // (counterpartDisplayName, C-008..C-012 frozen-revision-1, #34);
+  // required in schema, so no id-tail fallback remains.
+  String _friendLabel(ListFriendshipsResponseItem f) =>
+      f.counterpartDisplayName;
 
-  bool _isBlocked(Friendship f) =>
+  bool _isBlocked(ListFriendshipsResponseItem f) =>
       f.status == FriendshipStatus.blocked || f.blockedByAccountId != null;
 
-  bool _needsMyConsent(Friendship f) =>
+  bool _needsMyConsent(ListFriendshipsResponseItem f) =>
       !_isBlocked(f) &&
       f.status == FriendshipStatus.pending &&
       _myConsent(f) == _ConsentSide.pending;
 
-  bool _awaitingOther(Friendship f) =>
+  bool _awaitingOther(ListFriendshipsResponseItem f) =>
       !_isBlocked(f) &&
       f.status == FriendshipStatus.pending &&
       _myConsent(f) == _ConsentSide.consented &&
       _otherConsent(f) == _ConsentSide.pending;
 
-  bool _isActive(Friendship f) =>
+  bool _isActive(ListFriendshipsResponseItem f) =>
       !_isBlocked(f) && f.status == FriendshipStatus.active;
 
-  bool _isOtherState(Friendship f) =>
+  bool _isOtherState(ListFriendshipsResponseItem f) =>
       !_needsMyConsent(f) && !_awaitingOther(f) && !_isActive(f);
 
-  List<Friendship> get _eligibleMembers =>
+  List<ListFriendshipsResponseItem> get _eligibleMembers =>
       _friendships.where(_isActive).toList();
 
   void _markOffline() {
@@ -202,7 +205,7 @@ class _FriendConnectionsScreenState
 
   // ---- consent response (C-011) -------------------------------------
 
-  Future<void> _respond(Friendship friendship) async {
+  Future<void> _respond(ListFriendshipsResponseItem friendship) async {
     if (_responding.contains(friendship.id) || _offline) return;
     final choice = _consentChoices[friendship.id] ?? _ConsentSide.consented;
     setState(() {
@@ -316,12 +319,23 @@ class _FriendConnectionsScreenState
     for (final f in _friendships) {
       if (_otherAccountId(f) == accountId) return _friendLabel(f);
     }
-    return AppStrings.friendLabel(accountId);
+    // Group members are consenting friendships (FEAT-002), so a
+    // member with no loaded friendship has no display name to show;
+    // the label list filters this out rather than inventing one.
+    return '';
+  }
+
+  String _memberLabels(ListFriendGroupsResponseItem group) {
+    final labels = group.memberAccountIds
+        .map(_memberLabel)
+        .where((label) => label.isNotEmpty)
+        .toList();
+    return labels.isEmpty ? AppStrings.noMembersSelected : labels.join(', ');
   }
 
   // ---- block / withdraw / report sheet (C-011, C-012, C-052) --------
 
-  Future<void> _openSafetySheet(Friendship friendship) async {
+  Future<void> _openSafetySheet(ListFriendshipsResponseItem friendship) async {
     final label = _friendLabel(friendship);
     final blockedByMe =
         _myAccountId != null && friendship.blockedByAccountId == _myAccountId;
@@ -883,9 +897,9 @@ class _FriendConnectionsScreenState
     );
   }
 
-  Widget _avatar(String accountId, EnvoyColors colors) {
+  Widget _avatar(String displayName, EnvoyColors colors) {
     final textTheme = Theme.of(context).textTheme;
-    final filled = accountId.codeUnits.fold<int>(0, (a, b) => a + b).isEven;
+    final filled = displayName.codeUnits.fold<int>(0, (a, b) => a + b).isEven;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: filled ? colors.lagoon700 : colors.lagoon100,
@@ -896,7 +910,7 @@ class _FriendConnectionsScreenState
         height: EnvoySizes.avatar,
         child: Center(
           child: Text(
-            AppStrings.initialsFor(accountId),
+            AppStrings.initialsFor(displayName),
             style: textTheme.labelMedium?.copyWith(
               color: filled ? colors.lagoon100 : colors.lagoon900,
             ),
@@ -906,7 +920,7 @@ class _FriendConnectionsScreenState
     );
   }
 
-  Widget _consentCard(Friendship f, EnvoyColors colors) {
+  Widget _consentCard(ListFriendshipsResponseItem f, EnvoyColors colors) {
     final textTheme = Theme.of(context).textTheme;
     final label = _friendLabel(f);
     final selected = _consentChoices[f.id] ?? _ConsentSide.consented;
@@ -919,7 +933,7 @@ class _FriendConnectionsScreenState
         children: [
           Row(
             children: [
-              _avatar(_otherAccountId(f), colors),
+              _avatar(label, colors),
               const SizedBox(width: EnvoySpacing.space3),
               Expanded(
                 child: Column(
@@ -1012,7 +1026,7 @@ class _FriendConnectionsScreenState
     );
   }
 
-  Widget _pendingNotice(Friendship f, EnvoyColors colors) {
+  Widget _pendingNotice(ListFriendshipsResponseItem f, EnvoyColors colors) {
     final textTheme = Theme.of(context).textTheme;
     final label = _friendLabel(f);
     return DecoratedBox(
@@ -1059,7 +1073,7 @@ class _FriendConnectionsScreenState
   }
 
   (String, IconData, Color, Color) _statePill(
-    Friendship f,
+    ListFriendshipsResponseItem f,
     EnvoyColors colors,
   ) {
     if (_isBlocked(f)) {
@@ -1106,7 +1120,7 @@ class _FriendConnectionsScreenState
     );
   }
 
-  String _stateCaption(Friendship f) {
+  String _stateCaption(ListFriendshipsResponseItem f) {
     final label = _friendLabel(f);
     if (_isBlocked(f)) {
       final blockedByMe =
@@ -1135,7 +1149,7 @@ class _FriendConnectionsScreenState
     return '$label\'s personal agent · ${parts.join(' · ')}';
   }
 
-  Widget _friendRow(Friendship f, EnvoyColors colors) {
+  Widget _friendRow(ListFriendshipsResponseItem f, EnvoyColors colors) {
     final textTheme = Theme.of(context).textTheme;
     final label = _friendLabel(f);
     final pill = _statePill(f, colors);
@@ -1145,7 +1159,7 @@ class _FriendConnectionsScreenState
         children: [
           Row(
             children: [
-              _avatar(_otherAccountId(f), colors),
+              _avatar(label, colors),
               const SizedBox(width: EnvoySpacing.space3),
               Expanded(
                 child: Column(
@@ -1230,11 +1244,7 @@ class _FriendConnectionsScreenState
                           Text(group.name, style: textTheme.labelLarge),
                           const SizedBox(height: EnvoySpacing.space1),
                           Text(
-                            group.memberAccountIds.isEmpty
-                                ? AppStrings.noMembersSelected
-                                : group.memberAccountIds
-                                      .map(_memberLabel)
-                                      .join(', '),
+                            _memberLabels(group),
                             style: textTheme.bodySmall,
                           ),
                         ],

@@ -75,8 +75,9 @@ abstract final class AppStrings {
 
   // 04 Friend Connections (/friends) — Visual Focus: Friendship and
   // consent list (FEAT-002, FEAT-011; copy follows Stitch screen 04).
-  // `{friend}` placeholders take the acting-friend label built by
-  // `friendLabel`, never a concatenated sentence fragment.
+  // `{friend}` placeholders take the counterpart owner's display
+  // name (counterpartDisplayName, C-008..C-012 frozen-revision-1),
+  // never a concatenated sentence fragment.
   static const String friendsTitle = 'Friends';
   static const String friendsHeading = 'Friend connections';
   static const String friendsEmptyHeading = 'No friends yet';
@@ -229,29 +230,25 @@ abstract final class AppStrings {
   static String editingGroupBody(String name) =>
       'Editing "$name". Saving replaces its members.';
 
-  /// Friend label from the wire: Friendship carries account ids only
-  /// (no display name on C-008), so the other owner is named by the
-  /// short tail of their account id — "Friend a1b2".
-  static String friendLabel(String accountId) {
-    final tail = accountId.length <= 4
-        ? accountId
-        : accountId.substring(accountId.length - 4);
-    return 'Friend $tail';
-  }
-
-  /// Two-letter avatar monogram derived from an account id.
-  static String initialsFor(String accountId) {
-    // Monogram from the letters in the id's identifying tail (the
-    // same tail `friendLabel` shows), so avatars differ per friend.
-    final tail = accountId.length <= 4
-        ? accountId
-        : accountId.substring(accountId.length - 4);
-    final letters = tail.replaceAll(RegExp(r'[^A-Za-z]'), '').toUpperCase();
-    if (letters.length >= 2) return letters.substring(0, 2);
-    final alnum = tail.replaceAll(RegExp(r'[^A-Za-z0-9]'), '').toUpperCase();
-    if (alnum.length >= 2) return alnum.substring(0, 2);
-    if (alnum.isNotEmpty) return alnum;
-    return '?';
+  /// Two-letter avatar monogram derived from a display name
+  /// (Account.displayName via counterpartDisplayName, C-008..C-012).
+  /// Multi-word names take the first letters of the first and last
+  /// words ("Maya Lin" -> "ML"); a single word takes its first two
+  /// letters.
+  static String initialsFor(String displayName) {
+    final words = displayName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty)
+        .toList();
+    if (words.isEmpty) return '?';
+    if (words.length == 1) {
+      final word = words.single;
+      return word.length == 1
+          ? word.toUpperCase()
+          : word.substring(0, 2).toUpperCase();
+    }
+    return '${words.first[0]}${words.last[0]}'.toUpperCase();
   }
 
   // 05 Friend Thread (/threads/:id) — Visual Focus: Thread messages

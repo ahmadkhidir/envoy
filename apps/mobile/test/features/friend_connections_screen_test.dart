@@ -33,16 +33,18 @@ Future<void> _pump(WidgetTester tester, FakeEnvoyApi api) async {
 
 const _inviteKey = ValueKey('invite-email');
 
-Friendship _pendingMine() => FakeEnvoyApi.friendship(
+ListFriendshipsResponseItem _pendingMine() => FakeEnvoyApi.friendship(
   id: 'fs-jordan',
   otherId: 'acct-jordan',
+  counterpartDisplayName: 'Jordan Kim',
   myWire: 'pending',
   otherWire: 'consented',
 );
 
-Friendship _active() => FakeEnvoyApi.friendship(
+ListFriendshipsResponseItem _active() => FakeEnvoyApi.friendship(
   id: 'fs-maya',
   otherId: 'acct-maya',
+  counterpartDisplayName: 'Maya Lin',
   myWire: 'consented',
   otherWire: 'consented',
   status: 'active',
@@ -59,6 +61,21 @@ void main() {
     expect(find.text(AppStrings.friendsEmptyHeading), findsOneWidget);
     expect(find.byKey(_inviteKey), findsOneWidget);
     expect(find.text(AppStrings.groupsEmptyHeading), findsOneWidget);
+  });
+
+  testWidgets('populated rows render counterpart display names (#34)', (
+    tester,
+  ) async {
+    final api = FakeEnvoyApi(friendships: [_pendingMine(), _active()]);
+    await _pump(tester, api);
+
+    // Real counterpart names, never an id-tail label.
+    expect(find.text('Jordan Kim'), findsOneWidget);
+    expect(find.text('Maya Lin'), findsWidgets);
+    expect(find.textContaining("Jordan Kim's personal agent"), findsOneWidget);
+    expect(find.textContaining("Maya Lin's personal agent"), findsWidgets);
+    expect(find.textContaining('Friend maya'), findsNothing);
+    expect(find.textContaining('Friend rdan'), findsNothing);
   });
 
   testWidgets('invite to unknown email errors and creates nothing', (
@@ -162,12 +179,7 @@ void main() {
       find.byKey(const ValueKey('group-name')),
       'Weekend Crew',
     );
-    await tester.tap(
-      find.widgetWithText(
-        CheckboxListTile,
-        AppStrings.friendLabel('acct-maya'),
-      ),
-    );
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Maya Lin'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.saveGroupAction));
     await tester.pumpAndSettle();
@@ -187,7 +199,7 @@ void main() {
     await tester.tap(
       find.byTooltip(
         '${AppStrings.manageFriendSemantics} '
-        '${AppStrings.friendLabel('acct-maya')}',
+        '${'Maya Lin'}',
       ),
     );
     await tester.pumpAndSettle();
@@ -195,12 +207,7 @@ void main() {
 
     await tester.tap(find.text(AppStrings.blockFriend));
     await tester.pumpAndSettle();
-    expect(
-      find.text(
-        AppStrings.blockConfirmBody(AppStrings.friendLabel('acct-maya')),
-      ),
-      findsOneWidget,
-    );
+    expect(find.text(AppStrings.blockConfirmBody('Maya Lin')), findsOneWidget);
 
     await tester.tap(find.text(AppStrings.confirmBlock));
     await tester.pumpAndSettle();
@@ -225,7 +232,7 @@ void main() {
     await tester.tap(
       find.byTooltip(
         '${AppStrings.manageFriendSemantics} '
-        '${AppStrings.friendLabel('acct-maya')}',
+        '${'Maya Lin'}',
       ),
     );
     await tester.pumpAndSettle();

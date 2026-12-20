@@ -12,7 +12,7 @@ import 'package:mobile/data/envoy_models.dart';
 class FakeEnvoyApi implements EnvoyApi {
   FakeEnvoyApi({
     this.accountId = 'me-1',
-    List<Friendship>? friendships,
+    List<ListFriendshipsResponseItem>? friendships,
     List<ListFriendGroupsResponseItem>? groups,
   }) : friendships = friendships ?? [],
        groups = groups ?? [];
@@ -24,7 +24,7 @@ class FakeEnvoyApi implements EnvoyApi {
   final String coreHost = 'localhost';
 
   String accountId;
-  List<Friendship> friendships;
+  List<ListFriendshipsResponseItem> friendships;
   List<ListFriendGroupsResponseItem> groups;
 
   /// Optional per-method failures, consumed in order.
@@ -48,16 +48,17 @@ class FakeEnvoyApi implements EnvoyApi {
 
   static final DateTime _now = DateTime.utc(2026, 12, 20);
 
-  static Friendship friendship({
+  static ListFriendshipsResponseItem friendship({
     required String id,
     required String otherId,
+    required String counterpartDisplayName,
     required String myWire,
     required String otherWire,
     String status = 'pending',
     String? blockedBy,
     bool meIsA = true,
   }) {
-    return Friendship(
+    return ListFriendshipsResponseItem(
       id: id,
       accountAId: meIsA ? 'me-1' : otherId,
       accountBId: meIsA ? otherId : 'me-1',
@@ -71,8 +72,68 @@ class FakeEnvoyApi implements EnvoyApi {
       status: FriendshipStatus.fromWire(status),
       createdAt: _now,
       updatedAt: _now,
+      counterpartDisplayName: counterpartDisplayName,
     );
   }
+
+  static InviteFriendshipResponse _inviteResponse(
+    ListFriendshipsResponseItem f,
+  ) => InviteFriendshipResponse(
+    id: f.id,
+    accountAId: f.accountAId,
+    accountBId: f.accountBId,
+    accountAConsentStatus: f.accountAConsentStatus,
+    accountBConsentStatus: f.accountBConsentStatus,
+    blockedByAccountId: f.blockedByAccountId,
+    status: f.status,
+    createdAt: f.createdAt,
+    updatedAt: f.updatedAt,
+    counterpartDisplayName: f.counterpartDisplayName,
+  );
+
+  static GetFriendshipResponse _getResponse(ListFriendshipsResponseItem f) =>
+      GetFriendshipResponse(
+        id: f.id,
+        accountAId: f.accountAId,
+        accountBId: f.accountBId,
+        accountAConsentStatus: f.accountAConsentStatus,
+        accountBConsentStatus: f.accountBConsentStatus,
+        blockedByAccountId: f.blockedByAccountId,
+        status: f.status,
+        createdAt: f.createdAt,
+        updatedAt: f.updatedAt,
+        counterpartDisplayName: f.counterpartDisplayName,
+      );
+
+  static RespondToFriendshipConsentResponse _respondResponse(
+    ListFriendshipsResponseItem f,
+  ) => RespondToFriendshipConsentResponse(
+    id: f.id,
+    accountAId: f.accountAId,
+    accountBId: f.accountBId,
+    accountAConsentStatus: f.accountAConsentStatus,
+    accountBConsentStatus: f.accountBConsentStatus,
+    blockedByAccountId: f.blockedByAccountId,
+    status: f.status,
+    createdAt: f.createdAt,
+    updatedAt: f.updatedAt,
+    counterpartDisplayName: f.counterpartDisplayName,
+  );
+
+  static BlockFriendshipResponse _blockResponse(
+    ListFriendshipsResponseItem f,
+  ) => BlockFriendshipResponse(
+    id: f.id,
+    accountAId: f.accountAId,
+    accountBId: f.accountBId,
+    accountAConsentStatus: f.accountAConsentStatus,
+    accountBConsentStatus: f.accountBConsentStatus,
+    blockedByAccountId: f.blockedByAccountId,
+    status: f.status,
+    createdAt: f.createdAt,
+    updatedAt: f.updatedAt,
+    counterpartDisplayName: f.counterpartDisplayName,
+  );
 
   static SignInOwnerResponse _signInResponse(String email) {
     return SignInOwnerResponse(
@@ -156,33 +217,37 @@ class FakeEnvoyApi implements EnvoyApi {
   Future<PersonalAgent> getPersonalAgent() => provisionPersonalAgent();
 
   @override
-  Future<List<Friendship>> listFriendships() async {
+  Future<List<ListFriendshipsResponseItem>> listFriendships() async {
     calls.add('listFriendships');
     return List.of(friendships);
   }
 
   @override
-  Future<Friendship> inviteFriendship(String email) async {
+  Future<InviteFriendshipResponse> inviteFriendship(String email) async {
     calls.add('invite:$email');
     invitedEmails.add(email);
     if (inviteFailures.isNotEmpty) throw inviteFailures.removeAt(0);
+    final local = email.split('@').first;
     final created = friendship(
       id: 'fs-invite-${friendships.length}',
       otherId: 'friend-${email.hashCode.abs() % 1000}',
+      counterpartDisplayName: local.isEmpty
+          ? local
+          : '${local[0].toUpperCase()}${local.substring(1)}',
       myWire: 'consented',
       otherWire: 'pending',
     );
     friendships = [created, ...friendships];
-    return created;
+    return _inviteResponse(created);
   }
 
   @override
-  Future<Friendship> getFriendship(String friendshipId) async {
-    return friendships.firstWhere((f) => f.id == friendshipId);
+  Future<GetFriendshipResponse> getFriendship(String friendshipId) async {
+    return _getResponse(friendships.firstWhere((f) => f.id == friendshipId));
   }
 
   @override
-  Future<Friendship> respondToConsent(
+  Future<RespondToFriendshipConsentResponse> respondToConsent(
     String friendshipId,
     FriendshipAccountAConsentStatus consentStatus,
   ) async {
@@ -204,6 +269,7 @@ class FakeEnvoyApi implements EnvoyApi {
     final updated = friendship(
       id: current.id,
       otherId: meIsA ? current.accountBId : current.accountAId,
+      counterpartDisplayName: current.counterpartDisplayName,
       myWire: mine,
       otherWire: theirsWire,
       status: status,
@@ -211,11 +277,11 @@ class FakeEnvoyApi implements EnvoyApi {
     );
     friendships = [...friendships];
     friendships[index] = updated;
-    return updated;
+    return _respondResponse(updated);
   }
 
   @override
-  Future<Friendship> blockFriendship(String friendshipId) async {
+  Future<BlockFriendshipResponse> blockFriendship(String friendshipId) async {
     calls.add('block:$friendshipId');
     blockedIds.add(friendshipId);
     if (blockFailures.isNotEmpty) throw blockFailures.removeAt(0);
@@ -225,17 +291,20 @@ class FakeEnvoyApi implements EnvoyApi {
     final updated = friendship(
       id: current.id,
       otherId: meIsA ? current.accountBId : current.accountAId,
+      counterpartDisplayName: current.counterpartDisplayName,
       myWire: meIsA
           ? current.accountAConsentStatus.wireValue
           : current.accountBConsentStatus.wireValue,
-      otherWire: 'pending',
+      otherWire: meIsA
+          ? current.accountBConsentStatus.wireValue
+          : current.accountAConsentStatus.wireValue,
       status: 'blocked',
       blockedBy: accountId,
       meIsA: meIsA,
     );
     friendships = [...friendships];
     friendships[index] = updated;
-    return updated;
+    return _blockResponse(updated);
   }
 
   @override

@@ -27,11 +27,11 @@ generated: regenerate with `scaffold.mjs entities --emit` and never edit one by 
 | C-005 | `PATCH /me` | Mobile App → Core Service | Account | [`api/paths/C-005-patch-me.yaml`](api/paths/C-005-patch-me.yaml) |
 | C-006 | `POST /me/personal-agent` | Mobile App → Core Service | PersonalAgent, Account | [`api/paths/C-006-provision-personal-agent.yaml`](api/paths/C-006-provision-personal-agent.yaml) |
 | C-007 | `GET /me/personal-agent` | Mobile App → Core Service | PersonalAgent | [`api/paths/C-007-get-personal-agent.yaml`](api/paths/C-007-get-personal-agent.yaml) |
-| C-008 | `GET /friendships` | Mobile App → Core Service | Friendship | [`api/paths/C-008-list-friendships.yaml`](api/paths/C-008-list-friendships.yaml) |
-| C-009 | `POST /friendships` | Mobile App → Core Service | Friendship | [`api/paths/C-009-invite-friendship.yaml`](api/paths/C-009-invite-friendship.yaml) |
-| C-010 | `GET /friendships/{friendshipId}` | Mobile App → Core Service | Friendship | [`api/paths/C-010-get-friendship.yaml`](api/paths/C-010-get-friendship.yaml) |
-| C-011 | `POST /friendships/{friendshipId}/consent-response` | Mobile App → Core Service | Friendship | [`api/paths/C-011-friendship-consent-response.yaml`](api/paths/C-011-friendship-consent-response.yaml) |
-| C-012 | `POST /friendships/{friendshipId}/block` | Mobile App → Core Service | Friendship | [`api/paths/C-012-friendship-block.yaml`](api/paths/C-012-friendship-block.yaml) |
+| C-008 | `GET /friendships` | Mobile App → Core Service | Friendship, Account | [`api/paths/C-008-list-friendships.yaml`](api/paths/C-008-list-friendships.yaml) |
+| C-009 | `POST /friendships` | Mobile App → Core Service | Friendship, Account | [`api/paths/C-009-invite-friendship.yaml`](api/paths/C-009-invite-friendship.yaml) |
+| C-010 | `GET /friendships/{friendshipId}` | Mobile App → Core Service | Friendship, Account | [`api/paths/C-010-get-friendship.yaml`](api/paths/C-010-get-friendship.yaml) |
+| C-011 | `POST /friendships/{friendshipId}/consent-response` | Mobile App → Core Service | Friendship, Account | [`api/paths/C-011-friendship-consent-response.yaml`](api/paths/C-011-friendship-consent-response.yaml) |
+| C-012 | `POST /friendships/{friendshipId}/block` | Mobile App → Core Service | Friendship, Account | [`api/paths/C-012-friendship-block.yaml`](api/paths/C-012-friendship-block.yaml) |
 | C-013 | `GET /friend-groups` | Mobile App → Core Service | FriendGroup, FriendGroupMember | [`api/paths/C-013-list-friend-groups.yaml`](api/paths/C-013-list-friend-groups.yaml) |
 | C-014 | `POST /friend-groups` | Mobile App → Core Service | FriendGroup, FriendGroupMember | [`api/paths/C-014-create-friend-group.yaml`](api/paths/C-014-create-friend-group.yaml) |
 | C-015 | `GET /friend-groups/{friendGroupId}` | Mobile App → Core Service | FriendGroup, FriendGroupMember | [`api/paths/C-015-get-friend-group.yaml`](api/paths/C-015-get-friend-group.yaml) |

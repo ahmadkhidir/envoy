@@ -25,7 +25,10 @@ import {
  * enumerated. Consent responses and blocks mutate only the acting
  * owner's side (blocker identity recorded), and the derived status is
  * recomputed on every write so later agent-contact checks read exactly
- * one eligibility state.
+ * one eligibility state. Every projection carries
+ * `counterpartDisplayName` (C-008..C-012 frozen-revision-1): the other
+ * party's Account.displayName relative to the acting owner, never the
+ * acting owner's own name (change-request #34).
  */
 
 export function createFriendshipService(deps: CoreDeps) {
@@ -43,12 +46,35 @@ export function createFriendshipService(deps: CoreDeps) {
     return friendship;
   }
 
+  /**
+   * Projects a friendship for the acting owner, resolving the other
+   * party's display name. The acting owner is always one side (rows are
+   * party-scoped above), so the counterpart is the opposite account id;
+   * an inviter therefore sees the invitee's name and vice versa.
+   */
+  async function projectFor(
+    actor: ActorContext,
+    record: FriendshipRecord,
+  ): Promise<FriendshipProjection> {
+    const otherId =
+      record.accountAId === actor.account.id
+        ? record.accountBId
+        : record.accountAId;
+    const other = await store.findAccountById(otherId);
+    if (!other) {
+      // FK guarantees the counterpart account; a missing row is a data
+      // integrity failure, never a licence to show the acting name.
+      throw new Error("friendship counterpart account missing");
+    }
+    return toFriendshipProjection(record, other.displayName);
+  }
+
   return {
     async listFriendships(
       actor: ActorContext,
     ): Promise<FriendshipProjection[]> {
       const rows = await store.listFriendshipsForAccount(actor.account.id);
-      return rows.map(toFriendshipProjection);
+      return Promise.all(rows.map((row) => projectFor(actor, row)));
     },
 
     async getFriendship(
@@ -56,7 +82,7 @@ export function createFriendshipService(deps: CoreDeps) {
       friendshipId: string,
     ): Promise<FriendshipProjection> {
       const friendship = await requirePartyFriendship(actor, friendshipId);
-      return toFriendshipProjection(friendship);
+      return projectFor(actor, friendship);
     },
 
     async inviteFriendship(
@@ -115,7 +141,7 @@ export function createFriendshipService(deps: CoreDeps) {
         properties: { friendshipId: created.id },
       });
 
-      return toFriendshipProjection(created);
+      return projectFor(actor, created);
     },
 
     async respondToConsent(
@@ -161,7 +187,7 @@ export function createFriendshipService(deps: CoreDeps) {
           properties: { friendshipId: updated.id },
         });
       }
-      return toFriendshipProjection(updated);
+      return projectFor(actor, updated);
     },
 
     async blockFriendship(
@@ -171,7 +197,7 @@ export function createFriendshipService(deps: CoreDeps) {
       const friendship = await requirePartyFriendship(actor, friendshipId);
       if (friendship.blockedByAccountId !== null) {
         // Idempotent: the first block stands, whoever repeats the call.
-        return toFriendshipProjection(friendship);
+        return projectFor(actor, friendship);
       }
       const updated = await store.updateFriendshipForParty(
         friendship.id,
@@ -183,7 +209,7 @@ export function createFriendshipService(deps: CoreDeps) {
         },
       );
       if (!updated) throw new NotFoundError();
-      return toFriendshipProjection(updated);
+      return projectFor(actor, updated);
     },
   };
 }

@@ -89,6 +89,7 @@ Map<String, Object?> _friendship() => {
   'status': 'pending',
   'createdAt': '2026-12-20T00:00:00.000Z',
   'updatedAt': '2026-12-20T00:00:00.000Z',
+  'counterpartDisplayName': 'Jordan Kim',
 };
 
 DioEnvoyApi _client(_FakeAdapter adapter, SessionStore store) {
@@ -151,6 +152,7 @@ void main() {
 
       expect(adapter.requests.single.path, '/friendships');
       expect(friendships.single.accountBId, 'acct-2');
+      expect(friendships.single.counterpartDisplayName, 'Jordan Kim');
       expect(
         friendships.single.accountAConsentStatus,
         FriendshipAccountAConsentStatus.consented,
@@ -265,10 +267,11 @@ void main() {
       });
       final client = _client(adapter, store);
 
-      await client.respondToConsent(
+      final response = await client.respondToConsent(
         'fs-1',
         FriendshipAccountAConsentStatus.declined,
       );
+      expect(response.counterpartDisplayName, 'Jordan Kim');
     });
   });
 }

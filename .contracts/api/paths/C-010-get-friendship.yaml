@@ -1,11 +1,13 @@
 x-contract-id: C-010
-x-contract-status: frozen
+x-contract-status: frozen-revision-1
 x-contract-entities:
 - Friendship
+- Account
 operationId: getFriendship
 summary: Read one friendship.
 tags:
 - friendships
+description: 'counterpartDisplayName is the display name (Account.displayName) of the other owner in the pair, resolved relative to the acting owner (change-request #34, doc-gap #33).'
 security:
 - bearerAuth: []
 parameters:
@@ -16,11 +18,43 @@ parameters:
     $ref: ../../schemas/Friendship.json#/properties/id
 responses:
   '200':
-    description: Friendship.
+    description: Friendship carrying the counterpart owner's display name.
     content:
       application/json:
         schema:
-          $ref: ../../schemas/Friendship.json
+          type: object
+          additionalProperties: false
+          required:
+          - id
+          - accountAId
+          - accountBId
+          - accountAConsentStatus
+          - accountBConsentStatus
+          - status
+          - createdAt
+          - updatedAt
+          - counterpartDisplayName
+          properties:
+            id:
+              $ref: ../../schemas/Friendship.json#/properties/id
+            accountAId:
+              $ref: ../../schemas/Friendship.json#/properties/accountAId
+            accountBId:
+              $ref: ../../schemas/Friendship.json#/properties/accountBId
+            accountAConsentStatus:
+              $ref: ../../schemas/Friendship.json#/properties/accountAConsentStatus
+            accountBConsentStatus:
+              $ref: ../../schemas/Friendship.json#/properties/accountBConsentStatus
+            blockedByAccountId:
+              $ref: ../../schemas/Friendship.json#/properties/blockedByAccountId
+            status:
+              $ref: ../../schemas/Friendship.json#/properties/status
+            createdAt:
+              $ref: ../../schemas/Friendship.json#/properties/createdAt
+            updatedAt:
+              $ref: ../../schemas/Friendship.json#/properties/updatedAt
+            counterpartDisplayName:
+              $ref: ../../schemas/Account.json#/properties/displayName
   '401':
     $ref: ../openapi.yaml#/components/responses/Unauthorized
   '404':
