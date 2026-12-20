@@ -46,8 +46,8 @@ Flat geometric-organic vector illustration, 180 by 110 pixel wide horizontal fra
 
 | Slot | File | Status |
 |---|---|---|
-| master | no-owner-sessions-route/master.svg | Pending |
-| dark | no-owner-sessions-route/dark.svg | Pending |
+| master | no-owner-sessions-route/master.svg | Done |
+| dark | no-owner-sessions-route/dark.svg | Done |
 
 ## no-friend-connections-route — Illustration
 
