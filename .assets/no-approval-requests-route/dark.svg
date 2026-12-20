@@ -1,0 +1,15 @@
+<svg viewBox="0 0 180 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Solid route from the origin node to the gate -->
+  <path d="M34 55C52 36 68 74 87 55" stroke="#06B6D4" stroke-width="4" stroke-linecap="round"></path>
+  <!-- Dashed route beyond the gate to the destination ring -->
+  <path d="M131 55H149" stroke="#8FA39B" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"></path>
+  <!-- Origin node -->
+  <circle cx="28" cy="55" r="9" fill="#22D3EE"></circle>
+  <circle cx="28" cy="55" r="3" fill="#083344"></circle>
+  <!-- Gate node holding the pause bars; the solid route ends here -->
+  <circle cx="107" cy="55" r="20" fill="#083344" stroke="#DDE7E4" stroke-width="4"></circle>
+  <rect x="101" y="46" width="4" height="18" rx="2" fill="#22D3EE"></rect>
+  <rect x="109" y="46" width="4" height="18" rx="2" fill="#22D3EE"></rect>
+  <!-- Hollow destination ring, held separate by the gate -->
+  <circle cx="158" cy="55" r="7" stroke="#8FA39B" stroke-width="2.5"></circle>
+</svg>
