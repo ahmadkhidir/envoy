@@ -3,6 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "eval": "tsc -p tsconfig.build.json && node dist/cli.js"
+  },
   "devDependencies": {
     "@types/node": "^24.19.5",
     "typescript": "^7.1.2",
