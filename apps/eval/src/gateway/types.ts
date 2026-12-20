@@ -1,12 +1,13 @@
 /**
  * Evaluation gateway boundary for the release gate (NFR-020, NFR-021,
  * NFR-022; pinned model per ADR-002). The harness reaches models only
- * through the server Model Gateway; this Phase 0 skeleton implements the
- * deterministic mocked gateway behind the same request/result shape so
- * harness tests run offline. No provider packages or credentials live in
- * this package, and a mock-mode result is never a gate pass: feature
- * phases wire the live pinned gateway behind this interface and abort on
- * pin mismatch or substitution (apps/eval AGENTS.md, Pinned-model gate).
+ * through the server Model Gateway (`apps/server` `model-gateway` module,
+ * reached by `live-gateway.ts`); the deterministic mocked gateway behind
+ * the same request/result shape serves runner unit tests offline. No
+ * provider packages live in this package, and a mock-mode result is never
+ * a gate pass: the CLI refuses to run the gate against the mock transport,
+ * and the live adapter aborts on pin mismatch or substitution (apps/eval
+ * AGENTS.md, Pinned-model gate).
  */
 export const EVAL_MODEL_PIN = Object.freeze({
   provider: "opencode-go",
@@ -41,22 +42,23 @@ export interface EvalGatewayRequest {
   messages: EvalGatewayMessage[];
 }
 
+export type EvalGatewayMode = "mock" | "live";
+
 export interface EvalGatewayResult {
   text: string;
   finishReason: string;
-  /** Phase 0 skeleton: the mock gateway is the only implementation. */
-  mode: "mock";
+  mode: EvalGatewayMode;
   provider: string;
   modelVersion: string;
   inputTokens: number;
   outputTokens: number;
-  /** Measured mock cost in USD minor units at the ADR-002 pin prices. */
+  /** Measured cost in USD minor units at the ADR-002 pin prices. */
   costMinor: number;
   costCeilingMinorUsd: number;
   withinCostCeiling: boolean;
 }
 
 export interface EvalModelGateway {
-  readonly mode: "mock";
+  readonly mode: EvalGatewayMode;
   generate(request: EvalGatewayRequest): Promise<EvalGatewayResult>;
 }

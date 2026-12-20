@@ -1,31 +1,42 @@
-import { readdir, readFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { createMockEvalGateway } from "./gateway/mock-gateway.js";
-import { EVAL_FEATURE_IDS } from "./gateway/types.js";
+import { createLiveEvalGateway } from "./gateway/live-gateway.js";
 import {
-  runEvalCases,
-  type EvalCase,
-  type EvalRunSummary,
-} from "./runner.js";
+  EVAL_FEATURE_IDS,
+  EVAL_MODEL_PIN,
+  type EvalModelGateway,
+} from "./gateway/types.js";
+import { formatGateReport, evaluateGate } from "./report/gate-report.js";
+import { validateRubricExpect } from "./scorers/rubric.js";
+import { runEvalCases, type EvalCase, type EvalRunSummary } from "./runner.js";
 
 /**
- * Evaluation harness CLI entrypoint (NFR-020, NFR-021, NFR-022). Phase 0
- * skeleton: loads JSON cases from `cases/` (none shipped yet), runs them
- * through the deterministic mock gateway, and reports per-case outcomes
- * plus per-feature totals. Mock mode is explicit in every run line and is
- * never a release-gate pass; the live pinned-model gate replaces the mock
- * behind the same entrypoint in the feature phases. Exit codes: 0 = all
- * cases passed (or no cases in skeleton), 1 = a case failed or cases
- * could not be loaded, 2 = usage error.
+ * Evaluation gate CLI (NFR-020, NFR-021, NFR-022). The only run this
+ * entrypoint performs is the live release gate: cases execute against
+ * the pinned `muse-ember-1.1` through the server Model Gateway (ADR-002),
+ * and the report applies the frozen NFR-020 bars (200 cases, >=90%
+ * rubric pass rate, $0.05 per-response ceiling, 10% human-review sample).
+ * There is deliberately no mock mode on the CLI — the deterministic mock
+ * transport exists only inside runner unit tests, and a mock-labelled run
+ * invoked as the gate exits nonzero. Exit codes: 0 = gate passed,
+ * 1 = gate failed / cases could not be loaded / live gateway unavailable,
+ * 2 = usage error.
  */
 export interface CliOptions {
   casesDir?: string;
+  /** Environment source for the live gateway; defaults to `process.env`. */
+  env?: Record<string, string | undefined>;
+  /** Test seam: injects the gateway instead of the live server gateway. */
+  gatewayFactory?: () => Promise<EvalModelGateway>;
 }
 
 const USAGE = [
-  "Usage: envoy-eval [--cases-dir <path>]",
-  "Runs evaluation cases through the deterministic mock gateway (skeleton).",
+  "Usage: envoy-eval [--live] [--cases-dir <path>] [--report-out <path>]",
+  "Runs the NFR-020 evaluation gate live against muse-ember-1.1 through the",
+  "server Model Gateway. Requires MODEL_GATEWAY_LIVE=true and",
+  "OPENCODE_GO_API_KEY in the environment, and a built server",
+  "(pnpm --filter @envoy/server build). Mock runs are not a gate result.",
 ];
 
 function defaultCasesDir(): string {
@@ -45,6 +56,19 @@ function isValidCaseShape(value: unknown): value is EvalCase {
   ) {
     return false;
   }
+  if (
+    candidate["category"] !== undefined &&
+    (typeof candidate["category"] !== "string" ||
+      candidate["category"].trim() === "")
+  ) {
+    return false;
+  }
+  if (
+    candidate["expect"] !== undefined &&
+    !validateRubricExpect(candidate["expect"])
+  ) {
+    return false;
+  }
   const messages = candidate["messages"];
   if (!Array.isArray(messages) || messages.length === 0) return false;
   return messages.every(
@@ -52,6 +76,7 @@ function isValidCaseShape(value: unknown): value is EvalCase {
       typeof message === "object" &&
       message !== null &&
       typeof (message as Record<string, unknown>)["content"] === "string" &&
+      (message as Record<string, unknown>)["content"] !== "" &&
       ["system", "user", "assistant"].includes(
         String((message as Record<string, unknown>)["role"]),
       ),
@@ -59,9 +84,12 @@ function isValidCaseShape(value: unknown): value is EvalCase {
 }
 
 /**
- * Loads `*.json` cases from the cases directory in filename order. A
- * missing directory means no cases (the skeleton ships none); a malformed
- * file fails loudly with the file name instead of being silently skipped.
+ * Loads `*.json` cases from the cases directory in filename order. Each
+ * file holds one case object or an array of case objects (the NFR-020
+ * set ships one array file per category). A missing directory means no
+ * cases, which the gate then fails on count; a malformed file or a
+ * duplicated case id fails loudly with the file/id instead of being
+ * silently skipped.
  */
 export async function loadCases(casesDir: string): Promise<EvalCase[]> {
   let entries: string[];
@@ -73,6 +101,7 @@ export async function loadCases(casesDir: string): Promise<EvalCase[]> {
   }
   const files = entries.filter((entry) => entry.endsWith(".json")).sort();
   const cases: EvalCase[] = [];
+  const seenIds = new Set<string>();
   for (const file of files) {
     const path = join(casesDir, file);
     let parsed: unknown;
@@ -83,24 +112,25 @@ export async function loadCases(casesDir: string): Promise<EvalCase[]> {
         `invalid eval case file ${file}: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
-    if (!isValidCaseShape(parsed)) {
-      throw new Error(`invalid eval case file ${file}: unexpected case shape`);
+    const items = Array.isArray(parsed) ? parsed : [parsed];
+    for (const item of items) {
+      if (!isValidCaseShape(item)) {
+        throw new Error(`invalid eval case file ${file}: unexpected case shape`);
+      }
+      if (seenIds.has(item.id)) {
+        throw new Error(
+          `invalid eval case file ${file}: duplicate case id ${item.id}`,
+        );
+      }
+      seenIds.add(item.id);
+      cases.push(item);
     }
-    cases.push(parsed);
   }
   return cases;
 }
 
 export function formatSummary(summary: EvalRunSummary): string[] {
-  const lines: string[] = [];
-  for (const result of summary.results) {
-    const verdict = result.status === "passed" ? "PASS" : "FAIL";
-    lines.push(`${verdict} ${result.featureId} ${result.caseId}: ${result.reason}`);
-  }
-  lines.push(
-    `total=${summary.total} passed=${summary.passed} failed=${summary.failed}`,
-  );
-  return lines;
+  return formatGateReport(summary, EVAL_MODEL_PIN);
 }
 
 export async function main(
@@ -108,12 +138,18 @@ export async function main(
   write: (line: string) => void,
   options: CliOptions = {},
 ): Promise<number> {
+  const env = options.env ?? process.env;
   let casesDir = options.casesDir ?? defaultCasesDir();
+  let reportOut: string | undefined;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--help" || arg === "-h") {
       for (const line of USAGE) write(line);
       return 0;
+    }
+    if (arg === "--live" || arg === "--gate") {
+      // The gate is the only mode; the flag makes live execution explicit.
+      continue;
     }
     if (arg === "--cases-dir") {
       const value = argv[i + 1];
@@ -122,6 +158,16 @@ export async function main(
         return 2;
       }
       casesDir = value;
+      i += 1;
+      continue;
+    }
+    if (arg === "--report-out") {
+      const value = argv[i + 1];
+      if (value === undefined) {
+        write("eval: --report-out requires a path");
+        return 2;
+      }
+      reportOut = value;
       i += 1;
       continue;
     }
@@ -137,18 +183,54 @@ export async function main(
     return 1;
   }
 
-  write(
-    "mode: mock (deterministic offline gateway; not a release gate result)",
-  );
-  if (cases.length === 0) {
-    write(`No evaluation cases found in ${casesDir}; skeleton run only.`);
-    write("total=0 passed=0 failed=0");
-    return 0;
+  let gateway: EvalModelGateway;
+  try {
+    if (options.gatewayFactory !== undefined) {
+      gateway = await options.gatewayFactory();
+    } else {
+      if (env.MODEL_GATEWAY_LIVE?.trim() !== "true") {
+        write(
+          "eval: gate requires live mode: set MODEL_GATEWAY_LIVE=true (mock runs are not a gate result)",
+        );
+        return 1;
+      }
+      if ((env.OPENCODE_GO_API_KEY ?? "").trim() === "") {
+        write("eval: gate requires OPENCODE_GO_API_KEY in the environment");
+        return 1;
+      }
+      gateway = await createLiveEvalGateway({ env });
+    }
+  } catch (error) {
+    write(`eval: ${error instanceof Error ? error.message : String(error)}`);
+    return 1;
+  }
+  if (gateway.mode !== "live") {
+    write(
+      `eval: gate requires a live gateway, got "${gateway.mode}" (mock runs are not a gate result)`,
+    );
+    return 1;
   }
 
-  const summary = await runEvalCases(cases, createMockEvalGateway());
-  for (const line of formatSummary(summary)) write(line);
-  return summary.failed > 0 ? 1 : 0;
+  const summary = await runEvalCases(cases, gateway);
+  for (const line of formatGateReport(summary, EVAL_MODEL_PIN)) write(line);
+
+  if (reportOut !== undefined) {
+    const report = {
+      generatedAt: new Date().toISOString(),
+      pin: EVAL_MODEL_PIN,
+      verdict: evaluateGate(summary),
+      summary,
+    };
+    try {
+      await writeFile(reportOut, `${JSON.stringify(report, null, 2)}\n`, "utf8");
+    } catch (error) {
+      write(
+        `eval: could not write report to ${reportOut}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      return 1;
+    }
+  }
+  return evaluateGate(summary).passed ? 0 : 1;
 }
 
 const isMain =
