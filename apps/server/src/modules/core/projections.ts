@@ -1,16 +1,22 @@
 import type {
   AccountRecord,
+  ApprovalRequestRecord,
+  ConfirmedMemoryRecord,
   FriendGroupRecord,
   FriendshipRecord,
+  OwnerSessionRecord,
   PersonalAgentRecord,
+  PolicyRuleRecord,
+  ResponseDesignRecord,
   SafetyReportRecord,
+  SessionMessageRecord,
 } from "./repository.js";
 
 /**
- * Mobile projections (C-001..C-016, C-052): explicit field picks from
- * the stored records. Absent optionals are omitted, never nulled, so a
- * projection cannot carry externalSubjectId, secret references, or a
- * half-present spend pair.
+ * Mobile projections (C-001..C-016, C-052; C-017..C-022, C-032..C-043):
+ * explicit field picks from the stored records. Absent optionals are
+ * omitted, never nulled, so a projection cannot carry
+ * externalSubjectId, secret references, or a half-present spend pair.
  */
 
 export interface AccountProjection {
@@ -165,5 +171,188 @@ export function toSafetyReportProjection(
     ...(record.closedAt !== null
       ? { closedAt: record.closedAt.toISOString() }
       : {}),
+  };
+}
+
+export interface OwnerSessionProjection {
+  id: string;
+  accountId: string;
+  personalAgentId: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export function toOwnerSessionProjection(
+  record: OwnerSessionRecord,
+): OwnerSessionProjection {
+  return {
+    id: record.id,
+    accountId: record.accountId,
+    personalAgentId: record.personalAgentId,
+    status: record.status,
+    createdAt: record.createdAt.toISOString(),
+    updatedAt: record.updatedAt.toISOString(),
+  };
+}
+
+export interface SessionMessageProjection {
+  id: string;
+  ownerSessionId: string;
+  senderKind: string;
+  senderAccountId: string;
+  senderPersonalAgentId?: string;
+  body: string;
+  createdAt: string;
+}
+
+export function toSessionMessageProjection(
+  record: SessionMessageRecord,
+): SessionMessageProjection {
+  return {
+    id: record.id,
+    ownerSessionId: record.ownerSessionId,
+    senderKind: record.senderKind,
+    senderAccountId: record.senderAccountId,
+    ...(record.senderPersonalAgentId !== null
+      ? { senderPersonalAgentId: record.senderPersonalAgentId }
+      : {}),
+    body: record.body,
+    createdAt: record.createdAt.toISOString(),
+  };
+}
+
+export interface PolicyRuleProjection {
+  id: string;
+  accountId: string;
+  personalAgentId: string;
+  actionCategory: string;
+  scopeType: string;
+  scopeAccountId?: string;
+  scopeFriendGroupId?: string;
+  effect: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export function toPolicyRuleProjection(
+  record: PolicyRuleRecord,
+): PolicyRuleProjection {
+  return {
+    id: record.id,
+    accountId: record.accountId,
+    personalAgentId: record.personalAgentId,
+    actionCategory: record.actionCategory,
+    scopeType: record.scopeType,
+    ...(record.scopeAccountId !== null
+      ? { scopeAccountId: record.scopeAccountId }
+      : {}),
+    ...(record.scopeFriendGroupId !== null
+      ? { scopeFriendGroupId: record.scopeFriendGroupId }
+      : {}),
+    effect: record.effect,
+    createdAt: record.createdAt.toISOString(),
+    updatedAt: record.updatedAt.toISOString(),
+  };
+}
+
+export interface ResponseDesignProjection {
+  id: string;
+  accountId: string;
+  personalAgentId: string;
+  instructionText: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export function toResponseDesignProjection(
+  record: ResponseDesignRecord,
+): ResponseDesignProjection {
+  return {
+    id: record.id,
+    accountId: record.accountId,
+    personalAgentId: record.personalAgentId,
+    instructionText: record.instructionText,
+    createdAt: record.createdAt.toISOString(),
+    updatedAt: record.updatedAt.toISOString(),
+  };
+}
+
+export interface ConfirmedMemoryProjection {
+  id: string;
+  accountId: string;
+  personalAgentId: string;
+  sourceOwnerSessionId?: string;
+  label: string;
+  detailText: string;
+  status: string;
+  confirmedAt: string;
+  deletedAt?: string;
+  updatedAt: string;
+}
+
+export function toConfirmedMemoryProjection(
+  record: ConfirmedMemoryRecord,
+): ConfirmedMemoryProjection {
+  return {
+    id: record.id,
+    accountId: record.accountId,
+    personalAgentId: record.personalAgentId,
+    ...(record.sourceOwnerSessionId !== null
+      ? { sourceOwnerSessionId: record.sourceOwnerSessionId }
+      : {}),
+    label: record.label,
+    detailText: record.detailText,
+    status: record.status,
+    confirmedAt: record.confirmedAt.toISOString(),
+    ...(record.deletedAt !== null
+      ? { deletedAt: record.deletedAt.toISOString() }
+      : {}),
+    updatedAt: record.updatedAt.toISOString(),
+  };
+}
+
+export interface ApprovalRequestProjection {
+  id: string;
+  accountId: string;
+  personalAgentId: string;
+  ownerSessionId?: string;
+  friendThreadId?: string;
+  actionCategory: string;
+  actionType: string;
+  actionSummary: string;
+  counterpartyLabel: string;
+  amountMinor?: number;
+  amountCurrency?: string;
+  status: string;
+  decidedAt?: string;
+  createdAt: string;
+}
+
+export function toApprovalRequestProjection(
+  record: ApprovalRequestRecord,
+): ApprovalRequestProjection {
+  return {
+    id: record.id,
+    accountId: record.accountId,
+    personalAgentId: record.personalAgentId,
+    ...(record.ownerSessionId !== null
+      ? { ownerSessionId: record.ownerSessionId }
+      : {}),
+    ...(record.friendThreadId !== null
+      ? { friendThreadId: record.friendThreadId }
+      : {}),
+    actionCategory: record.actionCategory,
+    actionType: record.actionType,
+    actionSummary: record.actionSummary,
+    counterpartyLabel: record.counterpartyLabel,
+    ...(record.amountMinor !== null && record.amountCurrency !== null
+      ? { amountMinor: record.amountMinor, amountCurrency: record.amountCurrency }
+      : {}),
+    status: record.status,
+    ...(record.decidedAt !== null
+      ? { decidedAt: record.decidedAt.toISOString() }
+      : {}),
+    createdAt: record.createdAt.toISOString(),
   };
 }

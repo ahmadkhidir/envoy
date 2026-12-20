@@ -12,24 +12,6 @@
       "last_seen": "2026-12-20"
     },
     {
-      "id": "323145",
-      "operation": "GET /approval-requests",
-      "check": "status_code_conformance",
-      "failure": "UndefinedStatusCode",
-      "signature": "404",
-      "first_seen": "2026-12-20",
-      "last_seen": "2026-12-20"
-    },
-    {
-      "id": "f1d05c",
-      "operation": "GET /confirmed-memory",
-      "check": "status_code_conformance",
-      "failure": "UndefinedStatusCode",
-      "signature": "404",
-      "first_seen": "2026-12-20",
-      "last_seen": "2026-12-20"
-    },
-    {
       "id": "d54b9b",
       "operation": "GET /connected-accounts",
       "check": "status_code_conformance",
@@ -57,44 +39,8 @@
       "last_seen": "2026-12-20"
     },
     {
-      "id": "bf9f90",
-      "operation": "GET /owner-sessions",
-      "check": "status_code_conformance",
-      "failure": "UndefinedStatusCode",
-      "signature": "404",
-      "first_seen": "2026-12-20",
-      "last_seen": "2026-12-20"
-    },
-    {
-      "id": "4245f9",
-      "operation": "GET /policy-rules",
-      "check": "status_code_conformance",
-      "failure": "UndefinedStatusCode",
-      "signature": "404",
-      "first_seen": "2026-12-20",
-      "last_seen": "2026-12-20"
-    },
-    {
       "id": "57e8d5",
       "operation": "POST /connected-accounts",
-      "check": "status_code_conformance",
-      "failure": "UndefinedStatusCode",
-      "signature": "404",
-      "first_seen": "2026-12-20",
-      "last_seen": "2026-12-20"
-    },
-    {
-      "id": "84add8",
-      "operation": "POST /owner-sessions",
-      "check": "status_code_conformance",
-      "failure": "UndefinedStatusCode",
-      "signature": "404",
-      "first_seen": "2026-12-20",
-      "last_seen": "2026-12-20"
-    },
-    {
-      "id": "242ee1",
-      "operation": "PUT /response-design",
       "check": "status_code_conformance",
       "failure": "UndefinedStatusCode",
       "signature": "404",

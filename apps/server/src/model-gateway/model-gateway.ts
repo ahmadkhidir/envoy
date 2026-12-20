@@ -17,7 +17,13 @@ import {
  * Live mode is reached only when MODEL_GATEWAY_LIVE is exactly "true" and a
  * server-side OPENCODE_GO_API_KEY is present. Every other configuration —
  * including all tests and CI — runs the deterministic mock caller, so no test
- * makes a live provider call. The API key is read from the environment
+ * makes a live provider call. Application entrypoints never select the
+ * mock caller: server.ts and worker.ts build the gateway through
+ * createPinnedLiveModelGateway, which fails fast naming
+ * OPENCODE_GO_API_KEY when the key is missing, so a production session
+ * turn can never receive a fabricated answer (FEAT-003, issue #44). The
+ * mock caller remains only for this gateway's own offline unit tests.
+ * The API key is read from the environment
  * (deployment Secrets Store injection), never committed and never sent to the
  * mobile app (NFR-015), and error messages name failure kinds only, never
  * provider payloads or secret values.
@@ -556,5 +562,40 @@ export function createModelGatewayFromEnv(
   return createModelGateway({
     ...options,
     config: parseModelGatewayConfig(source),
+  });
+}
+
+/**
+ * The only gateway construction application entrypoints use (ADR-002):
+ * pinned model, live transport, fail fast. A missing or blank
+ * OPENCODE_GO_API_KEY throws a named `config` ModelGatewayError at
+ * construction — the caller refuses to boot or process a turn instead
+ * of ever substituting a mock or unpinned answer. Unit tests inject a
+ * stub only at the SDK transport boundary (`liveCaller`).
+ */
+export function createPinnedLiveModelGateway(options: {
+  apiKey: string | undefined;
+  recorder: ModelUsageRecorder;
+  liveCaller?: LiveModelCaller;
+  timeoutMs?: number;
+  now?: () => Date;
+  createId?: () => string;
+}): ModelGateway {
+  const apiKey = options.apiKey?.trim() ?? "";
+  if (apiKey === "" && options.liveCaller === undefined) {
+    throw new ModelGatewayError("config", {
+      message: "OPENCODE_GO_API_KEY is not set",
+    });
+  }
+  return createModelGateway({
+    config: {
+      mode: "live",
+      apiKey: apiKey === "" ? undefined : apiKey,
+      timeoutMs: options.timeoutMs ?? MODEL_GATEWAY_DEFAULT_TIMEOUT_MS,
+    },
+    recorder: options.recorder,
+    liveCaller: options.liveCaller,
+    now: options.now,
+    createId: options.createId,
   });
 }

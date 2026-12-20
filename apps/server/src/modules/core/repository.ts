@@ -18,6 +18,23 @@ export type SafetyReasonCode =
   | "spam"
   | "other";
 export type SafetyReportStatus = "open" | "actioned" | "dismissed";
+export type OwnerSessionStatus = "active" | "closed";
+export type SenderKind = "owner" | "personalAgent";
+export type ActionCategory =
+  | "messaging"
+  | "scheduling"
+  | "dataSharing"
+  | "purchases";
+export type ScopeType = "friend" | "friendGroup" | "allFriends";
+export type PolicyEffect = "allow" | "deny" | "approvalRequired";
+export type ApprovalActionType =
+  | "email"
+  | "calendar"
+  | "purchase"
+  | "contract"
+  | "other";
+export type ApprovalStatus = "pending" | "approved" | "denied";
+export type ConfirmedMemoryStatus = "active" | "deleted";
 export type ActorKind = "personalAgent" | "owner" | "system" | "support";
 export type ActionLogOutcome =
   | "completed"
@@ -112,6 +129,77 @@ export interface ActionLogRecord {
   createdAt: Date;
 }
 
+export interface OwnerSessionRecord {
+  id: string;
+  accountId: string;
+  personalAgentId: string;
+  status: OwnerSessionStatus;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface SessionMessageRecord {
+  id: string;
+  ownerSessionId: string;
+  senderKind: SenderKind;
+  senderAccountId: string;
+  senderPersonalAgentId: string | null;
+  body: string;
+  createdAt: Date;
+}
+
+export interface PolicyRuleRecord {
+  id: string;
+  accountId: string;
+  personalAgentId: string;
+  actionCategory: ActionCategory;
+  scopeType: ScopeType;
+  scopeAccountId: string | null;
+  scopeFriendGroupId: string | null;
+  effect: PolicyEffect;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ResponseDesignRecord {
+  id: string;
+  accountId: string;
+  personalAgentId: string;
+  instructionText: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ConfirmedMemoryRecord {
+  id: string;
+  accountId: string;
+  personalAgentId: string;
+  sourceOwnerSessionId: string | null;
+  label: string;
+  detailText: string;
+  status: ConfirmedMemoryStatus;
+  confirmedAt: Date;
+  deletedAt: Date | null;
+  updatedAt: Date;
+}
+
+export interface ApprovalRequestRecord {
+  id: string;
+  accountId: string;
+  personalAgentId: string;
+  ownerSessionId: string | null;
+  friendThreadId: string | null;
+  actionCategory: ActionCategory;
+  actionType: ApprovalActionType;
+  actionSummary: string;
+  counterpartyLabel: string;
+  amountMinor: number | null;
+  amountCurrency: string | null;
+  status: ApprovalStatus;
+  decidedAt: Date | null;
+  createdAt: Date;
+}
+
 export interface AuthSessionRecord {
   id: string;
   accountId: string;
@@ -148,6 +236,28 @@ export interface FriendshipPatch {
   status: FriendshipStatus;
   updatedAt: Date;
 }
+
+export interface PolicyRulePatch {
+  actionCategory?: ActionCategory;
+  scopeType?: ScopeType;
+  scopeAccountId?: string | null;
+  scopeFriendGroupId?: string | null;
+  effect?: PolicyEffect;
+  updatedAt: Date;
+}
+
+export interface ConfirmedMemoryPatch {
+  label?: string;
+  detailText?: string;
+  status?: ConfirmedMemoryStatus;
+  deletedAt?: Date | null;
+  updatedAt: Date;
+}
+
+export type RecordApprovalDecisionResult =
+  | { kind: "recorded"; request: ApprovalRequestRecord }
+  | { kind: "already-decided" }
+  | { kind: "not-found" };
 
 export interface FriendGroupPatch {
   name?: string;
@@ -262,6 +372,106 @@ export interface CoreStore {
     revokedAt: Date,
   ): Promise<RotateSessionResult>;
   revokeAuthSessionFamily(familyId: string, revokedAt: Date): Promise<void>;
+
+  // Owner sessions and messages (FEAT-003, C-017..C-022). Every read is
+  // scoped to the owning account in the query predicate itself.
+  insertOwnerSession(record: OwnerSessionRecord): Promise<OwnerSessionRecord>;
+  listOwnerSessionsForAccount(
+    accountId: string,
+  ): Promise<OwnerSessionRecord[]>;
+  findOwnerSessionByIdForAccount(
+    ownerSessionId: string,
+    accountId: string,
+  ): Promise<OwnerSessionRecord | null>;
+  touchOwnerSessionForAccount(
+    ownerSessionId: string,
+    accountId: string,
+    updatedAt: Date,
+  ): Promise<void>;
+  insertSessionMessage(
+    record: SessionMessageRecord,
+  ): Promise<SessionMessageRecord>;
+  findSessionMessageById(
+    sessionMessageId: string,
+  ): Promise<SessionMessageRecord | null>;
+  listSessionMessagesForSession(
+    ownerSessionId: string,
+    accountId: string,
+  ): Promise<SessionMessageRecord[]>;
+  /** Current-session-only substring search (FEAT-003 retrieval boundary). */
+  searchSessionMessages(
+    ownerSessionId: string,
+    accountId: string,
+    query: string,
+  ): Promise<SessionMessageRecord[]>;
+
+  // Policy rules and response design (FEAT-006, C-032..C-036).
+  listPolicyRulesForAccount(
+    accountId: string,
+  ): Promise<PolicyRuleRecord[]>;
+  findPolicyRuleByIdForAccount(
+    policyRuleId: string,
+    accountId: string,
+  ): Promise<PolicyRuleRecord | null>;
+  insertPolicyRule(record: PolicyRuleRecord): Promise<PolicyRuleRecord>;
+  updatePolicyRuleForAccount(
+    policyRuleId: string,
+    accountId: string,
+    patch: PolicyRulePatch,
+  ): Promise<PolicyRuleRecord | null>;
+  /** Owner's friend groups that contain the given member account. */
+  listFriendGroupsContainingMember(
+    ownerAccountId: string,
+    memberAccountId: string,
+  ): Promise<FriendGroupRecord[]>;
+  findResponseDesignByAccountId(
+    accountId: string,
+  ): Promise<ResponseDesignRecord | null>;
+  upsertResponseDesign(
+    record: ResponseDesignRecord,
+  ): Promise<ResponseDesignRecord>;
+
+  // Confirmed memory (FEAT-010, C-037..C-040). Reads carry the owner
+  // scope; deleted rows stay deleted and never re-enter later sessions.
+  listActiveConfirmedMemories(
+    accountId: string,
+  ): Promise<ConfirmedMemoryRecord[]>;
+  findConfirmedMemoryByIdForAccount(
+    confirmedMemoryId: string,
+    accountId: string,
+  ): Promise<ConfirmedMemoryRecord | null>;
+  insertConfirmedMemory(
+    record: ConfirmedMemoryRecord,
+  ): Promise<ConfirmedMemoryRecord>;
+  updateConfirmedMemoryForAccount(
+    confirmedMemoryId: string,
+    accountId: string,
+    patch: ConfirmedMemoryPatch,
+  ): Promise<ConfirmedMemoryRecord | null>;
+
+  // Approval requests (FEAT-007, C-041..C-043).
+  listApprovalRequestsForAccount(
+    accountId: string,
+    status?: ApprovalStatus,
+  ): Promise<ApprovalRequestRecord[]>;
+  findApprovalRequestByIdForAccount(
+    approvalRequestId: string,
+    accountId: string,
+  ): Promise<ApprovalRequestRecord | null>;
+  insertApprovalRequest(
+    record: ApprovalRequestRecord,
+  ): Promise<ApprovalRequestRecord>;
+  /**
+   * Records a decision only while the request is still pending, in the
+   * same transaction as its append-only audit entry (NFR-019). A second
+   * decision loses as "already-decided" instead of overwriting the first.
+   */
+  recordApprovalDecisionForAccount(
+    approvalRequestId: string,
+    accountId: string,
+    decision: { status: "approved" | "denied"; decidedAt: Date },
+    audit: ActionLogRecord,
+  ): Promise<RecordApprovalDecisionResult>;
 }
 
 /**

@@ -1,0 +1,109 @@
+import { BadRequestError, ConflictError, NotFoundError } from "../../shared/errors.js";
+import type { ActorContext } from "./auth-service.js";
+import type { CoreDeps } from "./service-context.js";
+import { emitTelemetry } from "./service-context.js";
+import {
+  toApprovalRequestProjection,
+  type ApprovalRequestProjection,
+} from "./projections.js";
+import type { ApprovalStatus } from "./repository.js";
+
+/**
+ * Approval requests (C-041..C-043, FEAT-007, NFR-019): the owner
+ * reviews the exact gated action and records an approval or denial.
+ * Decisions land only from pending — a second decision is a 409
+ * conflict and never overwrites the recorded one — and the decision
+ * plus its append-only audit entry commit in one transaction, with
+ * EVT-012 emitted for the recorded decision. Pending never expires
+ * into approval. Creation happens only at a genuine policy gate
+ * (the orchestrator's session-turn gate); nothing is seeded here.
+ */
+
+export function createApprovalService(deps: CoreDeps) {
+  const { store, now, createId } = deps;
+
+  return {
+    async listApprovalRequests(
+      actor: ActorContext,
+      status?: ApprovalStatus,
+    ): Promise<ApprovalRequestProjection[]> {
+      // C-041 documents no 400 for a bad filter value: an unknown
+      // status matches no requests and returns an empty list.
+      if (
+        status !== undefined &&
+        status !== "pending" &&
+        status !== "approved" &&
+        status !== "denied"
+      ) {
+        return [];
+      }
+      const requests = await store.listApprovalRequestsForAccount(
+        actor.account.id,
+        status,
+      );
+      return requests.map(toApprovalRequestProjection);
+    },
+
+    async getApprovalRequest(
+      actor: ActorContext,
+      approvalRequestId: string,
+    ): Promise<ApprovalRequestProjection> {
+      const request = await store.findApprovalRequestByIdForAccount(
+        approvalRequestId,
+        actor.account.id,
+      );
+      if (!request) throw new NotFoundError();
+      return toApprovalRequestProjection(request);
+    },
+
+    async recordApprovalDecision(
+      actor: ActorContext,
+      approvalRequestId: string,
+      status: string,
+    ): Promise<ApprovalRequestProjection> {
+      if (status !== "approved" && status !== "denied") {
+        throw new BadRequestError("Approve or deny this request.");
+      }
+      const at = now();
+      const result = await store.recordApprovalDecisionForAccount(
+        approvalRequestId,
+        actor.account.id,
+        { status, decidedAt: at },
+        {
+          id: createId(),
+          accountId: actor.account.id,
+          personalAgentId: null,
+          actorKind: "owner",
+          ownerSessionId: null,
+          friendThreadId: null,
+          approvalRequestId,
+          connectedActionId: null,
+          summary:
+            status === "approved"
+              ? "You approved an action your personal agent requested."
+              : "You denied an action your personal agent requested.",
+          outcome: "recorded",
+          undoStatus: "notApplicable",
+          relatedEntryId: null,
+          createdAt: at,
+        },
+      );
+      if (result.kind === "not-found") throw new NotFoundError();
+      if (result.kind === "already-decided") {
+        throw new ConflictError(
+          "This request already has a recorded decision.",
+        );
+      }
+      emitTelemetry(deps, {
+        eventId: "EVT-012",
+        userId: actor.account.id,
+        sessionId: actor.sessionId,
+        locale: actor.account.locale,
+        properties: { approvalRequestId, decision: status },
+      });
+      return toApprovalRequestProjection(result.request);
+    },
+  };
+}
+
+export type ApprovalService = ReturnType<typeof createApprovalService>;
