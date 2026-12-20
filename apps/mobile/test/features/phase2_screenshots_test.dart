@@ -5,6 +5,16 @@
 // These goldens are the screenshot evidence attached to the PR;
 // each was also viewed and judged at capture time. Behavior is
 // asserted by the screen tests, not by these files.
+//
+// Determinism (issue #54, screen 03 `/sessions/:id`): captures run
+// with animations disabled, so the agent activity motion panel
+// holds its opening frame via the reduced-motion path
+// (branding.md Motion Direction) instead of a mid-flight frame,
+// and the text cursor renders deterministically. Fixture message
+// times are local wall-clock values: screen 03 renders bubble
+// times from `createdAt.toLocal()`, so a UTC fixture instant
+// rendered "11:00 AM" on the authoring host (UTC+1) and "10:00 AM"
+// in CI (UTC) — the seven PR #52 golden failures.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -96,14 +106,17 @@ FakeEnvoyApi _populatedApi() {
       sessionId: 'session-a',
       senderKind: 'owner',
       body: 'Plan a picnic with Maya Lin on Sunday.',
-      createdAt: DateTime.utc(2026, 12, 20, 10),
+      // Local wall-clock (not .utc): screen 03 formats the bubble
+      // time from toLocal(), so this renders 10:00 AM in any host
+      // timezone (issue #54).
+      createdAt: DateTime(2026, 12, 20, 10),
     ),
     FakeEnvoyApi.sessionMessage(
       id: 'm-agent-1',
       sessionId: 'session-a',
       senderKind: 'personalAgent',
       body: 'I can help with the picnic. Noon in the park works.',
-      createdAt: DateTime.utc(2026, 12, 20, 10, 1),
+      createdAt: DateTime(2026, 12, 20, 10, 1),
     ),
   ];
   return api;
@@ -113,9 +126,19 @@ void _setSurface(WidgetTester tester, double width, Brightness brightness) {
   tester.view.physicalSize = Size(width, width == 390 ? 1200 : 1000);
   tester.view.devicePixelRatio = 1.0;
   tester.platformDispatcher.platformBrightnessTestValue = brightness;
+  // Freeze animation for every capture (issue #54): the agent
+  // activity motion panel holds its opening frame under
+  // disableAnimations (branding.md reduced motion), and the text
+  // cursor renders solid instead of blinking on a wall-clock phase.
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(
+        disableAnimations: true,
+        deterministicCursor: true,
+      );
   addTearDown(() {
     tester.view.reset();
     tester.platformDispatcher.clearPlatformBrightnessTestValue();
+    tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
   });
 }
 
@@ -171,8 +194,11 @@ void main() {
   }
 
   // Working state (agent activity motion panel) at 390 light/dark
-  // and 320 light: send a turn with the reply held, capture the
-  // panel mid-flight, then release so no timer leaks past the test.
+  // and 320 light: send a turn with the reply held and capture the
+  // panel, then release so no timer leaks past the test. With
+  // animations disabled (see _setSurface) the panel holds its
+  // opening frame; the sent turn's timestamp is pinned to local
+  // midnight so the bubble renders 12:00 AM in any host timezone.
   for (final combo in [
     (390.0, Brightness.light, '390-light'),
     (390.0, Brightness.dark, '390-dark'),
@@ -181,7 +207,9 @@ void main() {
     final (width, brightness, suffix) = combo;
     testWidgets('03-session-working $suffix', (tester) async {
       _setSurface(tester, width, brightness);
-      final api = _populatedApi()..holdAgentReply = true;
+      final api = _populatedApi()
+        ..holdAgentReply = true
+        ..sentMessageCreatedAt = DateTime(2026, 12, 20);
       await tester.pumpWidget(_app(api, '/sessions/session-a'));
       await tester.pumpAndSettle();
       await tester.runAsync(
@@ -198,7 +226,8 @@ void main() {
       await tester.pump();
       await tester.pump();
       await tester.pump();
-      // Mid-cycle: route grown, pointer travelling (t ~= 0.3).
+      // Let the working panel mount; its motion frame is frozen
+      // by disableAnimations, not by this pump's duration.
       await tester.pump(const Duration(milliseconds: 1200));
 
       await expectLater(
