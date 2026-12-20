@@ -70,6 +70,7 @@ flutter:
     - assets/brand/
     - assets/first-personal-agent-route/
     - assets/no-friend-connections-route/
+    - assets/no-owner-sessions-route/
     - assets/no-confirmed-memory-route/
     - assets/no-approval-requests-route/
 

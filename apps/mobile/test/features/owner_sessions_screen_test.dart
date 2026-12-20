@@ -54,6 +54,76 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // Issue #56 / screen 02 empty state: the declared
+  // no-owner-sessions-route illustration (.assets master copied at
+  // 3x) renders inside the empty card at 390px and 320px, light
+  // variant in light mode and dark variant in dark mode. The
+  // phase2 golden captures (02-sessions-empty-*) are the visual
+  // proof at the same four targets.
+  testWidgets('empty state shows the no-owner-sessions-route art', (
+    tester,
+  ) async {
+    addTearDown(() {
+      tester.view.reset();
+      tester.platformDispatcher.clearPlatformBrightnessTestValue();
+    });
+    for (final (width, brightness, variant, otherVariant) in [
+      (
+        390.0,
+        Brightness.light,
+        'no_owner_sessions_route_light.png',
+        'no_owner_sessions_route_dark.png',
+      ),
+      (
+        390.0,
+        Brightness.dark,
+        'no_owner_sessions_route_dark.png',
+        'no_owner_sessions_route_light.png',
+      ),
+      (
+        320.0,
+        Brightness.light,
+        'no_owner_sessions_route_light.png',
+        'no_owner_sessions_route_dark.png',
+      ),
+      (
+        320.0,
+        Brightness.dark,
+        'no_owner_sessions_route_dark.png',
+        'no_owner_sessions_route_light.png',
+      ),
+    ]) {
+      tester.view.physicalSize = Size(width, width == 390 ? 1400 : 900);
+      tester.view.devicePixelRatio = 1.0;
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      await tester.pumpWidget(_app(FakeEnvoyApi()));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Image &&
+              w.semanticLabel == AppStrings.noOwnerSessionsSemantics &&
+              w.image is AssetImage &&
+              (w.image as AssetImage).assetName.endsWith(variant),
+        ),
+        findsOneWidget,
+        reason: '${width}px $brightness should show $variant',
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Image &&
+              w.image is AssetImage &&
+              (w.image as AssetImage).assetName.endsWith(otherVariant),
+        ),
+        findsNothing,
+        reason: '${width}px $brightness must not show $otherVariant',
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('rows render status and open the session detail', (tester) async {
     final api = FakeEnvoyApi()
       ..ownerSessions = [

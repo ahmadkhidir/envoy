@@ -213,14 +213,26 @@ class _OwnerSessionsScreenState extends ConsumerState<OwnerSessionsScreen> {
 
   Widget _emptyCard(EnvoyColors colors) {
     final textTheme = Theme.of(context).textTheme;
-    // The declared no-owner-sessions-route illustration is still
-    // Pending in .assets/ASSETS.md (no master exists to copy), so
-    // the empty state carries the heading, body, and the
-    // new-session action the screen document declares.
+    // Screen 02 empty state (docs/Envoy/screens/02-owner-sessions.md):
+    // the declared no-owner-sessions-route illustration with the
+    // new-session action.
     return EnvoyCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Center(
+            child: EnvoyAssetImage(
+              lightAsset:
+                  'assets/no-owner-sessions-route/'
+                  'no_owner_sessions_route_light.png',
+              darkAsset:
+                  'assets/no-owner-sessions-route/'
+                  'no_owner_sessions_route_dark.png',
+              semanticLabel: AppStrings.noOwnerSessionsSemantics,
+              maxWidth: EnvoySizes.emptyIllustrationMaxWidth,
+            ),
+          ),
+          const SizedBox(height: EnvoySpacing.space4),
           Text(
             AppStrings.sessionsEmptyHeading,
             textAlign: TextAlign.center,
