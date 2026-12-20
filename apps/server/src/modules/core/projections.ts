@@ -73,10 +73,17 @@ export interface FriendshipProjection {
   status: string;
   createdAt: string;
   updatedAt: string;
+  /**
+   * The other owner's Account.displayName, resolved relative to the
+   * acting owner (C-008..C-012 frozen-revision-1, change-request #34).
+   * Required: Account.displayName is required in schema.md.
+   */
+  counterpartDisplayName: string;
 }
 
 export function toFriendshipProjection(
   record: FriendshipRecord,
+  counterpartDisplayName: string,
 ): FriendshipProjection {
   return {
     id: record.id,
@@ -90,6 +97,7 @@ export function toFriendshipProjection(
     status: record.status,
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
+    counterpartDisplayName,
   };
 }
 

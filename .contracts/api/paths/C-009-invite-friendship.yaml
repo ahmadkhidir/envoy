@@ -1,5 +1,5 @@
 x-contract-id: C-009
-x-contract-status: frozen
+x-contract-status: frozen-revision-1
 x-contract-entities:
 - Friendship
 - Account
@@ -7,7 +7,7 @@ operationId: inviteFriendship
 summary: Invite a friend by exact email to mutual personal-agent contact consent.
 tags:
 - friendships
-description: 'The acting owner is derived from the bearer credential. The owner enters the invited person''s exact email address; the server resolves it to the holding account and records a pending friendship with the inviter''s consent recorded and the invited owner''s consent pending (FEAT-002). No directory search exists. An email matching no account creates no friendship.'
+description: 'The acting owner is derived from the bearer credential. The owner enters the invited person''s exact email address; the server resolves it to the holding account and records a pending friendship with the inviter''s consent recorded and the invited owner''s consent pending (FEAT-002). No directory search exists. An email matching no account creates no friendship. counterpartDisplayName is the invited owner''s display name (Account.displayName) (change-request #34, doc-gap #33).'
 security:
 - bearerAuth: []
 requestBody:
@@ -24,11 +24,43 @@ requestBody:
             $ref: ../../schemas/Account.json#/properties/email
 responses:
   '201':
-    description: Pending friendship created for the resolved account pair.
+    description: Pending friendship created for the resolved account pair, carrying the invited owner's display name.
     content:
       application/json:
         schema:
-          $ref: ../../schemas/Friendship.json
+          type: object
+          additionalProperties: false
+          required:
+          - id
+          - accountAId
+          - accountBId
+          - accountAConsentStatus
+          - accountBConsentStatus
+          - status
+          - createdAt
+          - updatedAt
+          - counterpartDisplayName
+          properties:
+            id:
+              $ref: ../../schemas/Friendship.json#/properties/id
+            accountAId:
+              $ref: ../../schemas/Friendship.json#/properties/accountAId
+            accountBId:
+              $ref: ../../schemas/Friendship.json#/properties/accountBId
+            accountAConsentStatus:
+              $ref: ../../schemas/Friendship.json#/properties/accountAConsentStatus
+            accountBConsentStatus:
+              $ref: ../../schemas/Friendship.json#/properties/accountBConsentStatus
+            blockedByAccountId:
+              $ref: ../../schemas/Friendship.json#/properties/blockedByAccountId
+            status:
+              $ref: ../../schemas/Friendship.json#/properties/status
+            createdAt:
+              $ref: ../../schemas/Friendship.json#/properties/createdAt
+            updatedAt:
+              $ref: ../../schemas/Friendship.json#/properties/updatedAt
+            counterpartDisplayName:
+              $ref: ../../schemas/Account.json#/properties/displayName
   '400':
     $ref: ../openapi.yaml#/components/responses/BadRequest
   '401':

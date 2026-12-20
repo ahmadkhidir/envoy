@@ -317,6 +317,94 @@ describe("core routes (C-001..C-016, C-052)", () => {
       expect(asJonas.statusCode).toBe(200);
     });
 
+    it("C-008..C-012 carry counterpartDisplayName resolved relative to the acting owner (#34)", async () => {
+      const maya = await signIn("maya@example.com");
+      const jonas = await signIn("jonas@example.com");
+      expect(maya.account.displayName).not.toBe(jonas.account.displayName);
+
+      // C-009 invite: inviter sees the invitee's name, never their own.
+      const invited = await app.inject({
+        method: "POST",
+        url: "/friendships",
+        headers: auth(maya.accessToken),
+        payload: { email: "jonas@example.com" },
+      });
+      const friendship = body<FriendshipProjection>(invited);
+      expect(friendship.counterpartDisplayName).toBe(
+        jonas.account.displayName,
+      );
+      expect(friendship.counterpartDisplayName).not.toBe(
+        maya.account.displayName,
+      );
+
+      // C-008 list resolves per acting owner in both directions.
+      const listAsMaya = await app.inject({
+        method: "GET",
+        url: "/friendships",
+        headers: auth(maya.accessToken),
+      });
+      const asJonasList = await app.inject({
+        method: "GET",
+        url: "/friendships",
+        headers: auth(jonas.accessToken),
+      });
+      expect(
+        body<FriendshipProjection[]>(listAsMaya).map(
+          (row) => row.counterpartDisplayName,
+        ),
+      ).toEqual([jonas.account.displayName]);
+      expect(
+        body<FriendshipProjection[]>(asJonasList).map(
+          (row) => row.counterpartDisplayName,
+        ),
+      ).toEqual([maya.account.displayName]);
+
+      // C-010 get resolves per acting owner in both directions.
+      for (const [token, other] of [
+        [maya.accessToken, jonas.account.displayName],
+        [jonas.accessToken, maya.account.displayName],
+      ] as const) {
+        const read = await app.inject({
+          method: "GET",
+          url: `/friendships/${friendship.id}`,
+          headers: auth(token),
+        });
+        expect(body<FriendshipProjection>(read).counterpartDisplayName).toBe(
+          other,
+        );
+      }
+
+      // C-011 consent: invitee responds and sees the inviter's name.
+      const accepted = await app.inject({
+        method: "POST",
+        url: `/friendships/${friendship.id}/consent-response`,
+        headers: auth(jonas.accessToken),
+        payload: { consentStatus: "consented" },
+      });
+      expect(
+        body<FriendshipProjection>(accepted).counterpartDisplayName,
+      ).toBe(maya.account.displayName);
+
+      // C-012 block: blocker sees the other's name on both the first
+      // block and the idempotent repeat by the other party.
+      const blocked = await app.inject({
+        method: "POST",
+        url: `/friendships/${friendship.id}/block`,
+        headers: auth(maya.accessToken),
+      });
+      expect(body<FriendshipProjection>(blocked).counterpartDisplayName).toBe(
+        jonas.account.displayName,
+      );
+      const blockedAgain = await app.inject({
+        method: "POST",
+        url: `/friendships/${friendship.id}/block`,
+        headers: auth(jonas.accessToken),
+      });
+      expect(
+        body<FriendshipProjection>(blockedAgain).counterpartDisplayName,
+      ).toBe(maya.account.displayName);
+    });
+
     it("unknown email is 404 with no friendship, self-invite is 400", async () => {
       const maya = await signIn("maya@example.com");
 

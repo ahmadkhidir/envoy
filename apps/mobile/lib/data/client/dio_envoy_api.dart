@@ -175,38 +175,42 @@ class DioEnvoyApi implements EnvoyApi {
   }
 
   @override
-  Future<List<Friendship>> listFriendships() {
+  Future<List<ListFriendshipsResponseItem>> listFriendships() {
     return _guard(() async {
       final response = await dio.get<List<dynamic>>('/friendships');
       return response.data!
-          .map((item) => Friendship.fromJson(item as Map<String, dynamic>))
+          .map(
+            (item) => ListFriendshipsResponseItem.fromJson(
+              item as Map<String, dynamic>,
+            ),
+          )
           .toList();
     });
   }
 
   @override
-  Future<Friendship> inviteFriendship(String email) {
+  Future<InviteFriendshipResponse> inviteFriendship(String email) {
     return _guard(() async {
       final response = await dio.post<Map<String, dynamic>>(
         '/friendships',
         data: InviteFriendshipRequest(email: email).toJson(),
       );
-      return Friendship.fromJson(response.data!);
+      return InviteFriendshipResponse.fromJson(response.data!);
     });
   }
 
   @override
-  Future<Friendship> getFriendship(String friendshipId) {
+  Future<GetFriendshipResponse> getFriendship(String friendshipId) {
     return _guard(() async {
       final response = await dio.get<Map<String, dynamic>>(
         '/friendships/$friendshipId',
       );
-      return Friendship.fromJson(response.data!);
+      return GetFriendshipResponse.fromJson(response.data!);
     });
   }
 
   @override
-  Future<Friendship> respondToConsent(
+  Future<RespondToFriendshipConsentResponse> respondToConsent(
     String friendshipId,
     FriendshipAccountAConsentStatus consentStatus,
   ) {
@@ -216,17 +220,17 @@ class DioEnvoyApi implements EnvoyApi {
         data: RespondToFriendshipConsentRequest(consentStatus: consentStatus)
             .toJson(),
       );
-      return Friendship.fromJson(response.data!);
+      return RespondToFriendshipConsentResponse.fromJson(response.data!);
     });
   }
 
   @override
-  Future<Friendship> blockFriendship(String friendshipId) {
+  Future<BlockFriendshipResponse> blockFriendship(String friendshipId) {
     return _guard(() async {
       final response = await dio.post<Map<String, dynamic>>(
         '/friendships/$friendshipId/block',
       );
-      return Friendship.fromJson(response.data!);
+      return BlockFriendshipResponse.fromJson(response.data!);
     });
   }
 

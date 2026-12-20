@@ -48,14 +48,16 @@ abstract class EnvoyApi {
   Future<GetCurrentAccountResponse> getMe();
   Future<PersonalAgent> provisionPersonalAgent();
   Future<PersonalAgent> getPersonalAgent();
-  Future<List<Friendship>> listFriendships();
-  Future<Friendship> inviteFriendship(String email);
-  Future<Friendship> getFriendship(String friendshipId);
-  Future<Friendship> respondToConsent(
+  // Friendship responses are per-operation projections carrying
+  // counterpartDisplayName (C-008..C-012 frozen-revision-1, #34).
+  Future<List<ListFriendshipsResponseItem>> listFriendships();
+  Future<InviteFriendshipResponse> inviteFriendship(String email);
+  Future<GetFriendshipResponse> getFriendship(String friendshipId);
+  Future<RespondToFriendshipConsentResponse> respondToConsent(
     String friendshipId,
     FriendshipAccountAConsentStatus consentStatus,
   );
-  Future<Friendship> blockFriendship(String friendshipId);
+  Future<BlockFriendshipResponse> blockFriendship(String friendshipId);
   Future<List<ListFriendGroupsResponseItem>> listFriendGroups();
   Future<CreateFriendGroupResponse> createFriendGroup(
     CreateFriendGroupRequest request,

@@ -1,12 +1,13 @@
 x-contract-id: C-011
-x-contract-status: frozen
+x-contract-status: frozen-revision-1
 x-contract-entities:
 - Friendship
+- Account
 operationId: respondToFriendshipConsent
 summary: Record the acting owner's consent decision.
 tags:
 - friendships
-description: Records only the acting owner's side; accepted values are consented, declined, and withdrawn. Withdrawal stops future personal-agent contact (FEAT-002).
+description: 'Records only the acting owner''s side; accepted values are consented, declined, and withdrawn. Withdrawal stops future personal-agent contact (FEAT-002). counterpartDisplayName is the other owner''s display name (Account.displayName), resolved relative to the acting owner (change-request #34, doc-gap #33).'
 security:
 - bearerAuth: []
 parameters:
@@ -29,11 +30,43 @@ requestBody:
             $ref: ../../schemas/Friendship.json#/properties/accountAConsentStatus
 responses:
   '200':
-    description: Friendship with the acting owner's consent recorded.
+    description: Friendship with the acting owner's consent recorded, carrying the counterpart owner's display name.
     content:
       application/json:
         schema:
-          $ref: ../../schemas/Friendship.json
+          type: object
+          additionalProperties: false
+          required:
+          - id
+          - accountAId
+          - accountBId
+          - accountAConsentStatus
+          - accountBConsentStatus
+          - status
+          - createdAt
+          - updatedAt
+          - counterpartDisplayName
+          properties:
+            id:
+              $ref: ../../schemas/Friendship.json#/properties/id
+            accountAId:
+              $ref: ../../schemas/Friendship.json#/properties/accountAId
+            accountBId:
+              $ref: ../../schemas/Friendship.json#/properties/accountBId
+            accountAConsentStatus:
+              $ref: ../../schemas/Friendship.json#/properties/accountAConsentStatus
+            accountBConsentStatus:
+              $ref: ../../schemas/Friendship.json#/properties/accountBConsentStatus
+            blockedByAccountId:
+              $ref: ../../schemas/Friendship.json#/properties/blockedByAccountId
+            status:
+              $ref: ../../schemas/Friendship.json#/properties/status
+            createdAt:
+              $ref: ../../schemas/Friendship.json#/properties/createdAt
+            updatedAt:
+              $ref: ../../schemas/Friendship.json#/properties/updatedAt
+            counterpartDisplayName:
+              $ref: ../../schemas/Account.json#/properties/displayName
   '400':
     $ref: ../openapi.yaml#/components/responses/BadRequest
   '401':

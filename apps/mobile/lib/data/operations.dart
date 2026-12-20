@@ -12,11 +12,11 @@
 //   C-005 updateCurrentAccount: request UpdateCurrentAccountRequest; response UpdateCurrentAccountResponse
 //   C-006 provisionPersonalAgent: request none; response PersonalAgent
 //   C-007 getPersonalAgent: request none; response PersonalAgent
-//   C-008 listFriendships: request none; response List<Friendship>
-//   C-009 inviteFriendship: request InviteFriendshipRequest; response Friendship
-//   C-010 getFriendship: request none; response Friendship
-//   C-011 respondToFriendshipConsent: request RespondToFriendshipConsentRequest; response Friendship
-//   C-012 blockFriendship: request none; response Friendship
+//   C-008 listFriendships: request none; response List<ListFriendshipsResponseItem>
+//   C-009 inviteFriendship: request InviteFriendshipRequest; response InviteFriendshipResponse
+//   C-010 getFriendship: request none; response GetFriendshipResponse
+//   C-011 respondToFriendshipConsent: request RespondToFriendshipConsentRequest; response RespondToFriendshipConsentResponse
+//   C-012 blockFriendship: request none; response BlockFriendshipResponse
 //   C-013 listFriendGroups: request none; response List<ListFriendGroupsResponseItem>
 //   C-014 createFriendGroup: request CreateFriendGroupRequest; response CreateFriendGroupResponse
 //   C-015 getFriendGroup: request none; response GetFriendGroupResponse
@@ -495,6 +495,120 @@ class UpdateCurrentAccountResponse {
       'UpdateCurrentAccountResponse(id: $id, email: $email, displayName: $displayName, status: $status, locale: $locale, spendLimitMinor: $spendLimitMinor, spendCurrency: $spendCurrency, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
+/// List the acting owner's friendships. (C-008.) One item of the list
+/// response.
+/// Contract: C-008.
+class ListFriendshipsResponseItem {
+  const ListFriendshipsResponseItem({
+    required this.id,
+    required this.accountAId,
+    required this.accountBId,
+    required this.accountAConsentStatus,
+    required this.accountBConsentStatus,
+    this.blockedByAccountId,
+    required this.status,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.counterpartDisplayName,
+  });
+
+  /// Stable identifier.
+  final String id;
+
+  /// Personal data. References one Account in the friendship.
+  final String accountAId;
+
+  /// Personal data. References the other Account in the friendship.
+  final String accountBId;
+
+  /// Consent state granted by account A.
+  final FriendshipAccountAConsentStatus accountAConsentStatus;
+
+  /// Consent state granted by account B.
+  final FriendshipAccountBConsentStatus accountBConsentStatus;
+
+  /// Personal data. References the Account that blocked this friendship.
+  /// Absent when not blocked.
+  final String? blockedByAccountId;
+
+  /// Derived friendship eligibility state.
+  final FriendshipStatus status;
+
+  /// Creation time (UTC).
+  final DateTime createdAt;
+
+  /// Last update time (UTC).
+  final DateTime updatedAt;
+
+  /// Personal data. Owner display name.
+  final String counterpartDisplayName;
+
+  factory ListFriendshipsResponseItem.fromJson(Map<String, dynamic> json) =>
+      ListFriendshipsResponseItem(
+        id: json['id'] as String,
+        accountAId: json['accountAId'] as String,
+        accountBId: json['accountBId'] as String,
+        accountAConsentStatus: FriendshipAccountAConsentStatus.fromWire(
+          json['accountAConsentStatus'] as String,
+        ),
+        accountBConsentStatus: FriendshipAccountBConsentStatus.fromWire(
+          json['accountBConsentStatus'] as String,
+        ),
+        blockedByAccountId: json['blockedByAccountId'] == null
+            ? null
+            : json['blockedByAccountId'] as String,
+        status: FriendshipStatus.fromWire(json['status'] as String),
+        createdAt: DateTime.parse(json['createdAt'] as String),
+        updatedAt: DateTime.parse(json['updatedAt'] as String),
+        counterpartDisplayName: json['counterpartDisplayName'] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'accountAId': accountAId,
+    'accountBId': accountBId,
+    'accountAConsentStatus': accountAConsentStatus.wireValue,
+    'accountBConsentStatus': accountBConsentStatus.wireValue,
+    if (blockedByAccountId != null) 'blockedByAccountId': blockedByAccountId,
+    'status': status.wireValue,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+    'counterpartDisplayName': counterpartDisplayName,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ListFriendshipsResponseItem &&
+          id == other.id &&
+          accountAId == other.accountAId &&
+          accountBId == other.accountBId &&
+          accountAConsentStatus == other.accountAConsentStatus &&
+          accountBConsentStatus == other.accountBConsentStatus &&
+          blockedByAccountId == other.blockedByAccountId &&
+          status == other.status &&
+          createdAt == other.createdAt &&
+          updatedAt == other.updatedAt &&
+          counterpartDisplayName == other.counterpartDisplayName;
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    accountAId,
+    accountBId,
+    accountAConsentStatus,
+    accountBConsentStatus,
+    blockedByAccountId,
+    status,
+    createdAt,
+    updatedAt,
+    counterpartDisplayName,
+  ]);
+
+  @override
+  String toString() =>
+      'ListFriendshipsResponseItem(id: $id, accountAId: $accountAId, accountBId: $accountBId, accountAConsentStatus: $accountAConsentStatus, accountBConsentStatus: $accountBConsentStatus, blockedByAccountId: $blockedByAccountId, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, counterpartDisplayName: $counterpartDisplayName)';
+}
+
 /// Invite a friend by exact email to mutual personal-agent contact consent.
 /// (C-009.)
 /// Contract: C-009.
@@ -518,6 +632,233 @@ class InviteFriendshipRequest {
 
   @override
   String toString() => 'InviteFriendshipRequest(email: $email)';
+}
+
+/// Invite a friend by exact email to mutual personal-agent contact consent.
+/// (C-009.)
+/// Contract: C-009.
+class InviteFriendshipResponse {
+  const InviteFriendshipResponse({
+    required this.id,
+    required this.accountAId,
+    required this.accountBId,
+    required this.accountAConsentStatus,
+    required this.accountBConsentStatus,
+    this.blockedByAccountId,
+    required this.status,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.counterpartDisplayName,
+  });
+
+  /// Stable identifier.
+  final String id;
+
+  /// Personal data. References one Account in the friendship.
+  final String accountAId;
+
+  /// Personal data. References the other Account in the friendship.
+  final String accountBId;
+
+  /// Consent state granted by account A.
+  final FriendshipAccountAConsentStatus accountAConsentStatus;
+
+  /// Consent state granted by account B.
+  final FriendshipAccountBConsentStatus accountBConsentStatus;
+
+  /// Personal data. References the Account that blocked this friendship.
+  /// Absent when not blocked.
+  final String? blockedByAccountId;
+
+  /// Derived friendship eligibility state.
+  final FriendshipStatus status;
+
+  /// Creation time (UTC).
+  final DateTime createdAt;
+
+  /// Last update time (UTC).
+  final DateTime updatedAt;
+
+  /// Personal data. Owner display name.
+  final String counterpartDisplayName;
+
+  factory InviteFriendshipResponse.fromJson(Map<String, dynamic> json) =>
+      InviteFriendshipResponse(
+        id: json['id'] as String,
+        accountAId: json['accountAId'] as String,
+        accountBId: json['accountBId'] as String,
+        accountAConsentStatus: FriendshipAccountAConsentStatus.fromWire(
+          json['accountAConsentStatus'] as String,
+        ),
+        accountBConsentStatus: FriendshipAccountBConsentStatus.fromWire(
+          json['accountBConsentStatus'] as String,
+        ),
+        blockedByAccountId: json['blockedByAccountId'] == null
+            ? null
+            : json['blockedByAccountId'] as String,
+        status: FriendshipStatus.fromWire(json['status'] as String),
+        createdAt: DateTime.parse(json['createdAt'] as String),
+        updatedAt: DateTime.parse(json['updatedAt'] as String),
+        counterpartDisplayName: json['counterpartDisplayName'] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'accountAId': accountAId,
+    'accountBId': accountBId,
+    'accountAConsentStatus': accountAConsentStatus.wireValue,
+    'accountBConsentStatus': accountBConsentStatus.wireValue,
+    if (blockedByAccountId != null) 'blockedByAccountId': blockedByAccountId,
+    'status': status.wireValue,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+    'counterpartDisplayName': counterpartDisplayName,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is InviteFriendshipResponse &&
+          id == other.id &&
+          accountAId == other.accountAId &&
+          accountBId == other.accountBId &&
+          accountAConsentStatus == other.accountAConsentStatus &&
+          accountBConsentStatus == other.accountBConsentStatus &&
+          blockedByAccountId == other.blockedByAccountId &&
+          status == other.status &&
+          createdAt == other.createdAt &&
+          updatedAt == other.updatedAt &&
+          counterpartDisplayName == other.counterpartDisplayName;
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    accountAId,
+    accountBId,
+    accountAConsentStatus,
+    accountBConsentStatus,
+    blockedByAccountId,
+    status,
+    createdAt,
+    updatedAt,
+    counterpartDisplayName,
+  ]);
+
+  @override
+  String toString() =>
+      'InviteFriendshipResponse(id: $id, accountAId: $accountAId, accountBId: $accountBId, accountAConsentStatus: $accountAConsentStatus, accountBConsentStatus: $accountBConsentStatus, blockedByAccountId: $blockedByAccountId, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, counterpartDisplayName: $counterpartDisplayName)';
+}
+
+/// Read one friendship. (C-010.)
+/// Contract: C-010.
+class GetFriendshipResponse {
+  const GetFriendshipResponse({
+    required this.id,
+    required this.accountAId,
+    required this.accountBId,
+    required this.accountAConsentStatus,
+    required this.accountBConsentStatus,
+    this.blockedByAccountId,
+    required this.status,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.counterpartDisplayName,
+  });
+
+  /// Stable identifier.
+  final String id;
+
+  /// Personal data. References one Account in the friendship.
+  final String accountAId;
+
+  /// Personal data. References the other Account in the friendship.
+  final String accountBId;
+
+  /// Consent state granted by account A.
+  final FriendshipAccountAConsentStatus accountAConsentStatus;
+
+  /// Consent state granted by account B.
+  final FriendshipAccountBConsentStatus accountBConsentStatus;
+
+  /// Personal data. References the Account that blocked this friendship.
+  /// Absent when not blocked.
+  final String? blockedByAccountId;
+
+  /// Derived friendship eligibility state.
+  final FriendshipStatus status;
+
+  /// Creation time (UTC).
+  final DateTime createdAt;
+
+  /// Last update time (UTC).
+  final DateTime updatedAt;
+
+  /// Personal data. Owner display name.
+  final String counterpartDisplayName;
+
+  factory GetFriendshipResponse.fromJson(Map<String, dynamic> json) =>
+      GetFriendshipResponse(
+        id: json['id'] as String,
+        accountAId: json['accountAId'] as String,
+        accountBId: json['accountBId'] as String,
+        accountAConsentStatus: FriendshipAccountAConsentStatus.fromWire(
+          json['accountAConsentStatus'] as String,
+        ),
+        accountBConsentStatus: FriendshipAccountBConsentStatus.fromWire(
+          json['accountBConsentStatus'] as String,
+        ),
+        blockedByAccountId: json['blockedByAccountId'] == null
+            ? null
+            : json['blockedByAccountId'] as String,
+        status: FriendshipStatus.fromWire(json['status'] as String),
+        createdAt: DateTime.parse(json['createdAt'] as String),
+        updatedAt: DateTime.parse(json['updatedAt'] as String),
+        counterpartDisplayName: json['counterpartDisplayName'] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'accountAId': accountAId,
+    'accountBId': accountBId,
+    'accountAConsentStatus': accountAConsentStatus.wireValue,
+    'accountBConsentStatus': accountBConsentStatus.wireValue,
+    if (blockedByAccountId != null) 'blockedByAccountId': blockedByAccountId,
+    'status': status.wireValue,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+    'counterpartDisplayName': counterpartDisplayName,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GetFriendshipResponse &&
+          id == other.id &&
+          accountAId == other.accountAId &&
+          accountBId == other.accountBId &&
+          accountAConsentStatus == other.accountAConsentStatus &&
+          accountBConsentStatus == other.accountBConsentStatus &&
+          blockedByAccountId == other.blockedByAccountId &&
+          status == other.status &&
+          createdAt == other.createdAt &&
+          updatedAt == other.updatedAt &&
+          counterpartDisplayName == other.counterpartDisplayName;
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    accountAId,
+    accountBId,
+    accountAConsentStatus,
+    accountBConsentStatus,
+    blockedByAccountId,
+    status,
+    createdAt,
+    updatedAt,
+    counterpartDisplayName,
+  ]);
+
+  @override
+  String toString() =>
+      'GetFriendshipResponse(id: $id, accountAId: $accountAId, accountBId: $accountBId, accountAConsentStatus: $accountAConsentStatus, accountBConsentStatus: $accountBConsentStatus, blockedByAccountId: $blockedByAccountId, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, counterpartDisplayName: $counterpartDisplayName)';
 }
 
 /// Record the acting owner's consent decision. (C-011.)
@@ -551,6 +892,233 @@ class RespondToFriendshipConsentRequest {
   @override
   String toString() =>
       'RespondToFriendshipConsentRequest(consentStatus: $consentStatus)';
+}
+
+/// Record the acting owner's consent decision. (C-011.)
+/// Contract: C-011.
+class RespondToFriendshipConsentResponse {
+  const RespondToFriendshipConsentResponse({
+    required this.id,
+    required this.accountAId,
+    required this.accountBId,
+    required this.accountAConsentStatus,
+    required this.accountBConsentStatus,
+    this.blockedByAccountId,
+    required this.status,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.counterpartDisplayName,
+  });
+
+  /// Stable identifier.
+  final String id;
+
+  /// Personal data. References one Account in the friendship.
+  final String accountAId;
+
+  /// Personal data. References the other Account in the friendship.
+  final String accountBId;
+
+  /// Consent state granted by account A.
+  final FriendshipAccountAConsentStatus accountAConsentStatus;
+
+  /// Consent state granted by account B.
+  final FriendshipAccountBConsentStatus accountBConsentStatus;
+
+  /// Personal data. References the Account that blocked this friendship.
+  /// Absent when not blocked.
+  final String? blockedByAccountId;
+
+  /// Derived friendship eligibility state.
+  final FriendshipStatus status;
+
+  /// Creation time (UTC).
+  final DateTime createdAt;
+
+  /// Last update time (UTC).
+  final DateTime updatedAt;
+
+  /// Personal data. Owner display name.
+  final String counterpartDisplayName;
+
+  factory RespondToFriendshipConsentResponse.fromJson(
+    Map<String, dynamic> json,
+  ) => RespondToFriendshipConsentResponse(
+    id: json['id'] as String,
+    accountAId: json['accountAId'] as String,
+    accountBId: json['accountBId'] as String,
+    accountAConsentStatus: FriendshipAccountAConsentStatus.fromWire(
+      json['accountAConsentStatus'] as String,
+    ),
+    accountBConsentStatus: FriendshipAccountBConsentStatus.fromWire(
+      json['accountBConsentStatus'] as String,
+    ),
+    blockedByAccountId: json['blockedByAccountId'] == null
+        ? null
+        : json['blockedByAccountId'] as String,
+    status: FriendshipStatus.fromWire(json['status'] as String),
+    createdAt: DateTime.parse(json['createdAt'] as String),
+    updatedAt: DateTime.parse(json['updatedAt'] as String),
+    counterpartDisplayName: json['counterpartDisplayName'] as String,
+  );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'accountAId': accountAId,
+    'accountBId': accountBId,
+    'accountAConsentStatus': accountAConsentStatus.wireValue,
+    'accountBConsentStatus': accountBConsentStatus.wireValue,
+    if (blockedByAccountId != null) 'blockedByAccountId': blockedByAccountId,
+    'status': status.wireValue,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+    'counterpartDisplayName': counterpartDisplayName,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RespondToFriendshipConsentResponse &&
+          id == other.id &&
+          accountAId == other.accountAId &&
+          accountBId == other.accountBId &&
+          accountAConsentStatus == other.accountAConsentStatus &&
+          accountBConsentStatus == other.accountBConsentStatus &&
+          blockedByAccountId == other.blockedByAccountId &&
+          status == other.status &&
+          createdAt == other.createdAt &&
+          updatedAt == other.updatedAt &&
+          counterpartDisplayName == other.counterpartDisplayName;
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    accountAId,
+    accountBId,
+    accountAConsentStatus,
+    accountBConsentStatus,
+    blockedByAccountId,
+    status,
+    createdAt,
+    updatedAt,
+    counterpartDisplayName,
+  ]);
+
+  @override
+  String toString() =>
+      'RespondToFriendshipConsentResponse(id: $id, accountAId: $accountAId, accountBId: $accountBId, accountAConsentStatus: $accountAConsentStatus, accountBConsentStatus: $accountBConsentStatus, blockedByAccountId: $blockedByAccountId, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, counterpartDisplayName: $counterpartDisplayName)';
+}
+
+/// Block personal-agent contact for a friendship. (C-012.)
+/// Contract: C-012.
+class BlockFriendshipResponse {
+  const BlockFriendshipResponse({
+    required this.id,
+    required this.accountAId,
+    required this.accountBId,
+    required this.accountAConsentStatus,
+    required this.accountBConsentStatus,
+    this.blockedByAccountId,
+    required this.status,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.counterpartDisplayName,
+  });
+
+  /// Stable identifier.
+  final String id;
+
+  /// Personal data. References one Account in the friendship.
+  final String accountAId;
+
+  /// Personal data. References the other Account in the friendship.
+  final String accountBId;
+
+  /// Consent state granted by account A.
+  final FriendshipAccountAConsentStatus accountAConsentStatus;
+
+  /// Consent state granted by account B.
+  final FriendshipAccountBConsentStatus accountBConsentStatus;
+
+  /// Personal data. References the Account that blocked this friendship.
+  /// Absent when not blocked.
+  final String? blockedByAccountId;
+
+  /// Derived friendship eligibility state.
+  final FriendshipStatus status;
+
+  /// Creation time (UTC).
+  final DateTime createdAt;
+
+  /// Last update time (UTC).
+  final DateTime updatedAt;
+
+  /// Personal data. Owner display name.
+  final String counterpartDisplayName;
+
+  factory BlockFriendshipResponse.fromJson(Map<String, dynamic> json) =>
+      BlockFriendshipResponse(
+        id: json['id'] as String,
+        accountAId: json['accountAId'] as String,
+        accountBId: json['accountBId'] as String,
+        accountAConsentStatus: FriendshipAccountAConsentStatus.fromWire(
+          json['accountAConsentStatus'] as String,
+        ),
+        accountBConsentStatus: FriendshipAccountBConsentStatus.fromWire(
+          json['accountBConsentStatus'] as String,
+        ),
+        blockedByAccountId: json['blockedByAccountId'] == null
+            ? null
+            : json['blockedByAccountId'] as String,
+        status: FriendshipStatus.fromWire(json['status'] as String),
+        createdAt: DateTime.parse(json['createdAt'] as String),
+        updatedAt: DateTime.parse(json['updatedAt'] as String),
+        counterpartDisplayName: json['counterpartDisplayName'] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'accountAId': accountAId,
+    'accountBId': accountBId,
+    'accountAConsentStatus': accountAConsentStatus.wireValue,
+    'accountBConsentStatus': accountBConsentStatus.wireValue,
+    if (blockedByAccountId != null) 'blockedByAccountId': blockedByAccountId,
+    'status': status.wireValue,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+    'counterpartDisplayName': counterpartDisplayName,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BlockFriendshipResponse &&
+          id == other.id &&
+          accountAId == other.accountAId &&
+          accountBId == other.accountBId &&
+          accountAConsentStatus == other.accountAConsentStatus &&
+          accountBConsentStatus == other.accountBConsentStatus &&
+          blockedByAccountId == other.blockedByAccountId &&
+          status == other.status &&
+          createdAt == other.createdAt &&
+          updatedAt == other.updatedAt &&
+          counterpartDisplayName == other.counterpartDisplayName;
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    accountAId,
+    accountBId,
+    accountAConsentStatus,
+    accountBConsentStatus,
+    blockedByAccountId,
+    status,
+    createdAt,
+    updatedAt,
+    counterpartDisplayName,
+  ]);
+
+  @override
+  String toString() =>
+      'BlockFriendshipResponse(id: $id, accountAId: $accountAId, accountBId: $accountBId, accountAConsentStatus: $accountAConsentStatus, accountBConsentStatus: $accountBConsentStatus, blockedByAccountId: $blockedByAccountId, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, counterpartDisplayName: $counterpartDisplayName)';
 }
 
 /// List the acting owner's friend groups. (C-013.) One item of the list

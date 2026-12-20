@@ -158,15 +158,62 @@ class FriendshipsData {
   /// Acting owner, resolved from C-001/C-004 so per-side consent
   /// (accountA/accountB) renders from the owner's own side.
   final String myAccountId;
-  final List<Friendship> friendships;
+  final List<ListFriendshipsResponseItem> friendships;
 
-  FriendshipsData copyWith({List<Friendship>? friendships}) {
+  FriendshipsData copyWith({List<ListFriendshipsResponseItem>? friendships}) {
     return FriendshipsData(
       myAccountId: myAccountId,
       friendships: friendships ?? this.friendships,
     );
   }
 }
+
+// Per-operation friendship projections (C-008..C-012
+// frozen-revision-1) carry identical fields, including
+// counterpartDisplayName; the list screen holds the C-008 item shape,
+// so mutation responses are mapped onto it without a refetch.
+ListFriendshipsResponseItem _inviteAsListItem(InviteFriendshipResponse r) =>
+    ListFriendshipsResponseItem(
+      id: r.id,
+      accountAId: r.accountAId,
+      accountBId: r.accountBId,
+      accountAConsentStatus: r.accountAConsentStatus,
+      accountBConsentStatus: r.accountBConsentStatus,
+      blockedByAccountId: r.blockedByAccountId,
+      status: r.status,
+      createdAt: r.createdAt,
+      updatedAt: r.updatedAt,
+      counterpartDisplayName: r.counterpartDisplayName,
+    );
+
+ListFriendshipsResponseItem _respondAsListItem(
+  RespondToFriendshipConsentResponse r,
+) => ListFriendshipsResponseItem(
+  id: r.id,
+  accountAId: r.accountAId,
+  accountBId: r.accountBId,
+  accountAConsentStatus: r.accountAConsentStatus,
+  accountBConsentStatus: r.accountBConsentStatus,
+  blockedByAccountId: r.blockedByAccountId,
+  status: r.status,
+  createdAt: r.createdAt,
+  updatedAt: r.updatedAt,
+  counterpartDisplayName: r.counterpartDisplayName,
+);
+
+ListFriendshipsResponseItem _blockAsListItem(BlockFriendshipResponse r) =>
+    ListFriendshipsResponseItem(
+      id: r.id,
+      accountAId: r.accountAId,
+      accountBId: r.accountBId,
+      accountAConsentStatus: r.accountAConsentStatus,
+      accountBConsentStatus: r.accountBConsentStatus,
+      blockedByAccountId: r.blockedByAccountId,
+      status: r.status,
+      createdAt: r.createdAt,
+      updatedAt: r.updatedAt,
+      counterpartDisplayName: r.counterpartDisplayName,
+    );
 
 class FriendshipsNotifier extends AsyncNotifier<FriendshipsData> {
   String? _myAccountId;
@@ -202,7 +249,7 @@ class FriendshipsNotifier extends AsyncNotifier<FriendshipsData> {
     await update((_) => _fetch());
   }
 
-  void _replace(Friendship updated) {
+  void _replace(ListFriendshipsResponseItem updated) {
     final current = state.value;
     if (current == null) return;
     state = AsyncData(
@@ -218,33 +265,35 @@ class FriendshipsNotifier extends AsyncNotifier<FriendshipsData> {
   /// C-009 invite by exact email. Errors propagate so the invite
   /// card can show its inline state; the list is untouched on error
   /// (FEAT-002: no friendship is created for an unknown email).
-  Future<Friendship> invite(String email) async {
+  Future<InviteFriendshipResponse> invite(String email) async {
     final created = await ref.read(apiProvider).inviteFriendship(email);
     final current = state.value;
     if (current != null) {
       state = AsyncData(
-        current.copyWith(friendships: [created, ...current.friendships]),
+        current.copyWith(
+          friendships: [_inviteAsListItem(created), ...current.friendships],
+        ),
       );
     }
     return created;
   }
 
   /// C-011 consent response for the acting owner only.
-  Future<Friendship> respond(
+  Future<RespondToFriendshipConsentResponse> respond(
     String friendshipId,
     FriendshipAccountAConsentStatus consentStatus,
   ) async {
     final updated = await ref
         .read(apiProvider)
         .respondToConsent(friendshipId, consentStatus);
-    _replace(updated);
+    _replace(_respondAsListItem(updated));
     return updated;
   }
 
   /// C-012 block (FEAT-011).
-  Future<Friendship> block(String friendshipId) async {
+  Future<BlockFriendshipResponse> block(String friendshipId) async {
     final updated = await ref.read(apiProvider).blockFriendship(friendshipId);
-    _replace(updated);
+    _replace(_blockAsListItem(updated));
     return updated;
   }
 

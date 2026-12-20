@@ -110,12 +110,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the acting owner's friendships. */
+        /**
+         * List the acting owner's friendships.
+         * @description counterpartDisplayName is the display name (Account.displayName) of the other owner in the pair, resolved relative to the acting owner (change-request #34, doc-gap #33).
+         */
         get: operations["listFriendships"];
         put?: never;
         /**
          * Invite a friend by exact email to mutual personal-agent contact consent.
-         * @description The acting owner is derived from the bearer credential. The owner enters the invited person's exact email address; the server resolves it to the holding account and records a pending friendship with the inviter's consent recorded and the invited owner's consent pending (FEAT-002). No directory search exists. An email matching no account creates no friendship.
+         * @description The acting owner is derived from the bearer credential. The owner enters the invited person's exact email address; the server resolves it to the holding account and records a pending friendship with the inviter's consent recorded and the invited owner's consent pending (FEAT-002). No directory search exists. An email matching no account creates no friendship. counterpartDisplayName is the invited owner's display name (Account.displayName) (change-request #34, doc-gap #33).
          */
         post: operations["inviteFriendship"];
         delete?: never;
@@ -131,7 +134,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read one friendship. */
+        /**
+         * Read one friendship.
+         * @description counterpartDisplayName is the display name (Account.displayName) of the other owner in the pair, resolved relative to the acting owner (change-request #34, doc-gap #33).
+         */
         get: operations["getFriendship"];
         put?: never;
         post?: never;
@@ -152,7 +158,7 @@ export interface paths {
         put?: never;
         /**
          * Record the acting owner's consent decision.
-         * @description Records only the acting owner's side; accepted values are consented, declined, and withdrawn. Withdrawal stops future personal-agent contact (FEAT-002).
+         * @description Records only the acting owner's side; accepted values are consented, declined, and withdrawn. Withdrawal stops future personal-agent contact (FEAT-002). counterpartDisplayName is the other owner's display name (Account.displayName), resolved relative to the acting owner (change-request #34, doc-gap #33).
          */
         post: operations["respondToFriendshipConsent"];
         delete?: never;
@@ -172,7 +178,7 @@ export interface paths {
         put?: never;
         /**
          * Block personal-agent contact for a friendship.
-         * @description The blocker is the acting owner; future personal-agent contact for the pair is refused (FEAT-011).
+         * @description The blocker is the acting owner; future personal-agent contact for the pair is refused (FEAT-011). counterpartDisplayName is the other owner's display name (Account.displayName), resolved relative to the acting owner (change-request #34, doc-gap #33).
          */
         post: operations["blockFriendship"];
         delete?: never;
@@ -797,50 +803,27 @@ export interface components {
              */
             updatedAt: string;
         };
-        /**
-         * Friendship
-         * @description One mutual-friend relationship between two accounts, with per-side personal agent contact consent under FEAT-002.
-         */
-        Friendship: {
-            /** @description Stable identifier. */
-            id: string;
-            /** @description Personal data. References one Account in the friendship. */
-            accountAId: string;
-            /** @description Personal data. References the other Account in the friendship. */
-            accountBId: string;
-            /**
-             * @description Consent state granted by account A.
-             * @enum {string}
-             */
-            accountAConsentStatus: "pending" | "consented" | "declined" | "withdrawn";
-            /**
-             * @description Consent state granted by account B.
-             * @enum {string}
-             */
-            accountBConsentStatus: "pending" | "consented" | "declined" | "withdrawn";
-            /** @description Personal data. References the Account that blocked this friendship. Absent when not blocked. */
-            blockedByAccountId?: string;
-            /**
-             * @description Derived friendship eligibility state.
-             * @enum {string}
-             */
-            status: "pending" | "active" | "blocked" | "withdrawn";
-            /**
-             * Format: date-time
-             * @description Creation time (UTC).
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @description Last update time (UTC).
-             */
-            updatedAt: string;
-        };
+        /** @description Personal data. References one Account in the friendship. */
+        accountAId: string;
+        /** @description Personal data. References the other Account in the friendship. */
+        accountBId: string;
         /**
          * @description Consent state granted by account A.
          * @enum {string}
          */
         accountAConsentStatus: "pending" | "consented" | "declined" | "withdrawn";
+        /**
+         * @description Consent state granted by account B.
+         * @enum {string}
+         */
+        accountBConsentStatus: "pending" | "consented" | "declined" | "withdrawn";
+        /** @description Personal data. References the Account that blocked this friendship. Absent when not blocked. */
+        blockedByAccountId: string;
+        /**
+         * @description Derived friendship eligibility state.
+         * @enum {string}
+         */
+        "properties-status": "pending" | "active" | "blocked" | "withdrawn";
         /** @description Personal data. References the Account that owns this group. */
         ownerAccountId: string;
         /** @description Personal data. Owner-visible group name. */
@@ -1145,7 +1128,7 @@ export interface components {
          * @description Owner decision state. Pending never expires into approval.
          * @enum {string}
          */
-        "properties-status": "pending" | "approved" | "denied";
+        "ApprovalRequest_properties-status": "pending" | "approved" | "denied";
         /**
          * ApprovalRequest
          * @description One exact gated action awaiting or holding the owner's recorded approval decision under FEAT-007.
@@ -1664,13 +1647,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Friendships for the acting owner. */
+            /** @description Friendships for the acting owner, each carrying the counterpart owner's display name. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Friendship"][];
+                    "application/json": {
+                        id: components["schemas"]["id"];
+                        accountAId: components["schemas"]["accountAId"];
+                        accountBId: components["schemas"]["accountBId"];
+                        accountAConsentStatus: components["schemas"]["accountAConsentStatus"];
+                        accountBConsentStatus: components["schemas"]["accountBConsentStatus"];
+                        blockedByAccountId?: components["schemas"]["blockedByAccountId"];
+                        status: components["schemas"]["properties-status"];
+                        createdAt: components["schemas"]["createdAt"];
+                        updatedAt: components["schemas"]["updatedAt"];
+                        counterpartDisplayName: components["schemas"]["displayName"];
+                    }[];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -1692,13 +1686,24 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Pending friendship created for the resolved account pair. */
+            /** @description Pending friendship created for the resolved account pair, carrying the invited owner's display name. */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Friendship"];
+                    "application/json": {
+                        id: components["schemas"]["id"];
+                        accountAId: components["schemas"]["accountAId"];
+                        accountBId: components["schemas"]["accountBId"];
+                        accountAConsentStatus: components["schemas"]["accountAConsentStatus"];
+                        accountBConsentStatus: components["schemas"]["accountBConsentStatus"];
+                        blockedByAccountId?: components["schemas"]["blockedByAccountId"];
+                        status: components["schemas"]["properties-status"];
+                        createdAt: components["schemas"]["createdAt"];
+                        updatedAt: components["schemas"]["updatedAt"];
+                        counterpartDisplayName: components["schemas"]["displayName"];
+                    };
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -1720,13 +1725,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Friendship. */
+            /** @description Friendship carrying the counterpart owner's display name. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Friendship"];
+                    "application/json": {
+                        id: components["schemas"]["id"];
+                        accountAId: components["schemas"]["accountAId"];
+                        accountBId: components["schemas"]["accountBId"];
+                        accountAConsentStatus: components["schemas"]["accountAConsentStatus"];
+                        accountBConsentStatus: components["schemas"]["accountBConsentStatus"];
+                        blockedByAccountId?: components["schemas"]["blockedByAccountId"];
+                        status: components["schemas"]["properties-status"];
+                        createdAt: components["schemas"]["createdAt"];
+                        updatedAt: components["schemas"]["updatedAt"];
+                        counterpartDisplayName: components["schemas"]["displayName"];
+                    };
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -1751,13 +1767,24 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Friendship with the acting owner's consent recorded. */
+            /** @description Friendship with the acting owner's consent recorded, carrying the counterpart owner's display name. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Friendship"];
+                    "application/json": {
+                        id: components["schemas"]["id"];
+                        accountAId: components["schemas"]["accountAId"];
+                        accountBId: components["schemas"]["accountBId"];
+                        accountAConsentStatus: components["schemas"]["accountAConsentStatus"];
+                        accountBConsentStatus: components["schemas"]["accountBConsentStatus"];
+                        blockedByAccountId?: components["schemas"]["blockedByAccountId"];
+                        status: components["schemas"]["properties-status"];
+                        createdAt: components["schemas"]["createdAt"];
+                        updatedAt: components["schemas"]["updatedAt"];
+                        counterpartDisplayName: components["schemas"]["displayName"];
+                    };
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -1778,13 +1805,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Friendship in blocked state. */
+            /** @description Friendship in blocked state, carrying the counterpart owner's display name. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Friendship"];
+                    "application/json": {
+                        id: components["schemas"]["id"];
+                        accountAId: components["schemas"]["accountAId"];
+                        accountBId: components["schemas"]["accountBId"];
+                        accountAConsentStatus: components["schemas"]["accountAConsentStatus"];
+                        accountBConsentStatus: components["schemas"]["accountBConsentStatus"];
+                        blockedByAccountId?: components["schemas"]["blockedByAccountId"];
+                        status: components["schemas"]["properties-status"];
+                        createdAt: components["schemas"]["createdAt"];
+                        updatedAt: components["schemas"]["updatedAt"];
+                        counterpartDisplayName: components["schemas"]["displayName"];
+                    };
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -2614,7 +2652,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Transport-only: filter by decision state. */
-                status?: components["schemas"]["properties-status"];
+                status?: components["schemas"]["ApprovalRequest_properties-status"];
             };
             header?: never;
             path?: never;
@@ -2672,7 +2710,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    status: components["schemas"]["properties-status"];
+                    status: components["schemas"]["ApprovalRequest_properties-status"];
                 };
             };
         };
