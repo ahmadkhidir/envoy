@@ -59,6 +59,15 @@ abstract final class AppStrings {
   // 02 Owner Sessions (/sessions) — Visual Focus: Owner session list
   static const String sessionsTitle = 'Owner sessions';
   static const String sessionsHeading = 'Your sessions';
+  static const String sessionsIntro =
+      'Resume a private session with your personal agent or start a '
+      'fresh goal.';
+  static const String sessionsInlineNotice =
+      'Only confirmed memory, profile, and policy cross sessions.';
+  static const String sessionCardBodyActive =
+      'Continue this private session with your personal agent.';
+  static const String sessionCardBodyClosed =
+      'This session is closed. Start a new session to continue.';
   static const String sessionsEmptyHeading = 'No sessions yet';
   static const String sessionsEmptyBody =
       'Start a fresh session by stating a goal to your personal agent. '
@@ -68,8 +77,15 @@ abstract final class AppStrings {
   // 03 Owner Session (/sessions/:id) — Visual Focus: Message
   // conversation with the personal agent
   static const String sessionTitle = 'Owner session';
+  static const String sessionHeaderSubtitle =
+      'Session-only search · Your personal agent';
   static const String newSessionTitle = 'New session';
   static const String sessionEmptyHeading = 'State a goal';
+  static const String sessionScopeNotice =
+      'Private to this session. Agents only join a friend thread '
+      'after you confirm.';
+  static const String sessionComposerPlaceholder =
+      'State a goal or search this session…';
   static const String sessionEmptyBody =
       'State a goal to your personal agent to begin this session. '
       'Search stays inside this session only.';
@@ -312,14 +328,33 @@ abstract final class AppStrings {
   // controls form
   static const String agentControlsTitle = 'Agent controls';
   static const String agentControlsHeading = 'Your controls';
-  static const String agentControlsBody =
-      'Set what your personal agent may do, by action and by friend '
-      'or group. Missing permission denies the action: with no rule '
-      'saved, your personal agent waits for you instead.';
+  static const String controlsIntro =
+      'Set what your personal agent can do, spend, and say on your '
+      'behalf.';
+  static const String controlsDefaultDenyNotice =
+      'Missing permission defaults to deny. Any action category or '
+      'friend scope without an explicit Allow rule is blocked until '
+      'you approve it.';
+  static const String policyRulesTapHint = 'Tap a rule to edit';
+  static const String policyDeniedByDefaultPill = 'Denied by default';
+  static const String limitsAndResponseHeading = 'Limits & response design';
+  static const String connectedAccountsCaption = 'Email & calendar';
+  static String policyEditingPill(String category) => 'Editing: $category';
+  static String policyScopeCaption(String scope) => 'Scope: $scope';
 
   // 07 Memory (/memory) — Visual Focus: Confirmed memory list
   static const String memoryTitle = 'Memory';
   static const String memoryHeading = 'Confirmed memory';
+  static const String memoryIntro =
+      'Only confirmed details carry across sessions for your personal '
+      'agent.';
+  static const String savedDetailsHeading = 'Saved details';
+  static const String memoryActivePill = 'Active';
+  static const String editMemoryHeading = 'Edit selected detail';
+  static const String memoryInPlacePill = 'In-place';
+  static String activeMemoryCount(int count) =>
+      count == 1 ? '1 active' : '$count active';
+  static String memoryUpdated(String date) => 'Updated $date';
   static const String memoryEmptyHeading = 'No confirmed memory yet';
   static const String memoryEmptyBody =
       'Only details you confirm carry into later sessions. '
@@ -330,6 +365,22 @@ abstract final class AppStrings {
   // request list
   static const String approvalsTitle = 'Approvals';
   static const String approvalsHeading = 'Pending approvals';
+  static const String approvalsIntro =
+      'High-risk actions pause here until you approve or deny the '
+      'exact request.';
+  static const String pendingRequestsHeading = 'Pending requests';
+  static const String openApprovalRequestAction = 'Open approval request';
+  static const String approvalSheetPill = 'Exact action review';
+  static const String approvalCounterpartyLabel = 'Counterparty';
+  static const String approvalAmountLabel = 'Amount';
+  static const String approvalActionLabel = 'Action';
+  static const String approvalRequestedLabel = 'Requested';
+  static String pendingCount(int count) =>
+      count == 1 ? '1 pending' : '$count pending';
+  static String approvalCounterpartyLine(String counterparty) =>
+      'Counterparty: $counterparty';
+  static String approvalRequestedByLine(String date) =>
+      'Requested by $yourPersonalAgent · $date';
   static const String approvalsEmptyHeading = 'No pending approvals';
   static const String approvalsEmptyBody =
       'High-risk actions appear here before they proceed, so you '
@@ -429,9 +480,9 @@ abstract final class AppStrings {
       'sessions.';
   static const String memoryLabelField = 'Label';
   static const String memoryDetailField = 'Detail';
-  static const String confirmMemoryAction = 'Confirm and remember';
+  static const String confirmMemoryAction = 'Confirm remembered detail';
   static const String correctMemoryAction = 'Correct and remember';
-  static const String dismissMemoryAction = 'Don\'t remember';
+  static const String dismissMemoryAction = 'Dismiss';
   static const String memoryConfirming = 'Saving…';
   static const String memoryConfirmed =
       'Remembered. This detail now carries into later sessions.';
@@ -446,7 +497,8 @@ abstract final class AppStrings {
 
   // Friend-thread proposal / join confirmation sheet (C-023 + C-028,
   // FEAT-003/FEAT-004; join-confirmation library component)
-  static const String joinSheetHeading = 'Confirm joining';
+  static const String joinSheetHeading = 'Let your agent join this thread?';
+  static const String joinSheetPill = 'Agent thread consent';
   static const String joinSheetBody =
       'No message or invitation has been sent yet. Confirming '
       'creates the friend thread and confirms only your own '
@@ -460,7 +512,7 @@ abstract final class AppStrings {
       'Choose at least one friend to invite.';
   static const String purposeRequired =
       'State the purpose of this friend thread.';
-  static const String confirmJoiningAction = 'Send invitations and join';
+  static const String confirmJoiningAction = 'Send invitations';
   static const String cancelJoiningAction = 'Cancel';
   static const String joiningSending = 'Sending…';
   static const String joinSheetError =
@@ -473,6 +525,11 @@ abstract final class AppStrings {
       'Invitations sent. Your personal agent joins once you\'ve '
       'confirmed; each friend\'s agent joins after they confirm.';
   static const String reviewProposalAction = 'Review friend-thread proposal';
+  static const String reviewProposalCaption =
+      'Tap to confirm your personal agent joining with their agents.';
+  static const String memoryPromptPill = 'Confirm to remember';
+  static const String memoryPromptFromSession = 'From this session';
+  static String youAt(String time) => '$youLabel · $time';
   static const String noActiveFriendsForThread =
       'No consenting mutual friends yet. Invite a friend and wait '
       'for mutual consent first.';
@@ -488,7 +545,7 @@ abstract final class AppStrings {
       'invitation is sent until you confirm.';
   static const String threadPickerLabel = 'Existing friend thread';
   static const String addParticipantPickerLabel = 'Friend to add';
-  static const String confirmAddParticipantAction = 'Confirm addition';
+  static const String confirmAddParticipantAction = 'Confirm add participant';
   static const String addingParticipant = 'Adding…';
   static const String dismissAddParticipantAction = 'Not now';
   static const String addParticipantDone =
@@ -548,6 +605,7 @@ abstract final class AppStrings {
       'resolve it.';
   static const String spendLimitHeading = 'Spend limit';
   static const String spendLimitLabel = 'Per-purchase limit';
+  static const String currencyHint = 'USD';
   static const String spendLimitHint =
       'Purchases above this limit ask you first. Leave blank for '
       'no limit set.';
@@ -610,6 +668,8 @@ abstract final class AppStrings {
       'That account didn\'t disconnect. It stays connected — try again.';
   static const String connectedStatus = 'Connected';
   static const String revokedStatus = 'Revoked';
+  static String connectedAccountCaption(String label, String status) =>
+      '$label · $status';
   static const String expiredStatus = 'Expired';
 
   // 07 Memory (C-037..C-040, FEAT-010) — Visual Focus: Confirmed

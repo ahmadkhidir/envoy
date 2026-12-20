@@ -60,6 +60,69 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
     ApprovalRequestActionCategory.purchases => AppStrings.categoryPurchases,
   };
 
+  Widget _sheetHandle(EnvoyColors colors) {
+    return Center(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.neutral300,
+          borderRadius: BorderRadius.circular(EnvoyRadii.full),
+        ),
+        child: const SizedBox(
+          width: EnvoySizes.sheetHandleWidth,
+          height: EnvoySpacing.space1,
+        ),
+      ),
+    );
+  }
+
+  Widget _sheetSurfaceBox(EnvoyColors colors, {required Widget child}) {
+    return Material(
+      color: colors.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(EnvoyRadii.md),
+        side: BorderSide(
+          color: colors.outline.withValues(alpha: EnvoyOpacity.borderStrong),
+          width: EnvoyStroke.hairline,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(EnvoySpacing.space4),
+        child: child,
+      ),
+    );
+  }
+
+  Widget _sheetDetailRow(BuildContext context, String label, String value) {
+    final colors = context.envoyColors;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: EnvoySpacing.space2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              label,
+              style: EnvoyTypography.caption.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(width: EnvoySpacing.space2),
+          Expanded(
+            flex: 3,
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: EnvoyTypography.label.copyWith(color: colors.onSurface),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _openRequest(ApprovalRequest request) async {
     ApprovalRequest current = request;
     bool busy = false;
@@ -87,6 +150,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
                 refresh(() {
                   current = fresh;
                   loading = false;
+                  sheetError = null;
                 });
               } on EnvoyOfflineException {
                 if (!mounted) return;
@@ -178,6 +242,35 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
             final date = MaterialLocalizations.of(context)
                 .formatMediumDate(current.createdAt);
 
+            final denyButton = OutlinedButton(
+              onPressed: (busy || _offline || loading)
+                  ? null
+                  : () => decide(ApprovalRequestStatus.denied),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: colors.surface,
+                foregroundColor: colors.danger,
+                side: BorderSide(
+                  color: colors.danger.withValues(
+                    alpha: EnvoyOpacity.borderSubtle,
+                  ),
+                  width: EnvoyStroke.hairline,
+                ),
+                minimumSize: const Size(
+                  EnvoySpacing.controlTouchMin,
+                  EnvoySpacing.controlPrimary,
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: EnvoySpacing.space4,
+                  vertical: EnvoySpacing.space2,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(EnvoyRadii.md),
+                ),
+                textStyle: EnvoyTypography.label.copyWith(color: colors.danger),
+              ),
+              child: const Text(AppStrings.denyAction),
+            );
+
             return SafeArea(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(EnvoySpacing.space5),
@@ -185,44 +278,27 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Center(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: colors.border,
-                          borderRadius: BorderRadius.circular(EnvoyRadii.full),
-                        ),
-                        child: const SizedBox(
-                          width: EnvoySizes.sheetHandleWidth,
-                          height: EnvoySpacing.space1,
-                        ),
+                    _sheetHandle(colors),
+                    const SizedBox(height: EnvoySpacing.space4),
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: EnvoyPill(
+                        label: AppStrings.approvalSheetPill,
+                        tone: EnvoyPillTone.primary,
+                        icon: Icons.fact_check_outlined,
                       ),
                     ),
-                    const SizedBox(height: EnvoySpacing.space4),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            AppStrings.approvalSheetHeading,
-                            style: textTheme.headlineMedium,
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: AppStrings.closeAction,
-                          onPressed: busy
-                              ? null
-                              : () => Navigator.of(sheetContext).pop(),
-                          icon: const Icon(
-                            Icons.close,
-                            size: EnvoySpacing.iconSm,
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: EnvoySpacing.space2),
+                    Text(
+                      AppStrings.approvalSheetHeading,
+                      style: textTheme.headlineMedium,
                     ),
                     const SizedBox(height: EnvoySpacing.space2),
                     Text(
                       AppStrings.approvalSheetBody,
-                      style: textTheme.bodySmall,
+                      style: EnvoyTypography.caption.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                     const SizedBox(height: EnvoySpacing.space4),
                     if (loading)
@@ -233,117 +309,148 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
                             height: EnvoySpacing.iconSm,
                             child: CircularProgressIndicator(
                               strokeWidth: EnvoyFocus.ringWidth,
-                              color: colors.lagoon700,
+                              color: colors.primary,
                             ),
                           ),
                           const SizedBox(width: EnvoySpacing.space2),
                           Text(
                             AppStrings.approvalsLoading,
-                            style: textTheme.bodySmall,
+                            style: EnvoyTypography.caption.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
                           ),
                         ],
                       )
                     else ...[
-                      Text(current.actionSummary, style: textTheme.bodyLarge),
-                      const SizedBox(height: EnvoySpacing.space3),
-                      _detailRow(
-                        context,
-                        AppStrings.actionOther,
-                        '${_actionTypeLabel(current.actionType)} · ${_categoryLabel(current.actionCategory)}',
-                      ),
-                      _detailRow(
-                        context,
-                        AppStrings.yourPersonalAgent,
-                        current.counterpartyLabel,
-                      ),
-                      if (amount != null)
-                        _detailRow(
-                          context,
-                          AppStrings.categoryPurchases,
-                          amount,
+                      _sheetSurfaceBox(
+                        colors,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              current.actionSummary,
+                              style: EnvoyTypography.bodyLg.copyWith(
+                                color: colors.onSurface,
+                              ),
+                            ),
+                            const SizedBox(height: EnvoySpacing.space3),
+                            Divider(
+                              height: EnvoySpacing.space1,
+                              color: colors.outline.withValues(
+                                alpha: EnvoyOpacity.borderSubtle,
+                              ),
+                            ),
+                            const SizedBox(height: EnvoySpacing.space3),
+                            _sheetDetailRow(
+                              context,
+                              AppStrings.approvalCounterpartyLabel,
+                              current.counterpartyLabel,
+                            ),
+                            _sheetDetailRow(
+                              context,
+                              AppStrings.approvalActionLabel,
+                              _requestKind(current),
+                            ),
+                            if (amount != null)
+                              _sheetDetailRow(
+                                context,
+                                AppStrings.approvalAmountLabel,
+                                amount,
+                              ),
+                            _sheetDetailRow(
+                              context,
+                              AppStrings.approvalRequestedLabel,
+                              date,
+                            ),
+                            const SizedBox(height: EnvoySpacing.space1),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: decidedStatus == null
+                                  ? const EnvoyPill(
+                                      label: AppStrings.pendingApprovalPill,
+                                      tone: EnvoyPillTone.warning,
+                                      icon: Icons.hourglass_top,
+                                    )
+                                  : EnvoyPill(
+                                      label:
+                                          decidedStatus ==
+                                              ApprovalRequestStatus.approved
+                                          ? AppStrings.approveAction
+                                          : AppStrings.denyAction,
+                                      tone:
+                                          decidedStatus ==
+                                              ApprovalRequestStatus.approved
+                                          ? EnvoyPillTone.success
+                                          : EnvoyPillTone.danger,
+                                      icon:
+                                          decidedStatus ==
+                                              ApprovalRequestStatus.approved
+                                          ? Icons.check_circle_outline
+                                          : Icons.block,
+                                    ),
+                            ),
+                          ],
                         ),
-                      _detailRow(context, AppStrings.sessionStarted(''), date),
-                      const SizedBox(height: EnvoySpacing.space3),
-                      if (decidedStatus != null)
-                        StatusPill(
-                          label: decidedStatus == ApprovalRequestStatus.approved
-                              ? AppStrings.approveAction
-                              : AppStrings.denyAction,
-                          icon: decidedStatus == ApprovalRequestStatus.approved
-                              ? Icons.check_circle_outline
-                              : Icons.block,
-                          background:
-                              decidedStatus == ApprovalRequestStatus.approved
-                              ? colors.success100
-                              : colors.danger100,
-                          foreground:
-                              decidedStatus == ApprovalRequestStatus.approved
-                              ? colors.success900
-                              : colors.danger900,
-                        )
-                      else
-                        StatusPill(
-                          label: AppStrings.pendingApprovalPill,
-                          icon: Icons.hourglass_top,
-                          background: colors.warning100,
-                          foreground: colors.warning900,
-                        ),
+                      ),
                       if (executionNote != null) ...[
                         const SizedBox(height: EnvoySpacing.space3),
-                        InlineFeedback(
-                          kind: InlineFeedbackKind.info,
+                        EnvoyFeedbackStrip(
+                          kind: EnvoyFeedbackKind.info,
                           message: executionNote!,
                         ),
                       ],
                     ],
+                    if (_offline && sheetError == null) ...[
+                      const SizedBox(height: EnvoySpacing.space4),
+                      const EnvoyFeedbackStrip(
+                        kind: EnvoyFeedbackKind.warning,
+                        message: AppStrings.approvalsOfflineBanner,
+                      ),
+                    ],
                     if (sheetError != null) ...[
                       const SizedBox(height: EnvoySpacing.space4),
-                      InlineFeedback(
-                        kind: InlineFeedbackKind.error,
+                      EnvoyFeedbackStrip(
+                        kind: _offline
+                            ? EnvoyFeedbackKind.warning
+                            : EnvoyFeedbackKind.error,
                         message: sheetError!,
                         onRetry: busy ? null : loadFresh,
                       ),
                     ],
                     const SizedBox(height: EnvoySpacing.space4),
                     if (decidedStatus == null && !loading) ...[
-                      FilledButton(
+                      EnvoyButton(
+                        label: busy
+                            ? AppStrings.decidingAction
+                            : AppStrings.approveAction,
+                        expand: true,
+                        loading: busy,
                         onPressed: (busy || _offline)
                             ? null
                             : () => decide(ApprovalRequestStatus.approved),
-                        child: Text(
-                          busy
-                              ? AppStrings.decidingAction
-                              : AppStrings.approveAction,
-                        ),
                       ),
                       const SizedBox(height: EnvoySpacing.space2),
-                      OutlinedButton(
-                        onPressed: (busy || _offline)
-                            ? null
-                            : () => decide(ApprovalRequestStatus.denied),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: colors.danger900,
-                          minimumSize: const Size(
-                            EnvoySpacing.controlTouchMin,
-                            EnvoySpacing.controlPrimary,
+                      Row(
+                        children: [
+                          Expanded(child: denyButton),
+                          const SizedBox(width: EnvoySpacing.space2),
+                          Expanded(
+                            child: EnvoyButton(
+                              variant: EnvoyButtonVariant.secondary,
+                              label: AppStrings.cancelDecisionAction,
+                              expand: true,
+                              onPressed: busy
+                                  ? null
+                                  : () => Navigator.of(sheetContext).pop(),
+                            ),
                           ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(EnvoyRadii.md),
-                          ),
-                        ),
-                        child: const Text(AppStrings.denyAction),
-                      ),
-                      const SizedBox(height: EnvoySpacing.space2),
-                      TextButton(
-                        onPressed: busy
-                            ? null
-                            : () => Navigator.of(sheetContext).pop(),
-                        child: const Text(AppStrings.cancelDecisionAction),
+                        ],
                       ),
                     ] else if (decidedStatus != null)
-                      FilledButton(
+                      EnvoyButton(
+                        label: AppStrings.closeAction,
+                        expand: true,
                         onPressed: () => Navigator.of(sheetContext).pop(),
-                        child: const Text(AppStrings.closeAction),
                       ),
                   ],
                 ),
@@ -355,18 +462,38 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
     );
   }
 
-  Widget _detailRow(BuildContext context, String label, String value) {
-    final textTheme = Theme.of(context).textTheme;
+  Widget _sessionExpired() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const EnvoyFeedbackStrip(
+          kind: EnvoyFeedbackKind.error,
+          message: AppStrings.sessionExpired,
+        ),
+        const SizedBox(height: EnvoySpacing.space3),
+        EnvoyButton(
+          label: AppStrings.goToSignIn,
+          expand: true,
+          onPressed: () => context.go(AppRoutes.signIn),
+        ),
+      ],
+    );
+  }
+
+  Widget _loading(EnvoyColors colors) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: EnvoySpacing.space2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.symmetric(vertical: EnvoySpacing.space8),
+      child: Column(
         children: [
-          SizedBox(
-            width: EnvoySizes.contentMaxWidth / 4,
-            child: Text(label, style: textTheme.bodySmall),
+          CircularProgressIndicator(
+            strokeWidth: EnvoyFocus.ringWidth,
+            color: colors.primary,
           ),
-          Expanded(child: Text(value, style: textTheme.bodyMedium)),
+          const SizedBox(height: EnvoySpacing.space3),
+          Text(
+            AppStrings.approvalsLoading,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
         ],
       ),
     );
@@ -375,7 +502,6 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.envoyColors;
-    final textTheme = Theme.of(context).textTheme;
     final async = ref.watch(approvalsProvider);
     final all = async.value;
     final pending =
@@ -387,97 +513,97 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
     final loadFailed = async.hasError && all == null;
     final offlineInitialLoad = loadFailed && _offline;
 
-    return ShellScaffold(
+    return EnvoyAppShell(
       title: AppStrings.approvalsTitle,
-      titleWidget: const Row(
-        children: [
-          Brandmark(size: EnvoySpacing.iconMd),
-          SizedBox(width: EnvoySpacing.space2),
-          Text(AppStrings.approvalsTitle),
-        ],
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_screenMessage != null) ...[
-            InlineFeedback(
-              kind: InlineFeedbackKind.success,
-              message: _screenMessage!,
-            ),
-            shellSectionGap,
-          ],
-          if (_offline) ...[
-            InlineFeedback(
-              kind: InlineFeedbackKind.warning,
-              message: AppStrings.approvalsOfflineBanner,
-              onRetry: async.isLoading ? null : _reload,
-            ),
-            shellSectionGap,
-          ],
-          if (sessionExpired)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                InlineFeedback(
-                  kind: InlineFeedbackKind.error,
-                  message: AppStrings.sessionExpired,
-                ),
-                const SizedBox(height: EnvoySpacing.space3),
-                FilledButton(
-                  onPressed: () => context.go(AppRoutes.signIn),
-                  child: const Text(AppStrings.goToSignIn),
-                ),
-              ],
-            )
-          else if (async.isLoading && all == null)
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: EnvoySpacing.space8,
+      activeTab: EnvoyShellTab.approvals,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          EnvoySpacing.space4,
+          EnvoySpacing.space5,
+          EnvoySpacing.space4,
+          EnvoySpacing.space6,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              AppStrings.approvalsIntro,
+              style: EnvoyTypography.body.copyWith(
+                color: colors.onSurfaceVariant,
               ),
-              child: Column(
-                children: [
-                  CircularProgressIndicator(
-                    strokeWidth: EnvoyFocus.ringWidth,
-                    color: colors.lagoon700,
-                  ),
-                  const SizedBox(height: EnvoySpacing.space3),
-                  Text(
-                    AppStrings.approvalsLoading,
-                    style: textTheme.bodyMedium,
-                  ),
-                ],
+            ),
+            const SizedBox(height: EnvoySpacing.space5),
+            if (_screenMessage != null) ...[
+              EnvoyFeedbackStrip(
+                kind: EnvoyFeedbackKind.success,
+                message: _screenMessage!,
               ),
-            )
-          else if (offlineInitialLoad)
-            const SizedBox.shrink()
-          else if (loadFailed)
-            InlineFeedback(
-              kind: InlineFeedbackKind.error,
-              message: AppStrings.approvalsLoadError,
-              onRetry: _reload,
-            )
-          else if (pending.isEmpty)
-            _emptyCard(colors)
-          else
-            for (final request in pending) ...[
-              _requestRow(request, colors),
+              const SizedBox(height: EnvoySpacing.space4),
+            ],
+            if (_offline) ...[
+              EnvoyFeedbackStrip(
+                kind: EnvoyFeedbackKind.warning,
+                message: AppStrings.approvalsOfflineBanner,
+                onRetry: async.isLoading ? null : _reload,
+              ),
+              const SizedBox(height: EnvoySpacing.space4),
+            ],
+            if (sessionExpired)
+              _sessionExpired()
+            else if (async.isLoading && all == null)
+              _loading(colors)
+            else if (offlineInitialLoad)
+              const SizedBox.shrink()
+            else if (loadFailed)
+              EnvoyFeedbackStrip(
+                kind: EnvoyFeedbackKind.error,
+                message: AppStrings.approvalsLoadError,
+                onRetry: _reload,
+              )
+            else if (pending.isEmpty)
+              _emptyCard(colors)
+            else ...[
+              _listHeader(pending.length, colors),
               const SizedBox(height: EnvoySpacing.space3),
+              for (var i = 0; i < pending.length; i++) ...[
+                _requestRow(pending[i], colors),
+                if (i < pending.length - 1)
+                  const SizedBox(height: EnvoySpacing.space3),
+              ],
             ],
-          shellSectionGap,
-          DestinationList(
-            links: const [
-              (label: AppStrings.actionLogTitle, route: AppRoutes.actionLog),
-              (label: AppStrings.newThreadTitle, route: AppRoutes.newThread),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget _listHeader(int count, EnvoyColors colors) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Text(
+            AppStrings.pendingRequestsHeading,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+        ),
+        const SizedBox(width: EnvoySpacing.space2),
+        Text(
+          AppStrings.pendingCount(count),
+          style: EnvoyTypography.caption.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+      ],
     );
   }
 
   Widget _emptyCard(EnvoyColors colors) {
     final textTheme = Theme.of(context).textTheme;
     return EnvoyCard(
+      padding: const EdgeInsets.all(EnvoySpacing.space6),
+      borderColor: colors.outline,
+      borderOpacity: EnvoyOpacity.borderStrong,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -503,61 +629,125 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
           Text(
             AppStrings.approvalsEmptyBody,
             textAlign: TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
+            style: EnvoyTypography.body.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: EnvoySpacing.space4),
-          FilledButton(
+          EnvoyButton(
+            label: AppStrings.openActionLogFromApprovals,
+            expand: true,
             onPressed: () => context.push(AppRoutes.actionLog),
-            child: const Text(AppStrings.openActionLogFromApprovals),
           ),
         ],
       ),
     );
   }
 
+  String _requestKind(ApprovalRequest request) {
+    final type = _actionTypeLabel(request.actionType);
+    final category = _categoryLabel(request.actionCategory);
+    if (type.toLowerCase() == category.toLowerCase() ||
+        request.actionType == ApprovalRequestActionType.purchase ||
+        request.actionCategory == ApprovalRequestActionCategory.purchases) {
+      return type;
+    }
+    return '$type · $category';
+  }
+
   Widget _requestRow(ApprovalRequest request, EnvoyColors colors) {
-    final textTheme = Theme.of(context).textTheme;
     final date = MaterialLocalizations.of(context)
         .formatMediumDate(request.createdAt);
     final amount = request.amountMinor == null
         ? null
         : AppStrings.formatAmount(request.amountMinor!, request.amountCurrency);
-    return InkWell(
+    return EnvoyCard(
+      variant: EnvoyCardVariant.interactive,
       onTap: _offline ? null : () => _openRequest(request),
-      borderRadius: BorderRadius.circular(EnvoyRadii.md),
-      child: EnvoyCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    request.actionSummary,
-                    style: textTheme.labelLarge,
+      semanticLabel: AppStrings.openApprovalRequestAction,
+      borderColor: colors.outline,
+      borderOpacity: EnvoyOpacity.borderStrong,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final pill = const EnvoyPill(
+                label: AppStrings.pendingApprovalPill,
+                tone: EnvoyPillTone.warning,
+                icon: Icons.hourglass_top,
+              );
+              final title = Text(
+                request.actionSummary,
+                style: EnvoyTypography.heading.copyWith(
+                  color: colors.onSurface,
+                ),
+              );
+              final amountText = amount == null
+                  ? null
+                  : Text(
+                      amount,
+                      style: EnvoyTypography.heading.copyWith(
+                        color: colors.onSurface,
+                      ),
+                    );
+              if (constraints.maxWidth < EnvoySizes.motionPanelMaxWidth) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(children: [pill, const Spacer(), ?amountText]),
+                    const SizedBox(height: EnvoySpacing.space2),
+                    title,
+                  ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Align(alignment: Alignment.centerLeft, child: pill),
+                        const SizedBox(height: EnvoySpacing.space2),
+                        title,
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: EnvoySpacing.space2),
-                StatusPill(
-                  label: AppStrings.pendingApprovalPill,
-                  icon: Icons.hourglass_top,
-                  background: colors.warning100,
-                  foreground: colors.warning900,
-                ),
-              ],
+                  const SizedBox(width: EnvoySpacing.space2),
+                  ?amountText,
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: EnvoySpacing.space2),
+          Text(
+            AppStrings.approvalCounterpartyLine(request.counterpartyLabel),
+            style: EnvoyTypography.body.copyWith(
+              color: colors.onSurfaceVariant,
             ),
-            const SizedBox(height: EnvoySpacing.space1),
-            Text(
-              '${_actionTypeLabel(request.actionType)} · ${request.counterpartyLabel}',
-              style: textTheme.bodyMedium,
+          ),
+          const SizedBox(height: EnvoySpacing.space1),
+          Text(
+            _requestKind(request),
+            style: EnvoyTypography.caption.copyWith(
+              color: colors.onSurfaceVariant,
             ),
-            if (amount != null) Text(amount, style: textTheme.bodyMedium),
-            Text(
-              '${AppStrings.yourPersonalAgent} · $date',
-              style: textTheme.bodySmall,
+          ),
+          const SizedBox(height: EnvoySpacing.space1),
+          Text(
+            AppStrings.approvalRequestedByLine(date),
+            style: EnvoyTypography.caption.copyWith(
+              color: colors.onSurfaceVariant,
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: EnvoySpacing.space3),
+          EnvoyButton(
+            label: AppStrings.openApprovalRequestAction,
+            expand: true,
+            onPressed: _offline ? null : () => _openRequest(request),
+          ),
+        ],
       ),
     );
   }

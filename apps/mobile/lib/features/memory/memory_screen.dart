@@ -164,7 +164,6 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.envoyColors;
-    final textTheme = Theme.of(context).textTheme;
     final async = ref.watch(confirmedMemoryProvider);
     final memories = async.value;
     final sessionExpired =
@@ -174,106 +173,139 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     final offlineInitialLoad = loadFailed && _offline;
     final selected = memories?.where((m) => m.id == _selectedId).firstOrNull;
 
-    return ShellScaffold(
+    return EnvoyAppShell(
       title: AppStrings.memoryTitle,
-      titleWidget: const Row(
-        children: [
-          Brandmark(size: EnvoySpacing.iconMd),
-          SizedBox(width: EnvoySpacing.space2),
-          Text(AppStrings.memoryTitle),
-        ],
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_screenMessage != null) ...[
-            InlineFeedback(
-              kind: InlineFeedbackKind.success,
-              message: _screenMessage!,
-            ),
-            shellSectionGap,
-          ],
-          if (_offline) ...[
-            InlineFeedback(
-              kind: InlineFeedbackKind.warning,
-              message: AppStrings.memoryOfflineBanner,
-              onRetry: async.isLoading ? null : _reload,
-            ),
-            shellSectionGap,
-          ],
-          if (sessionExpired)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                InlineFeedback(
-                  kind: InlineFeedbackKind.error,
-                  message: AppStrings.sessionExpired,
-                ),
-                const SizedBox(height: EnvoySpacing.space3),
-                FilledButton(
-                  onPressed: () => context.go(AppRoutes.signIn),
-                  child: const Text(AppStrings.goToSignIn),
-                ),
-              ],
-            )
-          else if (async.isLoading && memories == null)
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: EnvoySpacing.space8,
-              ),
-              child: Column(
-                children: [
-                  CircularProgressIndicator(
-                    strokeWidth: EnvoyFocus.ringWidth,
-                    color: colors.lagoon700,
-                  ),
-                  const SizedBox(height: EnvoySpacing.space3),
-                  Text(AppStrings.memoryLoading, style: textTheme.bodyMedium),
-                ],
-              ),
-            )
-          else if (offlineInitialLoad)
-            const SizedBox.shrink()
-          else if (loadFailed)
-            InlineFeedback(
-              kind: InlineFeedbackKind.error,
-              message: AppStrings.memoryLoadError,
-              onRetry: _reload,
-            )
-          else if (memories != null && memories.isEmpty)
-            _emptyCard(colors)
-          else if (memories != null) ...[
+      activeTab: EnvoyShellTab.controls,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          EnvoySpacing.space4,
+          EnvoySpacing.space5,
+          EnvoySpacing.space4,
+          EnvoySpacing.space6,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             Text(
-              AppStrings.selectMemoryHint,
-              style: textTheme.bodyMedium?.copyWith(
-                color: colors.textSecondary,
+              AppStrings.memoryIntro,
+              style: EnvoyTypography.body.copyWith(
+                color: colors.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: EnvoySpacing.space3),
-            for (final memory in memories) ...[
-              _memoryRow(memory, colors, selected: selected?.id == memory.id),
-              const SizedBox(height: EnvoySpacing.space3),
-            ],
-            if (selected != null) _editorCard(selected, colors),
-          ],
-          shellSectionGap,
-          DestinationList(
-            links: const [
-              (
-                label: AppStrings.agentControlsTitle,
-                route: AppRoutes.agentControls,
+            const SizedBox(height: EnvoySpacing.space5),
+            if (_screenMessage != null) ...[
+              EnvoyFeedbackStrip(
+                kind: EnvoyFeedbackKind.success,
+                message: _screenMessage!,
               ),
-              (label: AppStrings.newSessionTitle, route: AppRoutes.newSession),
+              const SizedBox(height: EnvoySpacing.space4),
             ],
+            if (_offline) ...[
+              EnvoyFeedbackStrip(
+                kind: EnvoyFeedbackKind.warning,
+                message: AppStrings.memoryOfflineBanner,
+                onRetry: async.isLoading ? null : _reload,
+              ),
+              const SizedBox(height: EnvoySpacing.space4),
+            ],
+            if (sessionExpired)
+              _sessionExpired()
+            else if (async.isLoading && memories == null)
+              _loading(colors)
+            else if (offlineInitialLoad)
+              const SizedBox.shrink()
+            else if (loadFailed)
+              EnvoyFeedbackStrip(
+                kind: EnvoyFeedbackKind.error,
+                message: AppStrings.memoryLoadError,
+                onRetry: _reload,
+              )
+            else if (memories != null && memories.isEmpty)
+              _emptyCard(colors)
+            else if (memories != null) ...[
+              _listHeader(memories.length, colors),
+              const SizedBox(height: EnvoySpacing.space3),
+              for (var i = 0; i < memories.length; i++) ...[
+                _memoryRow(
+                  memories[i],
+                  colors,
+                  selected: selected?.id == memories[i].id,
+                ),
+                if (i < memories.length - 1 || selected != null)
+                  const SizedBox(height: EnvoySpacing.space3),
+              ],
+              if (selected != null) _editorCard(selected, colors),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sessionExpired() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const EnvoyFeedbackStrip(
+          kind: EnvoyFeedbackKind.error,
+          message: AppStrings.sessionExpired,
+        ),
+        const SizedBox(height: EnvoySpacing.space3),
+        EnvoyButton(
+          label: AppStrings.goToSignIn,
+          expand: true,
+          onPressed: () => context.go(AppRoutes.signIn),
+        ),
+      ],
+    );
+  }
+
+  Widget _loading(EnvoyColors colors) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: EnvoySpacing.space8),
+      child: Column(
+        children: [
+          CircularProgressIndicator(
+            strokeWidth: EnvoyFocus.ringWidth,
+            color: colors.primary,
+          ),
+          const SizedBox(height: EnvoySpacing.space3),
+          Text(
+            AppStrings.memoryLoading,
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
         ],
       ),
     );
   }
 
+  Widget _listHeader(int count, EnvoyColors colors) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Text(
+            AppStrings.savedDetailsHeading,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+        ),
+        const SizedBox(width: EnvoySpacing.space2),
+        Text(
+          AppStrings.activeMemoryCount(count),
+          style: EnvoyTypography.caption.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _emptyCard(EnvoyColors colors) {
     final textTheme = Theme.of(context).textTheme;
     return EnvoyCard(
+      padding: const EdgeInsets.all(EnvoySpacing.space6),
+      borderColor: colors.outline,
+      borderOpacity: EnvoyOpacity.borderStrong,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -299,12 +331,15 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
           Text(
             AppStrings.memoryEmptyBody,
             textAlign: TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
+            style: EnvoyTypography.body.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: EnvoySpacing.space4),
-          FilledButton(
+          EnvoyButton(
+            label: AppStrings.startSessionFromMemory,
+            expand: true,
             onPressed: () => context.push(AppRoutes.newSession),
-            child: const Text(AppStrings.startSessionFromMemory),
           ),
         ],
       ),
@@ -316,125 +351,177 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     EnvoyColors colors, {
     required bool selected,
   }) {
-    final textTheme = Theme.of(context).textTheme;
     final date = MaterialLocalizations.of(context)
         .formatMediumDate(memory.updatedAt);
-    return InkWell(
+    return EnvoyCard(
+      variant: EnvoyCardVariant.interactive,
       onTap: _offline ? null : () => _select(memory),
-      borderRadius: BorderRadius.circular(EnvoyRadii.md),
-      child: EnvoyCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(memory.label, style: textTheme.labelLarge),
-                ),
-                if (selected)
-                  StatusPill(
-                    label: AppStrings.editingMemoryHeading,
-                    icon: Icons.edit_outlined,
-                    background: colors.lagoon100,
-                    foreground: colors.lagoon900,
+      borderColor: selected ? colors.lagoon500 : colors.outline,
+      borderOpacity: selected ? 1 : EnvoyOpacity.borderStrong,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  memory.label,
+                  style: EnvoyTypography.label.copyWith(
+                    color: colors.onSurface,
                   ),
-              ],
+                ),
+              ),
+              const SizedBox(width: EnvoySpacing.space2),
+              const EnvoyPill(
+                label: AppStrings.memoryActivePill,
+                tone: EnvoyPillTone.success,
+              ),
+            ],
+          ),
+          const SizedBox(height: EnvoySpacing.space2),
+          Text(
+            memory.detailText,
+            style: EnvoyTypography.body.copyWith(
+              color: colors.onSurfaceVariant,
             ),
-            const SizedBox(height: EnvoySpacing.space1),
-            Text(memory.detailText, style: textTheme.bodyMedium),
-            const SizedBox(height: EnvoySpacing.space1),
-            Text(
-              '${AppStrings.yourPersonalAgent} · $date',
-              style: textTheme.bodySmall,
+          ),
+          const SizedBox(height: EnvoySpacing.space2),
+          Text(
+            AppStrings.memoryUpdated(date),
+            style: EnvoyTypography.caption.copyWith(
+              color: colors.onSurfaceVariant,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _editorCard(ConfirmedMemory memory, EnvoyColors colors) {
-    final textTheme = Theme.of(context).textTheme;
     final busy = _saving || _deleting;
-    return EnvoyCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final saveButton = EnvoyButton(
+      label: _saving
+          ? AppStrings.savingCorrection
+          : AppStrings.saveCorrectionAction,
+      expand: true,
+      loading: _saving,
+      onPressed: (busy || _offline) ? null : _saveCorrection,
+    );
+    final deleteButton = OutlinedButton(
+      onPressed: (busy || _offline) ? null : () => _delete(memory),
+      style: OutlinedButton.styleFrom(
+        backgroundColor: colors.surface,
+        foregroundColor: colors.danger,
+        side: BorderSide(
+          color: colors.danger.withValues(alpha: EnvoyOpacity.borderSubtle),
+          width: EnvoyStroke.hairline,
+        ),
+        minimumSize: const Size(
+          EnvoySpacing.controlTouchMin,
+          EnvoySpacing.controlPrimary,
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: EnvoySpacing.space4,
+          vertical: EnvoySpacing.space2,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(EnvoyRadii.md),
+        ),
+        textStyle: EnvoyTypography.label.copyWith(color: colors.danger),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(AppStrings.editingMemoryHeading, style: textTheme.titleSmall),
-          const SizedBox(height: EnvoySpacing.space3),
-          TextField(
-            key: const ValueKey('memory-label'),
-            controller: _label,
-            enabled: !busy && !_offline,
-            autocorrect: false,
-            decoration: InputDecoration(
-              labelText: AppStrings.memoryLabelField,
-              errorText: _fieldError,
-            ),
-          ),
-          const SizedBox(height: EnvoySpacing.space3),
-          TextField(
-            key: const ValueKey('memory-detail'),
-            controller: _detail,
-            enabled: !busy && !_offline,
-            minLines: 2,
-            maxLines: 5,
-            decoration: const InputDecoration(
-              labelText: AppStrings.memoryDetailField,
-            ),
-          ),
-          const SizedBox(height: EnvoySpacing.space3),
-          FilledButton(
-            onPressed: (busy || _offline) ? null : _saveCorrection,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (_saving) ...[
-                  SizedBox(
-                    width: EnvoySpacing.iconSm,
-                    height: EnvoySpacing.iconSm,
-                    child: CircularProgressIndicator(
-                      strokeWidth: EnvoyFocus.ringWidth,
-                      color: colors.lagoon100,
-                    ),
-                  ),
-                  const SizedBox(width: EnvoySpacing.space2),
-                ],
-                Flexible(
-                  child: Text(
-                    _saving
-                        ? AppStrings.savingCorrection
-                        : AppStrings.saveCorrectionAction,
-                    overflow: TextOverflow.ellipsis,
-                    softWrap: false,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: EnvoySpacing.space2),
-          OutlinedButton(
-            onPressed: (busy || _offline) ? null : () => _delete(memory),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: colors.danger900,
-              minimumSize: const Size(
-                EnvoySpacing.controlTouchMin,
-                EnvoySpacing.controlPrimary,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(EnvoyRadii.md),
+          if (_deleting) ...[
+            SizedBox(
+              width: EnvoySpacing.iconSm,
+              height: EnvoySpacing.iconSm,
+              child: CircularProgressIndicator(
+                strokeWidth: EnvoyFocus.ringWidth,
+                color: colors.danger,
               ),
             ),
+            const SizedBox(width: EnvoySpacing.space2),
+          ],
+          Flexible(
             child: Text(
               _deleting
                   ? AppStrings.deletingMemory
                   : AppStrings.deleteMemoryAction,
+              overflow: TextOverflow.ellipsis,
+              softWrap: false,
             ),
+          ),
+        ],
+      ),
+    );
+
+    return EnvoyCard(
+      borderColor: colors.outline,
+      borderOpacity: EnvoyOpacity.borderStrong,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Text(
+                  AppStrings.editMemoryHeading,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+              ),
+              const SizedBox(width: EnvoySpacing.space2),
+              const EnvoyPill(
+                label: AppStrings.memoryInPlacePill,
+                tone: EnvoyPillTone.primary,
+              ),
+            ],
+          ),
+          const SizedBox(height: EnvoySpacing.space4),
+          EnvoyInputField(
+            label: AppStrings.memoryLabelField,
+            fieldKey: const ValueKey('memory-label'),
+            controller: _label,
+            enabled: !busy && !_offline,
+            autocorrect: false,
+            errorText: _fieldError,
+          ),
+          const SizedBox(height: EnvoySpacing.space3),
+          EnvoyInputField(
+            label: AppStrings.memoryDetailField,
+            fieldKey: const ValueKey('memory-detail'),
+            controller: _detail,
+            enabled: !busy && !_offline,
+            maxLines: 4,
+          ),
+          const SizedBox(height: EnvoySpacing.space4),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < EnvoySizes.motionPanelMaxWidth) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    saveButton,
+                    const SizedBox(height: EnvoySpacing.space2),
+                    deleteButton,
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: saveButton),
+                  const SizedBox(width: EnvoySpacing.space3),
+                  Expanded(child: deleteButton),
+                ],
+              );
+            },
           ),
           if (_editorError != null) ...[
             const SizedBox(height: EnvoySpacing.space3),
-            InlineFeedback(
-              kind: InlineFeedbackKind.error,
+            EnvoyFeedbackStrip(
+              kind: EnvoyFeedbackKind.error,
               message: _editorError!,
               onRetry: busy ? null : _saveCorrection,
             ),
