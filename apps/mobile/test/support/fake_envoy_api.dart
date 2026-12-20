@@ -92,6 +92,19 @@ class FakeEnvoyApi implements EnvoyApi {
   Object? memoriesPersistentError;
   Object? approvalsPersistentError;
 
+  /// Persistent listSessionMessages failure (Phase 2 gate, issue #48):
+  /// every call throws this until cleared, same contract as
+  /// [ownerSessionsPersistentError].
+  Object? sessionMessagesPersistentError;
+
+  /// When set, the matching list call parks on this completer so the
+  /// loading state can be rendered and judged (Phase 2 gate, #48).
+  Completer<void>? listOwnerSessionsGate;
+  Completer<void>? listSessionMessagesGate;
+  Completer<void>? listPolicyRulesGate;
+  Completer<void>? listMemoriesGate;
+  Completer<void>? listApprovalsGate;
+
   /// When true, sendSessionMessage records the owner turn but the
   /// agent reply lands only via [releaseAgentReply] (working panel).
   bool holdAgentReply = false;
@@ -613,6 +626,7 @@ class FakeEnvoyApi implements EnvoyApi {
   @override
   Future<List<OwnerSession>> listOwnerSessions() async {
     calls.add('listOwnerSessions');
+    if (listOwnerSessionsGate != null) await listOwnerSessionsGate!.future;
     if (ownerSessionsPersistentError != null) {
       throw ownerSessionsPersistentError!;
     }
@@ -642,6 +656,12 @@ class FakeEnvoyApi implements EnvoyApi {
     String ownerSessionId,
   ) async {
     calls.add('listSessionMessages:$ownerSessionId');
+    if (listSessionMessagesGate != null) {
+      await listSessionMessagesGate!.future;
+    }
+    if (sessionMessagesPersistentError != null) {
+      throw sessionMessagesPersistentError!;
+    }
     return List.of(sessionMessages[ownerSessionId] ?? const []);
   }
 
@@ -763,6 +783,7 @@ class FakeEnvoyApi implements EnvoyApi {
   @override
   Future<List<PolicyRule>> listPolicyRules() async {
     calls.add('listPolicyRules');
+    if (listPolicyRulesGate != null) await listPolicyRulesGate!.future;
     if (controlsPersistentError != null) throw controlsPersistentError!;
     return List.of(policyRules);
   }
@@ -850,6 +871,7 @@ class FakeEnvoyApi implements EnvoyApi {
   @override
   Future<List<ConfirmedMemory>> listConfirmedMemory() async {
     calls.add('listConfirmedMemory');
+    if (listMemoriesGate != null) await listMemoriesGate!.future;
     if (memoriesPersistentError != null) throw memoriesPersistentError!;
     return List.of(memories);
   }
@@ -912,6 +934,7 @@ class FakeEnvoyApi implements EnvoyApi {
     ApprovalRequestStatus? status,
   }) async {
     calls.add('listApprovalRequests');
+    if (listApprovalsGate != null) await listApprovalsGate!.future;
     if (approvalsPersistentError != null) throw approvalsPersistentError!;
     if (status == null) return List.of(approvals);
     return approvals.where((a) => a.status == status).toList();
