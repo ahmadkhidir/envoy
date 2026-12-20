@@ -12,8 +12,8 @@ Reproduce exactly the supplied existing brand mark, with no redesign, redrawing,
 
 | Slot | File | Status |
 |---|---|---|
-| master | brand/master.svg | Pending |
-| dark | brand/dark.svg | Pending |
+| master | brand/master.svg | Done |
+| dark | brand/dark.svg | Done |
 
 ## first-personal-agent-route — Illustration
 
@@ -29,8 +29,8 @@ Create a flat geometric-organic vector illustration, 280x140 horizontal frame, t
 
 | Slot | File | Status |
 |---|---|---|
-| master | first-personal-agent-route/master.svg | Pending |
-| dark | first-personal-agent-route/dark.svg | Pending |
+| master | first-personal-agent-route/master.svg | Done |
+| dark | first-personal-agent-route/dark.svg | Done |
 
 ## no-owner-sessions-route — Illustration
 

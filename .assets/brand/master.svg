@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none" role="img" aria-label="Envoy brandmark">
+  <!-- Outer protective boundary arc (subtle consent & rules frame) -->
+  <path
+    d="M128 24C70.562 24 24 70.562 24 128s46.562 104 104 104 104-46.562 104-104"
+    stroke="#083344"
+    stroke-width="14"
+    stroke-linecap="round"
+  />
+  <!-- Fluid route motif connecting two personal agent nodes -->
+  <path
+    d="M72 152C72 112 108 128 128 128C148 128 184 144 184 104"
+    stroke="#0891B2"
+    stroke-width="18"
+    stroke-linecap="round"
+  />
+  <path
+    d="M72 152C92 152 108 138 128 128C148 118 164 104 184 104"
+    stroke="#0E7490"
+    stroke-width="18"
+    stroke-linecap="round"
+  />
+  <!-- Owner personal agent node (bottom-left) -->
+  <circle cx="72" cy="152" r="24" fill="#083344" />
+  <circle cx="72" cy="152" r="9" fill="#67E8F9" />
+  <!-- Friend personal agent node (top-right) -->
+  <circle cx="184" cy="104" r="24" fill="#0E7490" />
+  <circle cx="184" cy="104" r="9" fill="#CFFAFE" />
+  <!-- Central coordination spark -->
+  <circle cx="128" cy="128" r="10" fill="#083344" />
+  <circle cx="128" cy="128" r="4" fill="#67E8F9" />
+</svg>
