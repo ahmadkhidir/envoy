@@ -53,6 +53,73 @@ void main() {
     expect(offenders, isEmpty, reason: offenders.join('\n'));
   });
 
+  test('every colour literal in lib/theme is a branding.md palette or shadow token', () {
+    final branding = File('../../docs/Envoy/branding.md').readAsStringSync();
+
+    final paletteStart = branding.indexOf('### Color Palette');
+    final paletteEnd = branding.indexOf('### Typography');
+    expect(paletteStart, greaterThanOrEqualTo(0));
+    expect(paletteEnd, greaterThan(paletteStart));
+    final paletteSection = branding.substring(paletteStart, paletteEnd);
+    final paletteHexes = RegExp(r'#[0-9A-Fa-f]{6}')
+        .allMatches(paletteSection)
+        .map((match) => match.group(0)!.substring(1).toUpperCase())
+        .toSet();
+    expect(paletteHexes, isNotEmpty);
+
+    // Opaque colour literals may only use a branding palette hex.
+    final allowedLiterals = <String>{
+      for (final hex in paletteHexes) 'FF$hex',
+      // Transparent carries no colour.
+      '00000000',
+    };
+
+    // Shadow tokens in branding.md Shadows & Elevation declare alpha
+    // variants of lagoon-900/black and the dark-mode white hairline;
+    // those declared rgb(... / opacity) values are the only other
+    // colour literals allowed in the theme token source.
+    final shadowStart = branding.indexOf('### Shadows & Elevation');
+    final shadowEnd = branding.indexOf('### Internationalization', shadowStart);
+    expect(shadowStart, greaterThanOrEqualTo(0));
+    expect(shadowEnd, greaterThan(shadowStart));
+    final shadowSection = branding.substring(shadowStart, shadowEnd);
+    for (final match in RegExp(
+      r'rgb\((\d+)\s+(\d+)\s+(\d+)\s*/\s*([0-9.]+)\)',
+    ).allMatches(shadowSection)) {
+      final r = int.parse(match.group(1)!);
+      final g = int.parse(match.group(2)!);
+      final b = int.parse(match.group(3)!);
+      final opacity = double.parse(match.group(4)!);
+      final alpha = (opacity * 255).round().toRadixString(16).padLeft(2, '0');
+      String hex2(int value) => value.toRadixString(16).padLeft(2, '0');
+      final rgb = '${hex2(r)}${hex2(g)}${hex2(b)}';
+      allowedLiterals.add('${alpha.toUpperCase()}$rgb'.toUpperCase());
+    }
+
+    final offenders = <String>[];
+    for (final entity in Directory('lib/theme').listSync(recursive: true)) {
+      if (entity is! File || !entity.path.endsWith('.dart')) continue;
+      final path = entity.path.replaceAll(r'\', '/');
+      final lines = entity.readAsLinesSync();
+      for (var i = 0; i < lines.length; i++) {
+        final line = lines[i];
+        for (final match in RegExp(
+          r'Color\(\s*0x([0-9A-Fa-f]{8})\s*\)',
+        ).allMatches(line)) {
+          final literal = match.group(1)!.toUpperCase();
+          if (!allowedLiterals.contains(literal)) {
+            offenders.add('$path:${i + 1} [off-palette 0x$literal] $line');
+          }
+        }
+        if (RegExp(r'\bColor\.from(ARGB|RGBO)\(').hasMatch(line) ||
+            RegExp(r'\bColors\.[a-zA-Z]+').hasMatch(line)) {
+          offenders.add('$path:${i + 1} [non-token colour] $line');
+        }
+      }
+    }
+    expect(offenders, isEmpty, reason: offenders.join('\n'));
+  });
+
   test('Stitch substitute fonts are not used anywhere in lib/', () {
     final offenders = <String>[];
     for (final entity in Directory('lib').listSync(recursive: true)) {

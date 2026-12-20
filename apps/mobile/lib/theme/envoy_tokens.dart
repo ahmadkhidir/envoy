@@ -1,12 +1,16 @@
 // Design tokens generated from docs/Envoy/branding.md (Color Palette,
-// Typography, Spacing & Sizing, Shadows & Elevation, Accessibility).
+// Typography, Spacing & Sizing, Shadows & Elevation, Accessibility) and
+// the Stitch design system "Envoy - Design System"
+// (project 2559229289860396007: designMd role tokens, motion tokens).
 // This file is the sole source of raw colour, spacing, type, radius,
-// and shadow values for UI code (NFR-027).
+// shadow, and motion values for UI code (NFR-027).
 
 import 'package:flutter/material.dart';
 
 /// Every colour family and shade in `branding.md`, in light and dark,
-/// plus the structural role mappings declared under the palette table.
+/// plus the structural role mappings declared under the palette table
+/// and in the Stitch DS `designMd` (primary/on-primary, containers,
+/// surface roles, outline, and semantic pairs).
 @immutable
 class EnvoyColors extends ThemeExtension<EnvoyColors> {
   const EnvoyColors({
@@ -36,7 +40,22 @@ class EnvoyColors extends ThemeExtension<EnvoyColors> {
     required this.danger300,
     required this.danger100,
     required this.surface,
+    required this.surfaceVariant,
     required this.surfaceSecondary,
+    required this.onSurface,
+    required this.onSurfaceVariant,
+    required this.onSurfaceSecondary,
+    required this.primary,
+    required this.onPrimary,
+    required this.primaryContainer,
+    required this.onPrimaryContainer,
+    required this.outline,
+    required this.success,
+    required this.onSuccess,
+    required this.warning,
+    required this.onWarning,
+    required this.danger,
+    required this.onDanger,
     required this.textPrimary,
     required this.textSecondary,
     required this.border,
@@ -79,16 +98,45 @@ class EnvoyColors extends ThemeExtension<EnvoyColors> {
   final Color danger300;
   final Color danger100;
 
-  // Structural roles: surface=neutral-100, surface-secondary=lagoon-100,
-  // text-primary=neutral-900, text-secondary=neutral-700,
-  // border=neutral-300, status-bar/system-nav-bar=neutral-100.
+  // Stitch DS role tokens resolved to branding.md palette values only
+  // (apps/mobile/AGENTS.md Design authority; branding tokens are the
+  // only colour source): surface=neutral-100, surface-variant=neutral-100,
+  // surface-secondary=lagoon-100, on-surface=neutral-900,
+  // on-surface-variant=neutral-700, on-surface-secondary=lagoon-900,
+  // primary=lagoon-700, on-primary=lagoon-100,
+  // primary-container=lagoon-100/lagoon-300,
+  // on-primary-container=lagoon-900, outline=neutral-300,
+  // success=success-700/on-success=success-100,
+  // warning=warning-700/on-warning=warning-100,
+  // danger=danger-700/on-danger=danger-100.
   final Color surface;
+  final Color surfaceVariant;
   final Color surfaceSecondary;
+  final Color onSurface;
+  final Color onSurfaceVariant;
+  final Color onSurfaceSecondary;
+  final Color primary;
+  final Color onPrimary;
+  final Color primaryContainer;
+  final Color onPrimaryContainer;
+  final Color outline;
+  final Color success;
+  final Color onSuccess;
+  final Color warning;
+  final Color onWarning;
+  final Color danger;
+  final Color onDanger;
+
+  // Legacy structural aliases kept for screens built before the role
+  // token rename: text-primary=on-surface, text-secondary=on-surface-variant,
+  // border=outline, status-bar/system-nav-bar=neutral-100.
   final Color textPrimary;
   final Color textSecondary;
   final Color border;
   final Color statusBar;
   final Color systemNavBar;
+
+  static const Color transparent = Color(0x00000000);
 
   static const EnvoyColors light = EnvoyColors(
     lagoon900: Color(0xFF083344),
@@ -117,7 +165,22 @@ class EnvoyColors extends ThemeExtension<EnvoyColors> {
     danger300: Color(0xFFFCA5A5),
     danger100: Color(0xFFFEE2E2),
     surface: Color(0xFFEEF3F1),
+    surfaceVariant: Color(0xFFEEF3F1),
     surfaceSecondary: Color(0xFFCFFAFE),
+    onSurface: Color(0xFF14201F),
+    onSurfaceVariant: Color(0xFF3F4A48),
+    onSurfaceSecondary: Color(0xFF083344),
+    primary: Color(0xFF0E7490),
+    onPrimary: Color(0xFFCFFAFE),
+    primaryContainer: Color(0xFFCFFAFE),
+    onPrimaryContainer: Color(0xFF083344),
+    outline: Color(0xFFB9C4BF),
+    success: Color(0xFF047857),
+    onSuccess: Color(0xFFD1FAE5),
+    warning: Color(0xFFB45309),
+    onWarning: Color(0xFFFEF3C7),
+    danger: Color(0xFFB91C1C),
+    onDanger: Color(0xFFFEE2E2),
     textPrimary: Color(0xFF14201F),
     textSecondary: Color(0xFF3F4A48),
     border: Color(0xFFB9C4BF),
@@ -152,7 +215,22 @@ class EnvoyColors extends ThemeExtension<EnvoyColors> {
     danger300: Color(0xFF991B1B),
     danger100: Color(0xFF450A0A),
     surface: Color(0xFF12201E),
+    surfaceVariant: Color(0xFF12201E),
     surfaceSecondary: Color(0xFF083344),
+    onSurface: Color(0xFFDDE7E4),
+    onSurfaceVariant: Color(0xFFA8B8B3),
+    onSurfaceSecondary: Color(0xFFA5F3FC),
+    primary: Color(0xFF22D3EE),
+    onPrimary: Color(0xFF083344),
+    primaryContainer: Color(0xFF155E75),
+    onPrimaryContainer: Color(0xFFA5F3FC),
+    outline: Color(0xFF2C3A37),
+    success: Color(0xFF34D399),
+    onSuccess: Color(0xFF022C22),
+    warning: Color(0xFFFBBF24),
+    onWarning: Color(0xFF451A03),
+    danger: Color(0xFFF87171),
+    onDanger: Color(0xFF450A0A),
     textPrimary: Color(0xFFDDE7E4),
     textSecondary: Color(0xFFA8B8B3),
     border: Color(0xFF2C3A37),
@@ -188,7 +266,22 @@ class EnvoyColors extends ThemeExtension<EnvoyColors> {
     Color? danger300,
     Color? danger100,
     Color? surface,
+    Color? surfaceVariant,
     Color? surfaceSecondary,
+    Color? onSurface,
+    Color? onSurfaceVariant,
+    Color? onSurfaceSecondary,
+    Color? primary,
+    Color? onPrimary,
+    Color? primaryContainer,
+    Color? onPrimaryContainer,
+    Color? outline,
+    Color? success,
+    Color? onSuccess,
+    Color? warning,
+    Color? onWarning,
+    Color? danger,
+    Color? onDanger,
     Color? textPrimary,
     Color? textSecondary,
     Color? border,
@@ -222,7 +315,22 @@ class EnvoyColors extends ThemeExtension<EnvoyColors> {
       danger300: danger300 ?? this.danger300,
       danger100: danger100 ?? this.danger100,
       surface: surface ?? this.surface,
+      surfaceVariant: surfaceVariant ?? this.surfaceVariant,
       surfaceSecondary: surfaceSecondary ?? this.surfaceSecondary,
+      onSurface: onSurface ?? this.onSurface,
+      onSurfaceVariant: onSurfaceVariant ?? this.onSurfaceVariant,
+      onSurfaceSecondary: onSurfaceSecondary ?? this.onSurfaceSecondary,
+      primary: primary ?? this.primary,
+      onPrimary: onPrimary ?? this.onPrimary,
+      primaryContainer: primaryContainer ?? this.primaryContainer,
+      onPrimaryContainer: onPrimaryContainer ?? this.onPrimaryContainer,
+      outline: outline ?? this.outline,
+      success: success ?? this.success,
+      onSuccess: onSuccess ?? this.onSuccess,
+      warning: warning ?? this.warning,
+      onWarning: onWarning ?? this.onWarning,
+      danger: danger ?? this.danger,
+      onDanger: onDanger ?? this.onDanger,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       border: border ?? this.border,
@@ -262,7 +370,28 @@ class EnvoyColors extends ThemeExtension<EnvoyColors> {
       danger300: lerpColor(danger300, other.danger300),
       danger100: lerpColor(danger100, other.danger100),
       surface: lerpColor(surface, other.surface),
+      surfaceVariant: lerpColor(surfaceVariant, other.surfaceVariant),
       surfaceSecondary: lerpColor(surfaceSecondary, other.surfaceSecondary),
+      onSurface: lerpColor(onSurface, other.onSurface),
+      onSurfaceVariant: lerpColor(onSurfaceVariant, other.onSurfaceVariant),
+      onSurfaceSecondary: lerpColor(
+        onSurfaceSecondary,
+        other.onSurfaceSecondary,
+      ),
+      primary: lerpColor(primary, other.primary),
+      onPrimary: lerpColor(onPrimary, other.onPrimary),
+      primaryContainer: lerpColor(primaryContainer, other.primaryContainer),
+      onPrimaryContainer: lerpColor(
+        onPrimaryContainer,
+        other.onPrimaryContainer,
+      ),
+      outline: lerpColor(outline, other.outline),
+      success: lerpColor(success, other.success),
+      onSuccess: lerpColor(onSuccess, other.onSuccess),
+      warning: lerpColor(warning, other.warning),
+      onWarning: lerpColor(onWarning, other.onWarning),
+      danger: lerpColor(danger, other.danger),
+      onDanger: lerpColor(onDanger, other.onDanger),
       textPrimary: lerpColor(textPrimary, other.textPrimary),
       textSecondary: lerpColor(textSecondary, other.textSecondary),
       border: lerpColor(border, other.border),
@@ -290,16 +419,19 @@ abstract final class EnvoySpacing {
 }
 
 /// Fixed element sizes the Stitch screens declare (01/04 composition)
-/// that have no spacing-scale entry in `branding.md`: avatar discs,
-/// brandmark at header size is `iconLg`/`iconMd`, illustration frames
-/// at their declared asset sizes (280x140 sign-in route, 180x110 empty
-/// route), and the one-column content cap (`max-w-md` in Stitch).
+/// and the Stitch DS component sheets that have no spacing-scale entry
+/// in `branding.md`: avatar discs, brandmark at header size, pill icons,
+/// modal width, illustration frames at their declared asset sizes, and
+/// the one-column content cap (`max-w-md` in Stitch).
 abstract final class EnvoySizes {
   static const double avatar = 40;
+  static const double avatarSm = 28;
   static const double sheetHandleWidth = 40;
   static const double signInIllustrationMaxWidth = 280;
   static const double emptyIllustrationMaxWidth = 180;
   static const double contentMaxWidth = 448;
+  static const double modalMaxWidth = 384;
+  static const double pillIcon = 14;
 
   /// Agent-activity motion panel geometry (Stitch Agent Activity
   /// Motion canvas 360x140; screen 03 working panel).
@@ -328,6 +460,44 @@ abstract final class EnvoyRadii {
 abstract final class EnvoyFocus {
   static const double ringWidth = 2;
   static const double ringOffset = 2;
+}
+
+/// Hairline borders and the shared opacity steps the Stitch DS
+/// component sheets express as Tailwind `/60`, `/80`, `opacity-70`,
+/// and `ring/40` modifiers. Keeping them here keeps call sites free of
+/// raw values (apps/mobile/AGENTS.md token fidelity).
+abstract final class EnvoyOpacity {
+  static const double borderSubtle = 0.6;
+  static const double borderStrong = 0.8;
+  static const double disabled = 0.7;
+  static const double focusRing = 0.4;
+  static const double hover = 0.4;
+}
+
+abstract final class EnvoyStroke {
+  static const double hairline = 1;
+}
+
+/// Material elevation steps paired with the `shadow-1`..`shadow-4`
+/// tokens for widgets, like Material cards and bottom sheets, that take
+/// an elevation number instead of a [BoxShadow] list.
+abstract final class EnvoyElevation {
+  static const double flat = 0;
+  static const double card = 1;
+  static const double floating = 2;
+  static const double sheet = 3;
+}
+
+/// Motion tokens from the Stitch DS `designMd` (Motion &
+/// Micro-interaction) and `branding.md` Motion Direction.
+abstract final class EnvoyMotion {
+  static const Duration stateChange = Duration(milliseconds: 100);
+  static const Duration surfaceEnter = Duration(milliseconds: 250);
+  static const Duration surfaceExit = Duration(milliseconds: 150);
+  static const Duration routeMorph = Duration(milliseconds: 320);
+
+  static const Curve surfaceCurve = Cubic(0.2, 0, 0, 1);
+  static const Curve exitCurve = Cubic(0.3, 0, 1, 1);
 }
 
 /// One shadow step. [boxShadows] carries the outer shadow; the dark

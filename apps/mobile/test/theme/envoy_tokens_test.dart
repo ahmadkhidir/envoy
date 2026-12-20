@@ -62,6 +62,65 @@ void main() {
       expect(EnvoyColors.light.statusBar, EnvoyColors.light.neutral100);
       expect(EnvoyColors.dark.systemNavBar, EnvoyColors.dark.neutral100);
     });
+
+    test('Stitch DS role tokens match branding.md in both modes', () {
+      final expected = <(Color Function(EnvoyColors), String, String)>[
+        ((c) => c.surface, '#FFEEF3F1', '#FF12201E'),
+        ((c) => c.surfaceVariant, '#FFEEF3F1', '#FF12201E'),
+        ((c) => c.surfaceSecondary, '#FFCFFAFE', '#FF083344'),
+        ((c) => c.onSurface, '#FF14201F', '#FFDDE7E4'),
+        ((c) => c.onSurfaceVariant, '#FF3F4A48', '#FFA8B8B3'),
+        ((c) => c.onSurfaceSecondary, '#FF083344', '#FFA5F3FC'),
+        ((c) => c.primary, '#FF0E7490', '#FF22D3EE'),
+        ((c) => c.onPrimary, '#FFCFFAFE', '#FF083344'),
+        ((c) => c.primaryContainer, '#FFCFFAFE', '#FF155E75'),
+        ((c) => c.onPrimaryContainer, '#FF083344', '#FFA5F3FC'),
+        ((c) => c.outline, '#FFB9C4BF', '#FF2C3A37'),
+        ((c) => c.success, '#FF047857', '#FF34D399'),
+        ((c) => c.onSuccess, '#FFD1FAE5', '#FF022C22'),
+        ((c) => c.warning, '#FFB45309', '#FFFBBF24'),
+        ((c) => c.onWarning, '#FFFEF3C7', '#FF451A03'),
+        ((c) => c.danger, '#FFB91C1C', '#FFF87171'),
+        ((c) => c.onDanger, '#FFFEE2E2', '#FF450A0A'),
+      ];
+      for (final (pick, light, dark) in expected) {
+        expect(hex(pick(EnvoyColors.light)), light);
+        expect(hex(pick(EnvoyColors.dark)), dark);
+      }
+      expect(EnvoyColors.light.textPrimary, EnvoyColors.light.onSurface);
+      expect(EnvoyColors.dark.textPrimary, EnvoyColors.dark.onSurface);
+      expect(
+        EnvoyColors.light.textSecondary,
+        EnvoyColors.light.onSurfaceVariant,
+      );
+      expect(EnvoyColors.dark.textSecondary, EnvoyColors.dark.onSurfaceVariant);
+      expect(EnvoyColors.light.border, EnvoyColors.light.outline);
+      expect(EnvoyColors.dark.border, EnvoyColors.dark.outline);
+    });
+
+    test('every Stitch DS role resolves to its branding palette token', () {
+      // Light and dark columns of the same branding token.
+      for (final colors in [EnvoyColors.light, EnvoyColors.dark]) {
+        expect(colors.surface, colors.neutral100);
+        expect(colors.surfaceVariant, colors.neutral100);
+        expect(colors.surfaceSecondary, colors.lagoon100);
+        expect(colors.onSurface, colors.neutral900);
+        expect(colors.onSurfaceVariant, colors.neutral700);
+        expect(colors.onSurfaceSecondary, colors.lagoon900);
+        expect(colors.primary, colors.lagoon700);
+        expect(colors.onPrimary, colors.lagoon100);
+        expect(colors.onPrimaryContainer, colors.lagoon900);
+        expect(colors.outline, colors.neutral300);
+        expect(colors.success, colors.success700);
+        expect(colors.onSuccess, colors.success100);
+        expect(colors.warning, colors.warning700);
+        expect(colors.onWarning, colors.warning100);
+        expect(colors.danger, colors.danger700);
+        expect(colors.onDanger, colors.danger100);
+      }
+      expect(EnvoyColors.light.primaryContainer, EnvoyColors.light.lagoon100);
+      expect(EnvoyColors.dark.primaryContainer, EnvoyColors.dark.lagoon300);
+    });
   });
 
   group('spacing, sizing, radii match branding.md', () {
