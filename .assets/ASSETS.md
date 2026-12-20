@@ -63,8 +63,8 @@ Flat geometric-organic vector illustration for an empty state, 180x110 landscape
 
 | Slot | File | Status |
 |---|---|---|
-| master | no-friend-connections-route/master.svg | Pending |
-| dark | no-friend-connections-route/dark.svg | Pending |
+| master | no-friend-connections-route/master.svg | Done |
+| dark | no-friend-connections-route/dark.svg | Done |
 
 ## no-confirmed-memory-route — Illustration
 

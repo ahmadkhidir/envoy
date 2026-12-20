@@ -1,0 +1,16 @@
+<svg viewBox="0 0 180 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Route segments stop short of the consent-boundary ring -->
+  <path d="M54 55 C59 42, 69 68, 74 55" stroke="#22D3EE" stroke-width="3" stroke-linecap="round"></path>
+  <path d="M106 55 C111 42, 121 68, 126 55" stroke="#22D3EE" stroke-width="3" stroke-linecap="round"></path>
+  <!-- Personal agent nodes -->
+  <circle cx="36" cy="55" r="18" fill="#22D3EE"></circle>
+  <circle cx="144" cy="55" r="16" fill="#083344" stroke="#22D3EE" stroke-width="4"></circle>
+  <!-- Segment stop dots -->
+  <circle cx="74" cy="55" r="3" fill="#2C3A37"></circle>
+  <circle cx="106" cy="55" r="3" fill="#2C3A37"></circle>
+  <!-- Consent-boundary ring, route not yet connected -->
+  <circle cx="90" cy="55" r="7" stroke="#A8B8B3" stroke-width="4"></circle>
+  <!-- Node centre dots -->
+  <circle cx="36" cy="55" r="3" fill="#083344"></circle>
+  <circle cx="144" cy="55" r="3" fill="#22D3EE"></circle>
+</svg>
