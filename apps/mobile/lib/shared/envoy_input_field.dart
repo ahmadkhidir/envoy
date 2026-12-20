@@ -21,6 +21,7 @@ class EnvoyInputField extends StatelessWidget {
     this.enabled = true,
     this.readOnly = false,
     this.obscureText = false,
+    this.autocorrect = true,
     this.autofocus = false,
     this.keyboardType,
     this.textInputAction,
@@ -39,6 +40,7 @@ class EnvoyInputField extends StatelessWidget {
   final bool enabled;
   final bool readOnly;
   final bool obscureText;
+  final bool autocorrect;
   final bool autofocus;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
@@ -71,6 +73,7 @@ class EnvoyInputField extends StatelessWidget {
             enabled: enabled,
             readOnly: readOnly,
             obscureText: obscureText,
+            autocorrect: autocorrect,
             autofocus: autofocus,
             keyboardType: keyboardType,
             textInputAction: textInputAction,

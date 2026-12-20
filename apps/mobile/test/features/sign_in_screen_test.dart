@@ -6,10 +6,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app.dart';
 import 'package:mobile/data/client/envoy_api.dart';
 import 'package:mobile/l10n/app_strings.dart';
+import 'package:mobile/shared/shell_scaffold.dart';
 
 import '../support/fake_envoy_api.dart';
 
@@ -52,7 +54,22 @@ Future<void> _enterEmail(WidgetTester tester, String email) async {
   );
 }
 
+Future<void> _loadRealFonts() async {
+  for (final entry in const {
+    'assets/fonts/ClashDisplay-SemiBold.ttf': 'Clash Display',
+    'assets/fonts/ClashDisplay-Bold.ttf': 'Clash Display',
+    'assets/fonts/Satoshi-Regular.ttf': 'Satoshi',
+    'assets/fonts/Satoshi-Medium.ttf': 'Satoshi',
+    'assets/fonts/Satoshi-Bold.ttf': 'Satoshi',
+  }.entries) {
+    final loader = FontLoader(entry.value)..addFont(rootBundle.load(entry.key));
+    await loader.load();
+  }
+}
+
 void main() {
+  setUpAll(_loadRealFonts);
+
   testWidgets('invalid email shows validation and makes no call', (
     tester,
   ) async {
@@ -192,7 +209,26 @@ void main() {
     await tester.pumpWidget(_app(FakeEnvoyApi()));
     await tester.pumpAndSettle();
 
+    expect(find.byType(EnvoyAssetImage), findsOneWidget);
     expect(find.text(AppStrings.signInHeading), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('footer links reach the declared exit routes', (tester) async {
+    await _pump(tester, FakeEnvoyApi());
+
+    await tester.tap(find.text(AppStrings.previewAgentControls));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text(AppStrings.agentControlsTitle), findsWidgets);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await tester.pumpWidget(_app(FakeEnvoyApi()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.enterOwnerSessions));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text(AppStrings.sessionsTitle), findsWidgets);
   });
 }

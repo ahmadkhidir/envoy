@@ -2,12 +2,23 @@
 // (docs/Envoy/screens/04-friend-connections.md). Visual Focus:
 // Friendship and consent list; consent state owns each row and
 // safety actions stay inside the row overflow sheet. Composition
-// follows Stitch screen 04. Wired to C-008..C-016 and C-052
-// (FEAT-002 mutual consent, FEAT-011 safety). Friend-thread rows
-// and join confirmation are the FEAT-004 slice and are not part of
-// this screen's contract list. Server state lives in
-// `friendshipsProvider` / `friendGroupsProvider` (ADR-004);
-// this widget owns drafts, selections, and sheet phase only.
+// translates Stitch screen 04 look-first on the #66 DS primitives:
+// the fixed app-shell header ("Friends") + 5-tab bottom nav
+// (Friends active), the intro + secondary "Invite friend" action
+// row, surface-variant cards (neutral-100, outline/80 border,
+// shadow-sm) with lagoon-500/60 accent borders on action cards,
+// avatar circles and status pills, accept/decline/withdraw option
+// pills inside a primary "Respond to invitation" button, the
+// awaiting-consent warning card, connected-friend rows with the
+// overflow "..." control, friend-thread cards, and friend groups.
+// The invite email form opens in a Stitch bottom sheet (the Stitch
+// screen has no top form card); the safety sheet and join
+// confirmation sheet follow the same Stitch sheet language.
+// Wired to C-008..C-016, C-024, C-028 and C-052 (FEAT-002 mutual
+// consent, FEAT-004 joining confirmation, FEAT-011 safety). Server
+// state lives in `friendshipsProvider` / `friendGroupsProvider`
+// (ADR-004); this widget owns drafts, selections, and sheet phase
+// only.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -62,15 +73,55 @@ class _FriendConnectionsScreenState
   List<ListFriendGroupsResponseItem> _groups = const [];
   String? _myAccountId;
 
+  List<FriendThread> _threads = const [];
+  bool _threadsLoading = true;
+  Object? _threadsLastError;
+  final Set<String> _joinedThreadIds = {};
+  final Set<String> _declinedThreadIds = {};
+
   bool get _offline =>
       _offlineOverride ||
       ref.read(friendshipsProvider).error is EnvoyOfflineException ||
-      ref.read(friendGroupsProvider).error is EnvoyOfflineException;
+      ref.read(friendGroupsProvider).error is EnvoyOfflineException ||
+      _threadsLastError is EnvoyOfflineException;
+
+  Future<void> _fetchThreads() async {
+    try {
+      await ref.read(sessionRestoredProvider.future);
+      final threads = await ref.read(apiProvider).listFriendThreads();
+      if (!mounted) return;
+      setState(() {
+        _threads = threads;
+        _threadsLoading = false;
+        _threadsLastError = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _threadsLoading = false;
+        _threadsLastError = error;
+      });
+    }
+  }
+
+  Future<void> _reloadThreads() async {
+    if (mounted) {
+      setState(() {
+        _threadsLoading = true;
+        _threadsLastError = null;
+      });
+    }
+    await _fetchThreads();
+  }
 
   Future<void> _reloadAll() async {
     final friendships = ref.read(friendshipsProvider.notifier);
     final groups = ref.read(friendGroupsProvider.notifier);
-    await Future.wait([friendships.reload(), groups.reload()]);
+    await Future.wait([
+      friendships.reload(),
+      groups.reload(),
+      _reloadThreads(),
+    ]);
     if (!mounted) return;
     // A landed reload is the recovery signal (#40): clearing the
     // mutation-offline override re-enables invite/consent
@@ -80,14 +131,14 @@ class _FriendConnectionsScreenState
     // failure means the server answered, so no offline pause.
     final offline =
         friendships.lastReloadError is EnvoyOfflineException ||
-        groups.lastReloadError is EnvoyOfflineException;
+        groups.lastReloadError is EnvoyOfflineException ||
+        _threadsLastError is EnvoyOfflineException;
     setState(() => _offlineOverride = offline);
   }
 
   final TextEditingController _inviteController = TextEditingController();
   bool _inviting = false;
   String? _inviteError;
-  String? _inviteMessage;
   String? _inviteFieldError;
 
   final Map<String, _ConsentSide> _consentChoices = {};
@@ -107,6 +158,7 @@ class _FriendConnectionsScreenState
   @override
   void initState() {
     super.initState();
+    _fetchThreads();
   }
 
   @override
@@ -171,50 +223,147 @@ class _FriendConnectionsScreenState
 
   // ---- invite (C-009) ----------------------------------------------
 
-  Future<void> _sendInvite() async {
-    if (_inviting || _offline) return;
-    final email = _inviteController.text.trim();
-    if (!_emailPattern.hasMatch(email)) {
-      setState(() => _inviteFieldError = AppStrings.invalidEmail);
-      return;
-    }
-    setState(() {
-      _inviting = true;
-      _inviteError = null;
-      _inviteMessage = null;
-      _inviteFieldError = null;
-      _screenMessage = null;
-    });
-    try {
-      await ref.read(friendshipsProvider.notifier).invite(email);
-      if (!mounted) return;
-      setState(() {
-        // A landed mutation proves connectivity (#40).
-        _offlineOverride = false;
-        _inviteMessage = AppStrings.inviteSent;
-        _inviting = false;
-      });
-      _inviteController.clear();
-    } on EnvoyOfflineException {
-      _markOffline();
-      if (!mounted) return;
-      setState(() {
-        _inviting = false;
-        _inviteError = AppStrings.inviteGenericError;
-      });
-    } on EnvoyApiException catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _inviting = false;
-        // FEAT-002: an email matching no account creates no
-        // friendship; the list is left exactly as it was.
-        _inviteError = switch (error.statusCode) {
-          404 => AppStrings.inviteNoAccount,
-          409 => AppStrings.inviteConflict,
-          _ => AppStrings.inviteGenericError,
-        };
-      });
-    }
+  Future<void> _openInviteSheet() async {
+    if (_offline) return;
+    _inviteError = null;
+    _inviteFieldError = null;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (context, refresh) {
+            Future<void> submit() async {
+              if (_inviting || _offline) return;
+              final email = _inviteController.text.trim();
+              if (!_emailPattern.hasMatch(email)) {
+                setState(() => _inviteFieldError = AppStrings.invalidEmail);
+                refresh(() {});
+                return;
+              }
+              setState(() {
+                _inviting = true;
+                _inviteError = null;
+                _inviteFieldError = null;
+                _screenMessage = null;
+              });
+              refresh(() {});
+              try {
+                await ref.read(friendshipsProvider.notifier).invite(email);
+                if (!mounted) return;
+                setState(() {
+                  // A landed mutation proves connectivity (#40).
+                  _offlineOverride = false;
+                  _screenMessage = AppStrings.inviteSent;
+                  _inviting = false;
+                });
+                _inviteController.clear();
+                if (sheetContext.mounted) Navigator.of(sheetContext).pop();
+              } on EnvoyOfflineException {
+                _markOffline();
+                if (!mounted) return;
+                setState(() {
+                  _inviting = false;
+                  _inviteError = AppStrings.inviteGenericError;
+                });
+                refresh(() {});
+              } on EnvoyApiException catch (error) {
+                if (!mounted) return;
+                setState(() {
+                  _inviting = false;
+                  // FEAT-002: an email matching no account creates no
+                  // friendship; the list is left exactly as it was.
+                  _inviteError = switch (error.statusCode) {
+                    404 => AppStrings.inviteNoAccount,
+                    409 => AppStrings.inviteConflict,
+                    _ => AppStrings.inviteGenericError,
+                  };
+                });
+                refresh(() {});
+              }
+            }
+
+            return SafeArea(
+              top: false,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom,
+                ),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(EnvoySpacing.space5),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const _SheetHandle(),
+                      const SizedBox(height: EnvoySpacing.space4),
+                      _SheetHeader(
+                        title: AppStrings.inviteHeading,
+                        caption: AppStrings.inviteSheetCaption,
+                        closeLabel: AppStrings.cancelAction,
+                        onClose: _inviting
+                            ? null
+                            : () => Navigator.of(sheetContext).pop(),
+                      ),
+                      const SizedBox(height: EnvoySpacing.space4),
+                      EnvoyInputField(
+                        fieldKey: const ValueKey('invite-email'),
+                        label: AppStrings.inviteEmailLabel,
+                        controller: _inviteController,
+                        hintText: AppStrings.emailPlaceholder,
+                        supportingText: AppStrings.inviteEmailHint,
+                        errorText: _inviteFieldError,
+                        leadingIcon: Icons.mail_outline,
+                        enabled: !_inviting && !_offline,
+                        autocorrect: false,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => submit(),
+                      ),
+                      if (_inviteError != null) ...[
+                        const SizedBox(height: EnvoySpacing.space4),
+                        EnvoyFeedbackStrip(
+                          kind: EnvoyFeedbackKind.error,
+                          message: _inviteError!,
+                          onRetry: (_inviting || _offline) ? null : submit,
+                        ),
+                      ],
+                      const SizedBox(height: EnvoySpacing.space4),
+                      EnvoyButton(
+                        key: const ValueKey('invite-submit'),
+                        label: _inviting
+                            ? AppStrings.inviteSending
+                            : AppStrings.inviteAction,
+                        icon: Icons.person_add_alt_1,
+                        expand: true,
+                        loading: _inviting,
+                        onPressed: (_inviting || _offline) ? null : submit,
+                      ),
+                      if (_offline) ...[
+                        const SizedBox(height: EnvoySpacing.space3),
+                        EnvoyFeedbackStrip(
+                          kind: EnvoyFeedbackKind.warning,
+                          message: AppStrings.friendsOfflineBanner,
+                        ),
+                      ],
+                      const SizedBox(height: EnvoySpacing.space2),
+                      EnvoyButton(
+                        variant: EnvoyButtonVariant.tertiary,
+                        label: AppStrings.cancelAction,
+                        expand: true,
+                        onPressed: _inviting
+                            ? null
+                            : () => Navigator.of(sheetContext).pop(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   // ---- consent response (C-011) -------------------------------------
@@ -431,90 +580,35 @@ class _FriendConnectionsScreenState
               if (sheetContext.mounted) Navigator.of(sheetContext).pop();
             });
 
-            Widget dangerButton({
-              required String label,
-              required VoidCallback? onPressed,
-            }) {
-              return FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: colors.danger700,
-                  foregroundColor: colors.danger100,
-                  minimumSize: const Size(
-                    EnvoySpacing.controlTouchMin,
-                    EnvoySpacing.controlPrimary,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(EnvoyRadii.md),
-                  ),
-                ),
-                onPressed: onPressed,
-                child: Text(label),
-              );
-            }
-
             return SafeArea(
-              child: Padding(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.all(EnvoySpacing.space5),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Center(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: colors.border,
-                          borderRadius: BorderRadius.circular(EnvoyRadii.full),
-                        ),
-                        child: const SizedBox(
-                          width: EnvoySizes.sheetHandleWidth,
-                          height: EnvoySpacing.space1,
-                        ),
-                      ),
-                    ),
+                    const _SheetHandle(),
                     const SizedBox(height: EnvoySpacing.space4),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                AppStrings.sheetTitle,
-                                style: textTheme.headlineMedium,
-                              ),
-                              const SizedBox(height: EnvoySpacing.space2),
-                              Text(
-                                blockedByFriend
-                                    ? AppStrings.blockedByFriendBody(label)
-                                    : blockedByMe
-                                    ? AppStrings.alreadyBlockedByYou(label)
-                                    : phase == 'confirmWithdraw'
-                                    ? AppStrings.withdrawConfirmBody(label)
-                                    : phase == 'confirmBlock'
-                                    ? AppStrings.blockConfirmBody(label)
-                                    : AppStrings.sheetBody(label),
-                                style: textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: AppStrings.closeAction,
-                          onPressed: busy
-                              ? null
-                              : () => Navigator.of(sheetContext).pop(),
-                          icon: const Icon(
-                            Icons.close,
-                            size: EnvoySpacing.iconSm,
-                          ),
-                        ),
-                      ],
+                    _SheetHeader(
+                      title: AppStrings.sheetTitle,
+                      caption: blockedByFriend
+                          ? AppStrings.blockedByFriendBody(label)
+                          : blockedByMe
+                          ? AppStrings.alreadyBlockedByYou(label)
+                          : phase == 'confirmWithdraw'
+                          ? AppStrings.withdrawConfirmBody(label)
+                          : phase == 'confirmBlock'
+                          ? AppStrings.blockConfirmBody(label)
+                          : AppStrings.sheetBody(label),
+                      closeLabel: AppStrings.closeAction,
+                      onClose: busy
+                          ? null
+                          : () => Navigator.of(sheetContext).pop(),
                     ),
                     const SizedBox(height: EnvoySpacing.space4),
                     if (sheetError != null) ...[
-                      InlineFeedback(
-                        kind: InlineFeedbackKind.error,
+                      EnvoyFeedbackStrip(
+                        kind: EnvoyFeedbackKind.error,
                         message: sheetError!,
                         onRetry: busy ? null : retryAction,
                       ),
@@ -528,7 +622,7 @@ class _FriendConnectionsScreenState
                             height: EnvoySpacing.iconSm,
                             child: CircularProgressIndicator(
                               strokeWidth: EnvoyFocus.ringWidth,
-                              color: colors.lagoon700,
+                              color: colors.primary,
                             ),
                           ),
                           const SizedBox(width: EnvoySpacing.space2),
@@ -539,81 +633,307 @@ class _FriendConnectionsScreenState
                         ],
                       )
                     else if (phase == 'confirmWithdraw') ...[
-                      dangerButton(
+                      EnvoyButton(
+                        variant: EnvoyButtonVariant.destructive,
                         label: AppStrings.confirmWithdraw,
+                        expand: true,
                         onPressed: _offline ? null : doWithdraw,
                       ),
                       const SizedBox(height: EnvoySpacing.space2),
-                      TextButton(
+                      EnvoyButton(
+                        variant: EnvoyButtonVariant.tertiary,
+                        label: AppStrings.backAction,
+                        expand: true,
                         onPressed: () => refresh(() => phase = 'choose'),
-                        child: const Text(AppStrings.backAction),
                       ),
                     ] else if (phase == 'confirmBlock') ...[
-                      dangerButton(
+                      EnvoyButton(
+                        variant: EnvoyButtonVariant.destructive,
                         label: AppStrings.confirmBlock,
+                        expand: true,
                         onPressed: _offline ? null : doBlock,
                       ),
                       const SizedBox(height: EnvoySpacing.space2),
-                      TextButton(
+                      EnvoyButton(
+                        variant: EnvoyButtonVariant.tertiary,
+                        label: AppStrings.backAction,
+                        expand: true,
                         onPressed: () => refresh(() => phase = 'choose'),
-                        child: const Text(AppStrings.backAction),
                       ),
                     ] else ...[
-                      if (blockedByMe)
-                        StatusPill(
-                          label: AppStrings.pillBlocked,
-                          icon: Icons.block,
-                          background: colors.danger100,
-                          foreground: colors.danger900,
+                      if (blockedByMe) ...[
+                        const Align(
+                          alignment: Alignment.centerLeft,
+                          child: EnvoyPill(
+                            label: AppStrings.pillBlocked,
+                            tone: EnvoyPillTone.danger,
+                            icon: Icons.block,
+                          ),
                         ),
+                        const SizedBox(height: EnvoySpacing.space3),
+                      ],
                       if (canWithdraw) ...[
-                        OutlinedButton(
+                        EnvoyButton(
+                          variant: EnvoyButtonVariant.secondary,
+                          label: AppStrings.withdrawAgentConsent,
+                          expand: true,
                           onPressed: _offline
                               ? null
                               : () => refresh(() => phase = 'confirmWithdraw'),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(
-                              EnvoySpacing.controlTouchMin,
-                              EnvoySpacing.controlPrimary,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                EnvoyRadii.md,
-                              ),
-                            ),
-                          ),
-                          child: const Text(AppStrings.withdrawAgentConsent),
                         ),
                         const SizedBox(height: EnvoySpacing.space3),
                       ],
                       if (!blockedByMe && !blockedByFriend) ...[
-                        dangerButton(
+                        EnvoyButton(
+                          variant: EnvoyButtonVariant.destructive,
                           label: AppStrings.blockFriend,
+                          expand: true,
                           onPressed: _offline
                               ? null
                               : () => refresh(() => phase = 'confirmBlock'),
                         ),
                         const SizedBox(height: EnvoySpacing.space3),
                       ],
-                      OutlinedButton(
+                      EnvoyButton(
+                        variant: EnvoyButtonVariant.secondary,
+                        label: AppStrings.reportFriendAgent,
+                        expand: true,
                         onPressed: _offline ? null : doReport,
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(
-                            EnvoySpacing.controlTouchMin,
-                            EnvoySpacing.controlPrimary,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(EnvoyRadii.md),
-                          ),
-                        ),
-                        child: const Text(AppStrings.reportFriendAgent),
                       ),
                       const SizedBox(height: EnvoySpacing.space2),
-                      TextButton(
+                      EnvoyButton(
+                        variant: EnvoyButtonVariant.tertiary,
+                        label: AppStrings.cancelAction,
+                        expand: true,
                         onPressed: () => Navigator.of(sheetContext).pop(),
-                        child: const Text(AppStrings.cancelAction),
                       ),
                     ],
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  // ---- friend threads (C-024/C-028; FEAT-004) -----------------------
+
+  Future<void> _openJoinSheet(FriendThread thread) async {
+    bool busy = false;
+    String? sheetError;
+    ThreadParticipantJoiningStatus? lastStatus;
+    ThreadParticipantJoiningStatus? lastSubmitted;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (context, refresh) {
+            final colors = context.envoyColors;
+            final textTheme = Theme.of(context).textTheme;
+
+            Future<void> decide(ThreadParticipantJoiningStatus status) async {
+              if (busy || _offline) return;
+              lastStatus = status;
+              refresh(() {
+                busy = true;
+                lastSubmitted = status;
+                sheetError = null;
+              });
+              try {
+                await ref
+                    .read(apiProvider)
+                    .recordJoiningDecision(thread.id, status);
+                if (!mounted) return;
+                setState(() {
+                  _offlineOverride = false;
+                  if (status == ThreadParticipantJoiningStatus.confirmed) {
+                    _joinedThreadIds.add(thread.id);
+                    _declinedThreadIds.remove(thread.id);
+                    _screenMessage = AppStrings.threadJoined;
+                  } else {
+                    _declinedThreadIds.add(thread.id);
+                    _joinedThreadIds.remove(thread.id);
+                    _screenMessage = AppStrings.threadDeclined;
+                  }
+                });
+                if (sheetContext.mounted) Navigator.of(sheetContext).pop();
+              } on EnvoyOfflineException {
+                _markOffline();
+                refresh(() {
+                  busy = false;
+                  sheetError = AppStrings.threadJoinOffline;
+                });
+              } on EnvoyApiException {
+                refresh(() {
+                  busy = false;
+                  sheetError = AppStrings.threadJoinError;
+                });
+              }
+            }
+
+            final disabled = busy || _offline;
+            return SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(EnvoySpacing.space5),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const _SheetHandle(),
+                    const SizedBox(height: EnvoySpacing.space4),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const EnvoyPill(
+                                label: AppStrings.threadJoinPill,
+                                tone: EnvoyPillTone.primary,
+                                icon: Icons.group_outlined,
+                              ),
+                              const SizedBox(height: EnvoySpacing.space2),
+                              Text(
+                                AppStrings.threadJoinHeading,
+                                style: textTheme.headlineMedium,
+                              ),
+                              const SizedBox(height: EnvoySpacing.space2),
+                              Text(
+                                AppStrings.threadJoinBody,
+                                style: textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: EnvoySpacing.space3),
+                        EnvoyIconButton(
+                          icon: Icons.close,
+                          semanticLabel: AppStrings.cancelJoiningAction,
+                          onPressed: busy
+                              ? null
+                              : () => Navigator.of(sheetContext).pop(),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: EnvoySpacing.space4),
+                    _SheetSurfaceBox(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppStrings.threadJoinPurposeLabel,
+                            style: textTheme.bodySmall,
+                          ),
+                          const SizedBox(height: EnvoySpacing.space1),
+                          Text(
+                            thread.purpose,
+                            style: EnvoyTypography.body.copyWith(
+                              color: colors.onSurface,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: EnvoySpacing.space3),
+                    _SheetSurfaceBox(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppStrings.threadJoinAgentsLabel,
+                            style: textTheme.bodySmall,
+                          ),
+                          const SizedBox(height: EnvoySpacing.space2),
+                          const Wrap(
+                            spacing: EnvoySpacing.space2,
+                            runSpacing: EnvoySpacing.space2,
+                            children: [
+                              EnvoyPill(
+                                label: AppStrings.threadJoinSelfAgent,
+                                tone: EnvoyPillTone.primarySolid,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (_offline || sheetError != null) ...[
+                      const SizedBox(height: EnvoySpacing.space4),
+                      EnvoyFeedbackStrip(
+                        kind: _offline
+                            ? EnvoyFeedbackKind.warning
+                            : EnvoyFeedbackKind.error,
+                        message: _offline
+                            ? AppStrings.threadJoinOffline
+                            : sheetError!,
+                        onRetry: (_offline || busy || lastStatus == null)
+                            ? null
+                            : () => decide(lastStatus!),
+                      ),
+                    ],
+                    const SizedBox(height: EnvoySpacing.space4),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final decline = EnvoyButton(
+                          variant: EnvoyButtonVariant.secondary,
+                          label: AppStrings.declineThreadJoinAction,
+                          expand: true,
+                          loading:
+                              busy &&
+                              lastSubmitted ==
+                                  ThreadParticipantJoiningStatus.declined,
+                          onPressed: disabled
+                              ? null
+                              : () => decide(
+                                  ThreadParticipantJoiningStatus.declined,
+                                ),
+                        );
+                        final confirm = EnvoyButton(
+                          label: busy
+                              ? AppStrings.threadJoinBusy
+                              : AppStrings.confirmThreadJoinAction,
+                          expand: true,
+                          loading:
+                              busy &&
+                              lastSubmitted ==
+                                  ThreadParticipantJoiningStatus.confirmed,
+                          onPressed: disabled
+                              ? null
+                              : () => decide(
+                                  ThreadParticipantJoiningStatus.confirmed,
+                                ),
+                        );
+                        // Side by side where both labels fit
+                        // (Stitch sheet footer); stack on the
+                        // narrowest target so neither action
+                        // truncates.
+                        if (constraints.maxWidth <
+                            EnvoySizes.modalMaxWidth - EnvoySpacing.space8) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              confirm,
+                              const SizedBox(height: EnvoySpacing.space2),
+                              decline,
+                            ],
+                          );
+                        }
+                        return Row(
+                          children: [
+                            Expanded(child: decline),
+                            const SizedBox(width: EnvoySpacing.space3),
+                            Expanded(child: confirm),
+                          ],
+                        );
+                      },
+                    ),
                   ],
                 ),
               ),
@@ -649,80 +969,80 @@ class _FriendConnectionsScreenState
     // has data != null and keeps its cached rows below.
     final offlineInitialLoad = loadFailed && _offline;
 
-    return ShellScaffold(
+    return EnvoyAppShell(
       title: AppStrings.friendsTitle,
-      titleWidget: const Row(
-        children: [
-          Brandmark(size: EnvoySpacing.iconMd),
-          SizedBox(width: EnvoySpacing.space2),
-          Text(AppStrings.friendsTitle),
-        ],
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_screenMessage != null) ...[
-            InlineFeedback(
-              kind: InlineFeedbackKind.success,
-              message: _screenMessage!,
-            ),
-            shellSectionGap,
-          ],
-          if (_offline) ...[
-            InlineFeedback(
-              kind: InlineFeedbackKind.warning,
-              message: AppStrings.friendsOfflineBanner,
-              onRetry: friendshipsAsync.isLoading ? null : _reloadAll,
-            ),
-            shellSectionGap,
-          ],
-          if (sessionExpired)
-            _sessionExpiredCard(colors)
-          else if (friendshipsAsync.isLoading && data == null)
-            _initialLoading(colors)
-          else if (offlineInitialLoad)
-            const SizedBox.shrink()
-          else if (loadFailed)
-            InlineFeedback(
-              kind: InlineFeedbackKind.error,
-              message: AppStrings.friendsLoadError,
-              onRetry: _reloadAll,
-            )
-          else ...[
-            if (reloading) _reloadRow(colors),
-            if (_friendships.isEmpty) ...[
-              _emptyCard(colors),
-              shellSectionGap,
-            ] else ...[
-              Text(
-                AppStrings.friendsLead,
-                style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: colors.textSecondary),
+      activeTab: EnvoyShellTab.friends,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          EnvoySpacing.space4,
+          EnvoySpacing.space5,
+          EnvoySpacing.space4,
+          EnvoySpacing.space6,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_screenMessage != null) ...[
+              EnvoyFeedbackStrip(
+                kind: EnvoyFeedbackKind.success,
+                message: _screenMessage!,
               ),
-              const SizedBox(height: EnvoySpacing.space3),
-              EnvoyCard(child: _inviteForm()),
-              shellSectionGap,
-              _friendshipSections(colors),
+              const SizedBox(height: EnvoySpacing.space4),
             ],
-            _groupsSection(colors),
+            if (_offline) ...[
+              EnvoyFeedbackStrip(
+                kind: EnvoyFeedbackKind.warning,
+                message: AppStrings.friendsOfflineBanner,
+                onRetry: friendshipsAsync.isLoading ? null : _reloadAll,
+              ),
+              const SizedBox(height: EnvoySpacing.space4),
+            ],
+            if (sessionExpired)
+              _sessionExpiredCard()
+            else if (friendshipsAsync.isLoading && data == null)
+              _initialLoading(colors)
+            else if (offlineInitialLoad)
+              const SizedBox.shrink()
+            else if (loadFailed)
+              EnvoyFeedbackStrip(
+                kind: EnvoyFeedbackKind.error,
+                message: AppStrings.friendsLoadError,
+                onRetry: _reloadAll,
+              )
+            else ...[
+              _inviteRow(colors),
+              const SizedBox(height: EnvoySpacing.space5),
+              if (reloading) _reloadRow(colors),
+              if (_friendships.isEmpty) ...[
+                _emptyCard(colors),
+                const SizedBox(height: EnvoySpacing.space5),
+              ] else ...[
+                _friendshipSections(colors),
+                const SizedBox(height: EnvoySpacing.space1),
+              ],
+              _threadsSection(colors),
+              const SizedBox(height: EnvoySpacing.space5),
+              _groupsSection(colors),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
 
-  Widget _sessionExpiredCard(EnvoyColors colors) {
+  Widget _sessionExpiredCard() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        InlineFeedback(
-          kind: InlineFeedbackKind.error,
+        const EnvoyFeedbackStrip(
+          kind: EnvoyFeedbackKind.error,
           message: AppStrings.sessionExpired,
         ),
         const SizedBox(height: EnvoySpacing.space3),
-        FilledButton(
+        EnvoyButton(
+          label: AppStrings.goToSignIn,
+          expand: true,
           onPressed: () => context.go(AppRoutes.signIn),
-          child: const Text(AppStrings.goToSignIn),
         ),
       ],
     );
@@ -736,7 +1056,7 @@ class _FriendConnectionsScreenState
         children: [
           CircularProgressIndicator(
             strokeWidth: EnvoyFocus.ringWidth,
-            color: colors.lagoon700,
+            color: colors.primary,
           ),
           const SizedBox(height: EnvoySpacing.space3),
           Text(AppStrings.friendsLoading, style: textTheme.bodyMedium),
@@ -756,7 +1076,7 @@ class _FriendConnectionsScreenState
             height: EnvoySpacing.iconSm,
             child: CircularProgressIndicator(
               strokeWidth: EnvoyFocus.ringWidth,
-              color: colors.lagoon700,
+              color: colors.primary,
             ),
           ),
           const SizedBox(width: EnvoySpacing.space2),
@@ -766,9 +1086,35 @@ class _FriendConnectionsScreenState
     );
   }
 
+  Widget _inviteRow(EnvoyColors colors) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            AppStrings.friendsLead,
+            style: EnvoyTypography.body.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ),
+        const SizedBox(width: EnvoySpacing.space3),
+        EnvoyButton(
+          key: const ValueKey('invite-friend-header'),
+          variant: EnvoyButtonVariant.secondary,
+          label: AppStrings.inviteAction,
+          icon: Icons.person_add_alt_1,
+          onPressed: _offline ? null : _openInviteSheet,
+        ),
+      ],
+    );
+  }
+
   Widget _emptyCard(EnvoyColors colors) {
     final textTheme = Theme.of(context).textTheme;
     return EnvoyCard(
+      borderColor: colors.outline,
+      borderOpacity: EnvoyOpacity.borderStrong,
+      padding: const EdgeInsets.all(EnvoySpacing.space5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -794,88 +1140,20 @@ class _FriendConnectionsScreenState
           Text(
             AppStrings.friendsEmptyBody,
             textAlign: TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
-          ),
-          const SizedBox(height: EnvoySpacing.space4),
-          _inviteForm(),
-        ],
-      ),
-    );
-  }
-
-  Widget _inviteForm() {
-    final textTheme = Theme.of(context).textTheme;
-    final colors = context.envoyColors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(AppStrings.inviteHeading, style: textTheme.titleSmall),
-        const SizedBox(height: EnvoySpacing.space3),
-        TextField(
-          key: const ValueKey('invite-email'),
-          controller: _inviteController,
-          enabled: !_inviting && !_offline,
-          keyboardType: TextInputType.emailAddress,
-          autocorrect: false,
-          textInputAction: TextInputAction.send,
-          onSubmitted: (_) => _sendInvite(),
-          decoration: InputDecoration(
-            labelText: AppStrings.inviteEmailLabel,
-            hintText: AppStrings.emailPlaceholder,
-            errorText: _inviteFieldError,
-            prefixIcon: const Icon(
-              Icons.mail_outline,
-              size: EnvoySpacing.iconSm,
+            style: EnvoyTypography.body.copyWith(
+              color: colors.onSurfaceVariant,
             ),
           ),
-        ),
-        const SizedBox(height: EnvoySpacing.space2),
-        Text(AppStrings.inviteEmailHint, style: textTheme.bodySmall),
-        const SizedBox(height: EnvoySpacing.space3),
-        FilledButton(
-          onPressed: (_inviting || _offline) ? null : _sendInvite,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (_inviting) ...[
-                SizedBox(
-                  width: EnvoySpacing.iconSm,
-                  height: EnvoySpacing.iconSm,
-                  child: CircularProgressIndicator(
-                    strokeWidth: EnvoyFocus.ringWidth,
-                    color: colors.lagoon100,
-                  ),
-                ),
-                const SizedBox(width: EnvoySpacing.space2),
-              ],
-              Flexible(
-                child: Text(
-                  _inviting
-                      ? AppStrings.inviteSending
-                      : AppStrings.inviteAction,
-                  overflow: TextOverflow.ellipsis,
-                  softWrap: false,
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (_inviteMessage != null) ...[
-          const SizedBox(height: EnvoySpacing.space3),
-          InlineFeedback(
-            kind: InlineFeedbackKind.success,
-            message: _inviteMessage!,
+          const SizedBox(height: EnvoySpacing.space4),
+          EnvoyButton(
+            key: const ValueKey('invite-friend-empty'),
+            label: AppStrings.inviteAction,
+            icon: Icons.person_add_alt_1,
+            expand: true,
+            onPressed: _offline ? null : _openInviteSheet,
           ),
         ],
-        if (_inviteError != null) ...[
-          const SizedBox(height: EnvoySpacing.space3),
-          InlineFeedback(
-            kind: InlineFeedbackKind.error,
-            message: _inviteError!,
-            onRetry: _inviting ? null : _sendInvite,
-          ),
-        ],
-      ],
+      ),
     );
   }
 
@@ -894,7 +1172,7 @@ class _FriendConnectionsScreenState
             _consentCard(f, colors),
             const SizedBox(height: EnvoySpacing.space3),
           ],
-          shellSectionGap,
+          const SizedBox(height: EnvoySpacing.space1),
         ],
         if (awaiting.isNotEmpty) ...[
           _sectionHeading(AppStrings.awaitingHeading),
@@ -902,23 +1180,23 @@ class _FriendConnectionsScreenState
             _pendingNotice(f, colors),
             const SizedBox(height: EnvoySpacing.space3),
           ],
-          shellSectionGap,
+          const SizedBox(height: EnvoySpacing.space1),
         ],
         if (active.isNotEmpty) ...[
           _sectionHeading(AppStrings.connectedHeading(active.length)),
-          for (final f in active) ...[
-            _friendRow(f, colors),
+          for (var i = 0; i < active.length; i++) ...[
+            _friendRow(active[i], colors, filled: i.isEven),
             const SizedBox(height: EnvoySpacing.space3),
           ],
-          shellSectionGap,
+          const SizedBox(height: EnvoySpacing.space1),
         ],
         if (others.isNotEmpty) ...[
           _sectionHeading(AppStrings.otherConnectionsHeading),
           for (final f in others) ...[
-            _friendRow(f, colors),
+            _friendRow(f, colors, filled: false),
             const SizedBox(height: EnvoySpacing.space3),
           ],
-          shellSectionGap,
+          const SizedBox(height: EnvoySpacing.space1),
         ],
       ],
     );
@@ -931,22 +1209,27 @@ class _FriendConnectionsScreenState
     );
   }
 
-  Widget _avatar(String displayName, EnvoyColors colors) {
+  Widget _avatar(
+    String displayName,
+    EnvoyColors colors, {
+    required bool filled,
+  }) {
     final textTheme = Theme.of(context).textTheme;
-    final filled = displayName.codeUnits.fold<int>(0, (a, b) => a + b).isEven;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: filled ? colors.lagoon700 : colors.lagoon100,
-        shape: BoxShape.circle,
-      ),
-      child: SizedBox(
-        width: EnvoySizes.avatar,
-        height: EnvoySizes.avatar,
-        child: Center(
-          child: Text(
-            AppStrings.initialsFor(displayName),
-            style: textTheme.labelMedium?.copyWith(
-              color: filled ? colors.lagoon100 : colors.lagoon900,
+    return ExcludeSemantics(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: filled ? colors.primary : colors.primaryContainer,
+          shape: BoxShape.circle,
+        ),
+        child: SizedBox(
+          width: EnvoySizes.avatar,
+          height: EnvoySizes.avatar,
+          child: Center(
+            child: Text(
+              AppStrings.initialsFor(displayName),
+              style: textTheme.labelLarge?.copyWith(
+                color: filled ? colors.onPrimary : colors.onPrimaryContainer,
+              ),
             ),
           ),
         ),
@@ -955,104 +1238,117 @@ class _FriendConnectionsScreenState
   }
 
   Widget _consentCard(ListFriendshipsResponseItem f, EnvoyColors colors) {
-    final textTheme = Theme.of(context).textTheme;
     final label = _friendLabel(f);
     final selected = _consentChoices[f.id] ?? _ConsentSide.consented;
     final responding = _responding.contains(f.id);
+    final disabled = responding || _offline;
     final date = MaterialLocalizations.of(context)
         .formatMediumDate(f.createdAt);
+
+    void choose(_ConsentSide value) {
+      if (disabled) return;
+      setState(() => _consentChoices[f.id] = value);
+    }
+
     return EnvoyCard(
+      borderColor: colors.lagoon500,
+      borderOpacity: EnvoyOpacity.borderSubtle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              _avatar(label, colors),
+              _avatar(label, colors, filled: false),
               const SizedBox(width: EnvoySpacing.space3),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label, style: textTheme.labelLarge),
+                    Text(
+                      label,
+                      style: EnvoyTypography.label.copyWith(
+                        color: colors.onSurface,
+                      ),
+                    ),
                     Text(
                       AppStrings.invitedYouCaption(label, date),
-                      style: textTheme.bodySmall,
+                      style: EnvoyTypography.caption.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
               ),
-              IconButton(
+              const SizedBox(width: EnvoySpacing.space2),
+              _OverflowButton(
                 tooltip: '${AppStrings.manageFriendSemantics} $label',
                 onPressed: _offline ? null : () => _openSafetySheet(f),
-                icon: const Icon(Icons.more_horiz, size: EnvoySpacing.iconSm),
               ),
             ],
           ),
           const SizedBox(height: EnvoySpacing.space3),
-          RadioGroup<_ConsentSide>(
-            groupValue: selected,
-            onChanged: (value) {
-              if (value == null || responding || _offline) return;
-              setState(() => _consentChoices[f.id] = value);
-            },
-            child: Column(
-              children: [
-                for (final option in [
-                  _ConsentSide.consented,
-                  _ConsentSide.declined,
-                  _ConsentSide.withdrawn,
-                ])
-                  RadioListTile<_ConsentSide>(
-                    value: option,
-                    enabled: !_offline && !responding,
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    title: Text(switch (option) {
-                      _ConsentSide.consented => AppStrings.acceptConsent,
-                      _ConsentSide.declined => AppStrings.declineConsent,
-                      _ConsentSide.withdrawn =>
-                        AppStrings.withdrawConsentOption,
-                      _ConsentSide.pending => '',
-                    }, style: textTheme.labelLarge),
-                  ),
-              ],
+          Semantics(
+            label: 'Consent decision for $label',
+            child: RadioGroup<_ConsentSide>(
+              groupValue: selected,
+              onChanged: (value) {
+                if (value != null) choose(value);
+              },
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // Stitch uses a two-column option grid; the third
+                  // declared option (Withdraw) takes the next row's
+                  // first column at the same width.
+                  final halfWidth =
+                      (constraints.maxWidth - EnvoySpacing.space2) / 2;
+                  return Wrap(
+                    spacing: EnvoySpacing.space2,
+                    runSpacing: EnvoySpacing.space2,
+                    children: [
+                      for (final option in [
+                        _ConsentSide.consented,
+                        _ConsentSide.declined,
+                        _ConsentSide.withdrawn,
+                      ])
+                        SizedBox(
+                          width: halfWidth,
+                          child: _ConsentOptionPill(
+                            option: option,
+                            label: switch (option) {
+                              _ConsentSide.consented =>
+                                AppStrings.acceptConsent,
+                              _ConsentSide.declined =>
+                                AppStrings.declineConsent,
+                              _ConsentSide.withdrawn =>
+                                AppStrings.withdrawConsentOption,
+                              _ConsentSide.pending => '',
+                            },
+                            selected: selected == option,
+                            enabled: !disabled,
+                            onTap: () => choose(option),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
-          const SizedBox(height: EnvoySpacing.space2),
-          FilledButton(
-            onPressed: (responding || _offline) ? null : () => _respond(f),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (responding) ...[
-                  SizedBox(
-                    width: EnvoySpacing.iconSm,
-                    height: EnvoySpacing.iconSm,
-                    child: CircularProgressIndicator(
-                      strokeWidth: EnvoyFocus.ringWidth,
-                      color: colors.lagoon100,
-                    ),
-                  ),
-                  const SizedBox(width: EnvoySpacing.space2),
-                ],
-                Flexible(
-                  child: Text(
-                    responding
-                        ? AppStrings.consentResponding
-                        : AppStrings.respondAction,
-                    overflow: TextOverflow.ellipsis,
-                    softWrap: false,
-                  ),
-                ),
-              ],
-            ),
+          const SizedBox(height: EnvoySpacing.space3),
+          EnvoyButton(
+            label: responding
+                ? AppStrings.consentResponding
+                : AppStrings.respondAction,
+            expand: true,
+            loading: responding,
+            onPressed: disabled ? null : () => _respond(f),
           ),
           if (_consentErrors[f.id] != null) ...[
             const SizedBox(height: EnvoySpacing.space3),
-            InlineFeedback(
-              kind: InlineFeedbackKind.error,
+            EnvoyFeedbackStrip(
+              kind: EnvoyFeedbackKind.error,
               message: _consentErrors[f.id]!,
-              onRetry: responding ? null : () => _respond(f),
+              onRetry: (_offline || responding) ? null : () => _respond(f),
             ),
           ],
         ],
@@ -1061,13 +1357,17 @@ class _FriendConnectionsScreenState
   }
 
   Widget _pendingNotice(ListFriendshipsResponseItem f, EnvoyColors colors) {
-    final textTheme = Theme.of(context).textTheme;
     final label = _friendLabel(f);
+    final shadows = context.envoyShadows;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.warning100,
         borderRadius: BorderRadius.circular(EnvoyRadii.md),
-        border: Border.all(color: colors.warning700),
+        border: Border.all(
+          color: colors.warning300,
+          width: EnvoyStroke.hairline,
+        ),
+        boxShadow: shadows.shadow1.boxShadows,
       ),
       child: Padding(
         padding: const EdgeInsets.all(EnvoySpacing.space4),
@@ -1079,14 +1379,14 @@ class _FriendConnectionsScreenState
                 children: [
                   Text(
                     label,
-                    style: textTheme.labelLarge?.copyWith(
+                    style: EnvoyTypography.label.copyWith(
                       color: colors.warning900,
                     ),
                   ),
                   const SizedBox(height: EnvoySpacing.space1),
                   Text(
                     AppStrings.awaitingBody(label),
-                    style: textTheme.bodySmall?.copyWith(
+                    style: EnvoyTypography.caption.copyWith(
                       color: colors.warning900,
                     ),
                   ),
@@ -1094,11 +1394,9 @@ class _FriendConnectionsScreenState
               ),
             ),
             const SizedBox(width: EnvoySpacing.space2),
-            StatusPill(
+            const EnvoyPill(
               label: AppStrings.pendingPill,
-              icon: Icons.hourglass_top,
-              background: colors.surface,
-              foreground: colors.warning900,
+              tone: EnvoyPillTone.warningOnSurface,
             ),
           ],
         ),
@@ -1106,24 +1404,15 @@ class _FriendConnectionsScreenState
     );
   }
 
-  (String, IconData, Color, Color) _statePill(
-    ListFriendshipsResponseItem f,
-    EnvoyColors colors,
-  ) {
+  (String, IconData, EnvoyPillTone) _statePill(ListFriendshipsResponseItem f) {
     if (_isBlocked(f)) {
-      return (
-        AppStrings.pillBlocked,
-        Icons.block,
-        colors.danger100,
-        colors.danger900,
-      );
+      return (AppStrings.pillBlocked, Icons.block, EnvoyPillTone.danger);
     }
     if (_isActive(f)) {
       return (
         AppStrings.pillMutualConsent,
         Icons.check_circle_outline,
-        colors.lagoon100,
-        colors.lagoon900,
+        EnvoyPillTone.primary,
       );
     }
     final mine = _myConsent(f);
@@ -1131,27 +1420,16 @@ class _FriendConnectionsScreenState
     if (mine == _ConsentSide.withdrawn ||
         theirs == _ConsentSide.withdrawn ||
         f.status == FriendshipStatus.withdrawn) {
-      return (
-        AppStrings.pillWithdrawn,
-        Icons.undo,
-        colors.neutral100,
-        colors.neutral900,
-      );
+      return (AppStrings.pillWithdrawn, Icons.undo, EnvoyPillTone.neutral);
     }
     if (mine == _ConsentSide.declined || theirs == _ConsentSide.declined) {
       return (
         AppStrings.pillDeclined,
         Icons.cancel_outlined,
-        colors.neutral100,
-        colors.neutral900,
+        EnvoyPillTone.neutral,
       );
     }
-    return (
-      AppStrings.pendingPill,
-      Icons.hourglass_top,
-      colors.warning100,
-      colors.warning900,
-    );
+    return (AppStrings.pendingPill, Icons.hourglass_top, EnvoyPillTone.warning);
   }
 
   String _stateCaption(ListFriendshipsResponseItem f) {
@@ -1183,44 +1461,216 @@ class _FriendConnectionsScreenState
     return '$label\'s personal agent · ${parts.join(' · ')}';
   }
 
-  Widget _friendRow(ListFriendshipsResponseItem f, EnvoyColors colors) {
-    final textTheme = Theme.of(context).textTheme;
+  Widget _friendRow(
+    ListFriendshipsResponseItem f,
+    EnvoyColors colors, {
+    required bool filled,
+  }) {
     final label = _friendLabel(f);
-    final pill = _statePill(f, colors);
+    final active = _isActive(f);
+    final pill = _statePill(f);
     return EnvoyCard(
+      borderColor: colors.outline,
+      borderOpacity: EnvoyOpacity.borderStrong,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              _avatar(label, colors),
+              _avatar(label, colors, filled: filled),
               const SizedBox(width: EnvoySpacing.space3),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label, style: textTheme.labelLarge),
-                    Text(_stateCaption(f), style: textTheme.bodySmall),
+                    Text(
+                      label,
+                      style: EnvoyTypography.label.copyWith(
+                        color: colors.onSurface,
+                      ),
+                    ),
+                    Text(
+                      _stateCaption(f),
+                      style: EnvoyTypography.caption.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ),
               ),
-              IconButton(
+              const SizedBox(width: EnvoySpacing.space2),
+              _OverflowButton(
                 tooltip: '${AppStrings.manageFriendSemantics} $label',
                 onPressed: _offline ? null : () => _openSafetySheet(f),
-                icon: const Icon(Icons.more_horiz, size: EnvoySpacing.iconSm),
               ),
             ],
           ),
-          const SizedBox(height: EnvoySpacing.space2),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: StatusPill(
-              label: pill.$1,
-              icon: pill.$2,
-              background: pill.$3,
-              foreground: pill.$4,
+          if (!active) ...[
+            const SizedBox(height: EnvoySpacing.space3),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: EnvoyPill(label: pill.$1, tone: pill.$3, icon: pill.$2),
             ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _threadsSection(EnvoyColors colors) {
+    final textTheme = Theme.of(context).textTheme;
+    final showCachedError = _threadsLastError != null && _threads.isNotEmpty;
+    final showLoadError = _threadsLastError != null && _threads.isEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _sectionHeading(AppStrings.friendThreadsHeading),
+        if (showCachedError) ...[
+          EnvoyFeedbackStrip(
+            kind: _offline
+                ? EnvoyFeedbackKind.warning
+                : EnvoyFeedbackKind.error,
+            message: _offline
+                ? AppStrings.friendsOfflineBanner
+                : AppStrings.friendThreadsLoadError,
+            onRetry: _threadsLoading ? null : _reloadThreads,
           ),
+          const SizedBox(height: EnvoySpacing.space3),
+        ],
+        if (_threadsLoading && _threads.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: EnvoySpacing.space5),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: EnvoySpacing.iconSm,
+                  height: EnvoySpacing.iconSm,
+                  child: CircularProgressIndicator(
+                    strokeWidth: EnvoyFocus.ringWidth,
+                    color: colors.primary,
+                  ),
+                ),
+                const SizedBox(width: EnvoySpacing.space2),
+                Text(
+                  AppStrings.friendThreadsLoading,
+                  style: textTheme.bodySmall,
+                ),
+              ],
+            ),
+          )
+        else if (showLoadError)
+          EnvoyFeedbackStrip(
+            kind: _offline
+                ? EnvoyFeedbackKind.warning
+                : EnvoyFeedbackKind.error,
+            message: _offline
+                ? AppStrings.friendsOfflineBanner
+                : AppStrings.friendThreadsLoadError,
+            onRetry: _reloadThreads,
+          )
+        else if (_threads.isEmpty)
+          EnvoyCard(
+            borderColor: colors.outline,
+            borderOpacity: EnvoyOpacity.borderStrong,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppStrings.friendThreadsEmptyHeading,
+                  style: EnvoyTypography.label.copyWith(
+                    color: colors.onSurface,
+                  ),
+                ),
+                const SizedBox(height: EnvoySpacing.space2),
+                Text(
+                  AppStrings.friendThreadsEmptyBody,
+                  style: EnvoyTypography.caption.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          for (final thread in _threads) ...[
+            _threadCard(thread, colors),
+            const SizedBox(height: EnvoySpacing.space3),
+          ],
+      ],
+    );
+  }
+
+  Widget _threadCard(FriendThread thread, EnvoyColors colors) {
+    final declined = _declinedThreadIds.contains(thread.id);
+    final joined =
+        !declined &&
+        (_joinedThreadIds.contains(thread.id) ||
+            thread.status == FriendThreadStatus.active);
+    final closed = thread.status == FriendThreadStatus.closed;
+    final invited = !declined && !joined && !closed;
+
+    final (String joiningLabel, EnvoyPillTone joiningTone) = declined
+        ? (AppStrings.threadDeclinedPill, EnvoyPillTone.danger)
+        : joined
+        ? (AppStrings.threadJoinedPill, EnvoyPillTone.primary)
+        : closed
+        ? (AppStrings.threadClosedPill, EnvoyPillTone.neutral)
+        : (AppStrings.threadInvitedPill, EnvoyPillTone.warning);
+
+    final (
+      String negotiationLabel,
+      EnvoyPillTone negotiationTone,
+    ) = switch (thread.negotiationStatus) {
+      FriendThreadNegotiationStatus.proposed => (
+        AppStrings.threadProposedLabel,
+        EnvoyPillTone.neutral,
+      ),
+      FriendThreadNegotiationStatus.confirmed => (
+        AppStrings.threadConfirmedLabel,
+        EnvoyPillTone.success,
+      ),
+      FriendThreadNegotiationStatus.needsApproval => (
+        AppStrings.threadNeedsApprovalLabel,
+        EnvoyPillTone.warning,
+      ),
+      FriendThreadNegotiationStatus.blocked => (
+        AppStrings.threadBlockedLabel,
+        EnvoyPillTone.danger,
+      ),
+    };
+
+    return EnvoyCard(
+      borderColor: invited ? colors.lagoon500 : colors.outline,
+      borderOpacity: invited
+          ? EnvoyOpacity.borderSubtle
+          : EnvoyOpacity.borderStrong,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            thread.purpose,
+            style: EnvoyTypography.label.copyWith(color: colors.onSurface),
+          ),
+          const SizedBox(height: EnvoySpacing.space3),
+          Wrap(
+            spacing: EnvoySpacing.space2,
+            runSpacing: EnvoySpacing.space2,
+            children: [
+              EnvoyPill(label: joiningLabel, tone: joiningTone),
+              EnvoyPill(label: negotiationLabel, tone: negotiationTone),
+            ],
+          ),
+          if (invited || joined) ...[
+            const SizedBox(height: EnvoySpacing.space3),
+            _SurfaceActionButton(
+              label: joined
+                  ? AppStrings.openFriendThreadAction
+                  : AppStrings.reviewJoiningAction,
+              onPressed: joined
+                  ? () => context.push(AppRoutes.threadDetail(thread.id))
+                  : () => _openJoinSheet(thread),
+            ),
+          ],
         ],
       ),
     );
@@ -1240,24 +1690,33 @@ class _FriendConnectionsScreenState
                 style: textTheme.headlineSmall,
               ),
             ),
-            Text(AppStrings.groupsScopeNote, style: textTheme.bodySmall),
+            Text(
+              AppStrings.groupsScopeNote,
+              style: EnvoyTypography.caption.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: EnvoySpacing.space3),
         if (_groups.isEmpty)
           EnvoyCard(
+            borderColor: colors.outline,
+            borderOpacity: EnvoyOpacity.borderStrong,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   AppStrings.groupsEmptyHeading,
-                  style: textTheme.titleSmall,
+                  style: EnvoyTypography.label.copyWith(
+                    color: colors.onSurface,
+                  ),
                 ),
                 const SizedBox(height: EnvoySpacing.space2),
                 Text(
                   AppStrings.groupsEmptyBody,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colors.textSecondary,
+                  style: EnvoyTypography.caption.copyWith(
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -1265,41 +1724,48 @@ class _FriendConnectionsScreenState
           )
         else
           for (final group in _groups) ...[
-            InkWell(
+            EnvoyCard(
+              borderColor: colors.outline,
+              borderOpacity: EnvoyOpacity.borderStrong,
               onTap: _offline ? null : () => _startEditingGroup(group),
-              borderRadius: BorderRadius.circular(EnvoyRadii.md),
-              child: EnvoyCard(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(group.name, style: textTheme.labelLarge),
-                          const SizedBox(height: EnvoySpacing.space1),
-                          Text(
-                            _memberLabels(group),
-                            style: textTheme.bodySmall,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          group.name,
+                          style: EnvoyTypography.label.copyWith(
+                            color: colors.onSurface,
                           ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(height: EnvoySpacing.space1),
+                        Text(
+                          _memberLabels(group),
+                          style: EnvoyTypography.caption.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: EnvoySpacing.space2),
-                    StatusPill(
-                      label: AppStrings.membersCount(
-                        group.memberAccountIds.length,
-                      ),
-                      icon: Icons.group_outlined,
-                      background: colors.lagoon100,
-                      foreground: colors.lagoon900,
+                  ),
+                  const SizedBox(width: EnvoySpacing.space3),
+                  EnvoyPill(
+                    label: AppStrings.membersCount(
+                      group.memberAccountIds.length,
                     ),
-                  ],
-                ),
+                    tone: EnvoyPillTone.primary,
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: EnvoySpacing.space3),
+            const SizedBox(height: EnvoySpacing.space2),
           ],
+        const SizedBox(height: EnvoySpacing.space3),
         EnvoyCard(
+          borderColor: colors.outline,
+          borderOpacity: EnvoyOpacity.borderStrong,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1307,102 +1773,109 @@ class _FriendConnectionsScreenState
                 _editingGroupId == null
                     ? AppStrings.createGroupHeading
                     : AppStrings.editGroupHeading,
-                style: textTheme.titleSmall,
+                style: EnvoyTypography.label.copyWith(color: colors.onSurface),
               ),
               if (_editingGroupId != null) ...[
                 const SizedBox(height: EnvoySpacing.space2),
                 Text(
                   AppStrings.editingGroupBody(_groupNameController.text),
-                  style: textTheme.bodySmall,
+                  style: EnvoyTypography.caption.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
               ],
               const SizedBox(height: EnvoySpacing.space3),
-              TextField(
-                key: const ValueKey('group-name'),
+              EnvoyInputField(
+                fieldKey: const ValueKey('group-name'),
+                label: AppStrings.groupNameLabel,
                 controller: _groupNameController,
+                hintText: AppStrings.groupNamePlaceholder,
+                errorText: _groupFieldError,
                 enabled: !_savingGroup && !_offline,
                 autocorrect: false,
-                decoration: InputDecoration(
-                  labelText: AppStrings.groupNameLabel,
-                  hintText: AppStrings.groupNamePlaceholder,
-                  errorText: _groupFieldError,
-                ),
               ),
               const SizedBox(height: EnvoySpacing.space3),
-              Text(AppStrings.groupMembersLegend, style: textTheme.bodySmall),
+              Text(
+                AppStrings.groupMembersLegend,
+                style: EnvoyTypography.caption.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
               const SizedBox(height: EnvoySpacing.space2),
               if (eligible.isEmpty)
                 Text(
                   AppStrings.noEligibleMembers,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colors.textSecondary,
+                  style: EnvoyTypography.caption.copyWith(
+                    color: colors.onSurfaceVariant,
                   ),
                 )
               else
-                for (final f in eligible)
-                  CheckboxListTile(
-                    value: _selectedMembers.contains(_otherAccountId(f)),
-                    enabled: !_savingGroup && !_offline,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    title: Text(_friendLabel(f), style: textTheme.labelLarge),
-                    onChanged: (checked) {
-                      setState(() {
-                        final id = _otherAccountId(f);
-                        if (checked == true) {
-                          _selectedMembers.add(id);
-                        } else {
-                          _selectedMembers.remove(id);
-                        }
-                      });
-                    },
-                  ),
-              const SizedBox(height: EnvoySpacing.space3),
-              FilledButton(
-                onPressed: (_savingGroup || _offline) ? null : _saveGroup,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (_savingGroup) ...[
-                      SizedBox(
-                        width: EnvoySpacing.iconSm,
-                        height: EnvoySpacing.iconSm,
-                        child: CircularProgressIndicator(
-                          strokeWidth: EnvoyFocus.ringWidth,
-                          color: colors.lagoon100,
-                        ),
-                      ),
-                      const SizedBox(width: EnvoySpacing.space2),
-                    ],
-                    Flexible(
-                      child: Text(
-                        _savingGroup
-                            ? AppStrings.savingGroup
-                            : AppStrings.saveGroupAction,
-                        overflow: TextOverflow.ellipsis,
-                        softWrap: false,
+                for (final f in eligible) ...[
+                  Material(
+                    color: colors.surface,
+                    clipBehavior: Clip.antiAlias,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(EnvoyRadii.sm),
+                      side: BorderSide(
+                        color: colors.outline,
+                        width: EnvoyStroke.hairline,
                       ),
                     ),
-                  ],
-                ),
+                    child: CheckboxListTile(
+                      value: _selectedMembers.contains(_otherAccountId(f)),
+                      enabled: !_savingGroup && !_offline,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: EnvoySpacing.space3,
+                      ),
+                      dense: true,
+                      title: Text(
+                        _friendLabel(f),
+                        style: EnvoyTypography.label.copyWith(
+                          color: colors.onSurface,
+                        ),
+                      ),
+                      onChanged: (checked) {
+                        setState(() {
+                          final id = _otherAccountId(f);
+                          if (checked == true) {
+                            _selectedMembers.add(id);
+                          } else {
+                            _selectedMembers.remove(id);
+                          }
+                        });
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: EnvoySpacing.space2),
+                ],
+              const SizedBox(height: EnvoySpacing.space1),
+              _SurfaceActionButton(
+                label: _savingGroup
+                    ? AppStrings.savingGroup
+                    : AppStrings.saveGroupAction,
+                loading: _savingGroup,
+                minHeight: EnvoySpacing.controlPrimary,
+                onPressed: (_savingGroup || _offline) ? null : _saveGroup,
               ),
               if (_editingGroupId != null)
-                TextButton(
+                EnvoyButton(
+                  variant: EnvoyButtonVariant.tertiary,
+                  label: AppStrings.cancelEditGroup,
+                  expand: true,
                   onPressed: _savingGroup ? null : _cancelEditingGroup,
-                  child: const Text(AppStrings.cancelEditGroup),
                 ),
               if (_groupMessage != null) ...[
                 const SizedBox(height: EnvoySpacing.space3),
-                InlineFeedback(
-                  kind: InlineFeedbackKind.success,
+                EnvoyFeedbackStrip(
+                  kind: EnvoyFeedbackKind.success,
                   message: _groupMessage!,
                 ),
               ],
               if (_groupError != null) ...[
                 const SizedBox(height: EnvoySpacing.space3),
-                InlineFeedback(
-                  kind: InlineFeedbackKind.error,
+                EnvoyFeedbackStrip(
+                  kind: EnvoyFeedbackKind.error,
                   message: _groupError!,
                   onRetry: _savingGroup ? null : _saveGroup,
                 ),
@@ -1411,6 +1884,277 @@ class _FriendConnectionsScreenState
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Unselected/selected consent option pill from Stitch screen 04: a
+/// 44px minimum radio option with a surface fill, outline border,
+/// and a lagoon-500 border with the primary-container tint when
+/// selected.
+class _ConsentOptionPill extends StatelessWidget {
+  const _ConsentOptionPill({
+    required this.option,
+    required this.label,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final _ConsentSide option;
+  final String label;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.envoyColors;
+    final radius = BorderRadius.circular(EnvoyRadii.sm);
+    final borderColor = !enabled
+        ? colors.outline.withValues(alpha: EnvoyOpacity.disabled)
+        : selected
+        ? colors.lagoon500
+        : colors.outline;
+    final background = selected
+        ? colors.primaryContainer.withValues(alpha: EnvoyOpacity.borderSubtle)
+        : colors.surface;
+    return Material(
+      color: background,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: borderColor, width: EnvoyStroke.hairline),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        borderRadius: radius,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: EnvoySpacing.controlTouchMin,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: EnvoySpacing.space2,
+              vertical: EnvoySpacing.space2,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Radio<_ConsentSide>(
+                  value: option,
+                  enabled: enabled,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.compact,
+                ),
+                const SizedBox(width: EnvoySpacing.space1),
+                Text(
+                  label,
+                  style: EnvoyTypography.label.copyWith(
+                    color: enabled ? colors.onSurface : colors.neutral500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Stitch 44x44 circular overflow control ("...") on friendship rows.
+class _OverflowButton extends StatelessWidget {
+  const _OverflowButton({required this.tooltip, required this.onPressed});
+
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.envoyColors;
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      icon: Icon(Icons.more_horiz, size: EnvoySpacing.iconSm),
+      style: ButtonStyle(
+        backgroundColor: WidgetStatePropertyAll(colors.surface),
+        foregroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) return colors.neutral500;
+          return colors.onSurfaceVariant;
+        }),
+        overlayColor: WidgetStatePropertyAll(
+          colors.primaryContainer.withValues(alpha: EnvoyOpacity.hover),
+        ),
+        shape: const WidgetStatePropertyAll(CircleBorder()),
+        minimumSize: const WidgetStatePropertyAll(
+          Size(EnvoySpacing.controlTouchMin, EnvoySpacing.controlTouchMin),
+        ),
+        fixedSize: const WidgetStatePropertyAll(
+          Size(EnvoySpacing.controlTouchMin, EnvoySpacing.controlTouchMin),
+        ),
+        padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+        animationDuration: EnvoyMotion.stateChange,
+      ),
+    );
+  }
+}
+
+/// Stitch screen 04 list action (Review joining, Open friend thread,
+/// Save friend group): surface fill, outline border, radius-sm,
+/// label type, 44/48 minimum height.
+class _SurfaceActionButton extends StatelessWidget {
+  const _SurfaceActionButton({
+    required this.label,
+    required this.onPressed,
+    this.minHeight = EnvoySpacing.controlTouchMin,
+    this.loading = false,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final double minHeight;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.envoyColors;
+    final foreground = onPressed == null ? colors.neutral500 : colors.onSurface;
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        backgroundColor: colors.surface,
+        foregroundColor: foreground,
+        side: BorderSide(
+          color: onPressed == null
+              ? colors.outline.withValues(alpha: EnvoyOpacity.disabled)
+              : colors.outline,
+          width: EnvoyStroke.hairline,
+        ),
+        minimumSize: Size(EnvoySpacing.controlTouchMin, minHeight),
+        padding: const EdgeInsets.symmetric(
+          horizontal: EnvoySpacing.space4,
+          vertical: EnvoySpacing.space2,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(EnvoyRadii.sm),
+        ),
+        textStyle: EnvoyTypography.label.copyWith(color: foreground),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (loading) ...[
+            SizedBox(
+              width: EnvoySpacing.iconSm,
+              height: EnvoySpacing.iconSm,
+              child: CircularProgressIndicator(
+                strokeWidth: EnvoyFocus.ringWidth,
+                color: foreground,
+              ),
+            ),
+            const SizedBox(width: EnvoySpacing.space2),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SheetHandle extends StatelessWidget {
+  const _SheetHandle();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.envoyColors;
+    return Center(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.neutral300,
+          borderRadius: BorderRadius.circular(EnvoyRadii.full),
+        ),
+        child: const SizedBox(
+          width: EnvoySizes.sheetHandleWidth,
+          height: EnvoySpacing.space1,
+        ),
+      ),
+    );
+  }
+}
+
+class _SheetHeader extends StatelessWidget {
+  const _SheetHeader({
+    required this.title,
+    required this.caption,
+    required this.closeLabel,
+    required this.onClose,
+  });
+
+  final String title;
+  final String caption;
+  final String closeLabel;
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.envoyColors;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: Theme.of(context).textTheme.headlineMedium),
+              const SizedBox(height: EnvoySpacing.space1),
+              Text(
+                caption,
+                style: EnvoyTypography.caption.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: EnvoySpacing.space3),
+        EnvoyIconButton(
+          icon: Icons.close,
+          semanticLabel: closeLabel,
+          onPressed: onClose,
+        ),
+      ],
+    );
+  }
+}
+
+class _SheetSurfaceBox extends StatelessWidget {
+  const _SheetSurfaceBox({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.envoyColors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(EnvoyRadii.md),
+        border: Border.all(
+          color: colors.outline.withValues(alpha: EnvoyOpacity.borderSubtle),
+          width: EnvoyStroke.hairline,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(EnvoySpacing.space4),
+        child: child,
+      ),
     );
   }
 }

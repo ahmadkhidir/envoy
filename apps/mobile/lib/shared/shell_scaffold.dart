@@ -14,6 +14,7 @@ export 'envoy_app_shell.dart';
 export 'envoy_brandmark.dart';
 export 'envoy_button.dart';
 export 'envoy_card.dart';
+export 'envoy_feedback_strip.dart';
 export 'envoy_input_field.dart';
 export 'envoy_pill.dart';
 

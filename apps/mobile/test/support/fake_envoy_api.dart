@@ -98,6 +98,10 @@ class FakeEnvoyApi implements EnvoyApi {
   /// [ownerSessionsPersistentError].
   Object? sessionMessagesPersistentError;
 
+  /// Persistent listFriendThreads failure (screen 04 threads list
+  /// error state, issue #61): every call throws this until cleared.
+  Object? listFriendThreadsPersistentError;
+
   /// When set, the matching list call parks on this completer so the
   /// loading state can be rendered and judged (Phase 2 gate, #48).
   Completer<void>? listOwnerSessionsGate;
@@ -735,6 +739,9 @@ class FakeEnvoyApi implements EnvoyApi {
   @override
   Future<List<FriendThread>> listFriendThreads() async {
     calls.add('listFriendThreads');
+    if (listFriendThreadsPersistentError != null) {
+      throw listFriendThreadsPersistentError!;
+    }
     return List.of(friendThreads);
   }
 

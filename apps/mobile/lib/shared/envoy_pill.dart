@@ -7,7 +7,15 @@ import 'package:flutter/material.dart';
 
 import '../theme/envoy_tokens.dart';
 
-enum EnvoyPillTone { primary, primarySolid, success, warning, danger, neutral }
+enum EnvoyPillTone {
+  primary,
+  primarySolid,
+  success,
+  warning,
+  danger,
+  neutral,
+  warningOnSurface,
+}
 
 class EnvoyPill extends StatelessWidget {
   const EnvoyPill({
@@ -38,6 +46,11 @@ class EnvoyPill extends StatelessWidget {
         colors.surface,
         colors.onSurfaceVariant,
         colors.outline.withValues(alpha: EnvoyOpacity.borderSubtle),
+      ),
+      EnvoyPillTone.warningOnSurface => (
+        colors.surface,
+        colors.warning900,
+        null,
       ),
     };
 
