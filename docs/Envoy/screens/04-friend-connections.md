@@ -18,7 +18,7 @@
 
 | Component | Type | Purpose | Available On | Priority | Data Source |
 |---|---|---|---|---|---|
-| Friendship list (List) | Data | Shows mutual friendships with per-owner consent and block states | All | — | `READ[Friendship(accountAId, accountBId, accountAConsentStatus, accountBConsentStatus, blockedByAccountId, status)]` |
+| Friendship list (List) | Data | Shows mutual friendships labeled with the other owner's display name, with per-owner consent and block states | All | — | `READ[Friendship(accountAId, accountBId, accountAConsentStatus, accountBConsentStatus, blockedByAccountId, status)]; READ[Account(displayName)]` |
 | Consent response (Radio group) | Input | Lets the owner accept, decline, or withdraw for the selected invitation | All | Secondary | `WRITE[Friendship(accountAConsentStatus, accountBConsentStatus, status)]` |
 | Respond to invitation | Action | Records only the acting owner's consent decision for the selected friendship | All | Primary | `WRITE[Friendship(accountAConsentStatus, accountBConsentStatus, status)]` |
 | Invite email (Text field) | Input | Collects the exact email address of the mutual friend being invited; the server resolves it to the holding account | All | Secondary | `WRITE[Friendship(accountAConsentStatus)]` |
