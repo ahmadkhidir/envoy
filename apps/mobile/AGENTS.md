@@ -54,11 +54,15 @@ surfaces, component styling, spacing, radius, elevation, icon usage, and copy; t
 screen documents under `docs/Envoy/screens/` govern each screen's requirements,
 states, data bindings, and routes; `docs/Envoy/branding.md` governs the base token
 palette, the embedded Clash Display/Satoshi fonts (the Stitch substitutes Alata and
-Instrument Sans never ship), copy tone, and accessibility. Where Stitch names a role
-token the branding palette does not list (for example `surface-variant` #FFFFFF
-light / #1B2D2A dark, `on-primary` #FFFFFF / #083344), the Stitch look definition is
-the value used. A screen that renders with a different look from its Stitch screen is
-a defect even when its layout and behaviour read correctly.
+Instrument Sans never ship), copy tone, and accessibility. Colour values come only
+from the `branding.md` palette and its structural role mappings — never from a hex
+copied out of Stitch, and never invented. Stitch screen and DS Tailwind role names
+(`surface`, `surface-variant`, `primary`, `on-primary`, `primary-container`, `outline`,
+`success/warning/danger` and their `on-*` pairs) resolve only to those branding tokens.
+Where a Stitch screen or DS component uses a colour that is not a branding token, that
+is a Stitch defect: report it to the coordinator and render the branding token value
+until Stitch is corrected. A screen that renders with a different look from its Stitch
+screen is a defect even when its layout and behaviour read correctly.
 
 ## Task rules
 
@@ -117,16 +121,16 @@ a defect even when its layout and behaviour read correctly.
   belonging to other phases. A later phase reuses the shared primitives and applies
   them to its own screens.
 - **No invented look:** The screen document's Components table and States table add
-  requirements, states, and data bindings — not a new visual language. Keep Stitch's
-  surface assignments (cards are `surface-variant` white in light / #1B2D2A dark on
-  the `surface` canvas — never lagoon-tinted cards unless the Stitch screen tints
-  them), Stitch's component shapes (pill FAB with `shadow-lg`, rounded-md buttons and
-  cards, rounded-sm inputs, pill badges), Stitch's border treatment (`outline/80`,
-  `outline/60` header divider), and Stitch's shell (brandmark 28px + title header,
-  fixed bottom nav). If Stitch's happy-path screen lacks a declared state (loading,
-  empty, error, offline, submitting, working), design that state in the same visual
-  language with the same primitives; if a screen needs something Stitch does not show
-  and no DS component fits, raise it to the coordinator before inventing it.
+  requirements, states, and data bindings — not a new visual language. Follow Stitch
+  role assignments through the branding token each role names (for example the
+  `surface` canvas and the card surface role come from the branding role mappings in
+  `lib/theme/`), Stitch's component shapes (pill FAB with `shadow-lg`, rounded-md
+  buttons and cards, rounded-sm inputs, pill badges), Stitch's border treatment
+  (`outline/80`, `outline/60` header divider), and Stitch's shell (brandmark 28px +
+  title header, fixed bottom nav). If Stitch's happy-path screen lacks a declared state
+  (loading, empty, error, offline, submitting, working), design that state in the same
+  visual language with the same primitives; if a screen needs something Stitch does not
+  show and no DS component fits, raise it to the coordinator before inventing it.
 - **Design direction and craft:** Read the Design Character in `branding.md` before
   composing: modern, beautiful, liquid, smart, trustworthy; refuse clinical enterprise
   software, a toy-like companion, and decorative glass that hides who sent a message.
