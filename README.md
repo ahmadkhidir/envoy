@@ -86,10 +86,11 @@ to `main`, in four jobs: **Server** (build, lint, typecheck, and tests for the s
 eval harness build, typecheck, and offline tests), **Mobile** (`flutter pub get`, analyze, and
 tests on Flutter 3.50.3 stable), **Contracts** (Redocly lint), and **Boot smoke** (server
 build and boot against a PostgreSQL service, `/healthz` check, mobile shell launch). All four
-must pass for the pull request to be mergeable in spirit; whether GitHub itself blocks the
-merge depends on the branch-protection required-checks configuration, which is recorded in
-issue #2 — branch protection was unavailable on this repo's plan when probed, and no
-required-checks claim is made here until that configuration actually lists these jobs.
+jobs are required status checks on `main`, so a red run blocks merging. The rule is non-strict:
+a pull request branch does not have to be updated onto the latest `main` for its own green run
+to count. (Issue #2 originally probed branch protection as unavailable on this repo's plan and
+recorded no required checks; the repository is public now, protection exists, and these four
+jobs are the required contexts.)
 
 Agent rules live in [`AGENTS.md`](AGENTS.md); read the nearest file at or above the paths you change.
 
