@@ -1,0 +1,24 @@
+# Local development infrastructure only (Phase 0). The defaults below are
+# throwaway local credentials for the developer machine so
+# `docker compose up -d` works out of the box; deployments inject real
+# values from the Secrets Store / environment (NFR-014, NFR-015). Never
+# reuse these defaults outside local development.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-envoy}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-envoy_local}
+      POSTGRES_DB: ${POSTGRES_DB:-envoy}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - envoy_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  envoy_postgres_data:
