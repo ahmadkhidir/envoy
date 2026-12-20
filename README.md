@@ -1,5 +1,7 @@
 # Envoy
 
+[![CI](https://github.com/ahmadkhidir/envoy/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ahmadkhidir/envoy/actions/workflows/ci.yml)
+
 Your personal agent coordinates with friends' agents, inside rules you set.
 
 ## Overview
@@ -31,13 +33,72 @@ and fonts.
 
 ## Development
 
-The repository is scaffolded; application manifests, toolchains, CI, and the verified build/test
-commands land in Phase 0 (Foundation & Tooling), which blocks all roadmap feature work. The
-canonical command targets are listed in [`AGENTS.md`](AGENTS.md) under Commands.
+Prerequisites: Node 24 LTS (the root `package.json` pins pnpm 9.15.9 via `packageManager`, so
+Corepack picks it up), Flutter on the stable channel (CI pins 3.50.3, the version the baseline
+was verified with), and Docker for the local PostgreSQL used by the server and the boot smoke
+check. Copy [`.env.example`](.env.example) for the server's environment variables; the local
+defaults match `docker-compose.yml` and are throwaway development values only.
+
+Install dependencies once (the Flutter step runs in `apps/mobile`):
+
+```
+pnpm install --frozen-lockfile
+flutter pub get            # in apps/mobile
+docker compose up -d       # local PostgreSQL, needed by the server commands below
+```
+
+The root `package.json` scripts mirror the canonical per-area commands in
+[`AGENTS.md`](AGENTS.md) exactly; either form works. The commands listed here are the ones
+verified locally and in CI:
+
+```
+pnpm build:server          # pnpm --filter @envoy/server build
+pnpm lint:server           # pnpm --filter @envoy/server lint
+pnpm typecheck:server      # pnpm --filter @envoy/server typecheck
+pnpm test:server           # pnpm --filter @envoy/server test
+pnpm build:eval            # pnpm --filter @envoy/eval build
+pnpm test:eval             # pnpm --filter @envoy/eval test (offline mock gateway)
+pnpm eval:run              # pnpm --filter @envoy/eval run eval (mock skeleton run)
+pnpm analyze:mobile        # flutter analyze (in apps/mobile; see note below)
+pnpm test:mobile           # flutter test (in apps/mobile)
+pnpm contracts:lint        # Redocly lint of .contracts/api/openapi.yaml (C-001..C-052)
+pnpm boot-smoke            # builds + boots the server, checks /healthz, launches the app shell
+```
+
+Two notes on the list above. The contract lint runs the lockfile-pinned Redocly from the
+server workspace rather than the `npx @redocly/cli` profile form in `.contracts/AGENTS.md`:
+inside this pnpm workspace `npx` resolves the binary from the root, where it is not installed,
+and fails, while the pinned script lints the same file deterministically. And `flutter analyze`
+on the pinned SDK reports info-level `deprecated_member_use` notices for
+`package:flutter/material.dart` across the app (no warnings or errors); the root script passes
+`--no-fatal-infos` so those framework deprecation infos stay visible without failing the gate.
+Warnings and errors still fail.
+
+To run the apps locally (not part of CI): `pnpm dev:server` starts the server with hot reload
+once PostgreSQL is up — `GET /healthz` answers on port 3000. `pnpm dev:mobile` runs the Flutter
+app on a connected device or emulator. CI proves the mobile shell boots via the launch widget
+test inside `boot-smoke` instead of building for a device.
+
+## CI
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request and on pushes
+to `main`, in four jobs: **Server** (build, lint, typecheck, and tests for the server, plus the
+eval harness build, typecheck, and offline tests), **Mobile** (`flutter pub get`, analyze, and
+tests on Flutter 3.50.3 stable), **Contracts** (Redocly lint), and **Boot smoke** (server
+build and boot against a PostgreSQL service, `/healthz` check, mobile shell launch). All four
+jobs are required status checks on `main`, so a red run blocks merging. The rule is non-strict:
+a pull request branch does not have to be updated onto the latest `main` for its own green run
+to count. (Issue #2 originally probed branch protection as unavailable on this repo's plan and
+recorded no required checks; the repository is public now, protection exists, and these four
+jobs are the required contexts.)
 
 Agent rules live in [`AGENTS.md`](AGENTS.md); read the nearest file at or above the paths you change.
 
 ## Status
 
-Pre-release scaffold. Specification and coordination files are in place; no application code exists
-yet. Next step is Phase 0: Foundation & Tooling.
+Phase 0 (Foundation & Tooling) is in progress: the workspace manifests, server baseline
+(boot, `/healthz`, Drizzle/PostgreSQL, migrations, pg-boss queue), mobile baseline (nine route
+shells, branding tokens, embedded fonts), contract derivations, model gateway client, and test
+harnesses are merged, and CI with the root scripts lands with this change. The Phase 0 gate
+(issue #11) closes the phase once every foundation task is verified together. Roadmap feature
+work (Phase 1) starts after that.
