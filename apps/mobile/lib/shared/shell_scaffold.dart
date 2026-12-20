@@ -10,6 +10,13 @@ import 'package:go_router/go_router.dart';
 import '../l10n/app_strings.dart';
 import '../theme/envoy_tokens.dart';
 
+export 'envoy_app_shell.dart';
+export 'envoy_brandmark.dart';
+export 'envoy_button.dart';
+export 'envoy_card.dart';
+export 'envoy_input_field.dart';
+export 'envoy_pill.dart';
+
 /// Scaffold with token padding and a single scrolling column, so the
 /// narrowest target never overflows and the focus owns the first view.
 class ShellScaffold extends StatelessWidget {
@@ -186,64 +193,6 @@ class DestinationList extends StatelessWidget {
 
 /// Vertical token spacing between shell sections.
 const SizedBox shellSectionGap = SizedBox(height: EnvoySpacing.space5);
-
-/// Resting card surface shared by screens 01 and 04: tinted surface
-/// (`surface-secondary`), `radius-md`, border, and `shadow-1`.
-class EnvoyCard extends StatelessWidget {
-  const EnvoyCard({super.key, required this.child, this.padding});
-
-  final Widget child;
-  final EdgeInsetsGeometry? padding;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.envoyColors;
-    final shadows = context.envoyShadows;
-    // Material surface (not a coloured DecoratedBox) so ListTiles
-    // inside — radio/checkbox groups — paint their ink correctly;
-    // the shadow-1 token rides on the outer decoration.
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(EnvoyRadii.md),
-        boxShadow: shadows.shadow1.boxShadows,
-      ),
-      child: Material(
-        color: colors.surfaceSecondary,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(EnvoyRadii.md),
-          side: BorderSide(color: colors.border),
-        ),
-        child: Padding(
-          padding: padding ?? const EdgeInsets.all(EnvoySpacing.space4),
-          child: child,
-        ),
-      ),
-    );
-  }
-}
-
-/// Envoy brandmark from `.assets/brand` (copied/rasterized into
-/// `assets/brand/`, never redrawn): the light master in light mode,
-/// the ledger dark variant in dark mode.
-class Brandmark extends StatelessWidget {
-  const Brandmark({super.key, required this.size});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return Image.asset(
-      dark
-          ? 'assets/brand/brandmark_dark.png'
-          : 'assets/brand/brandmark_light.png',
-      width: size,
-      height: size,
-      semanticLabel: 'Envoy brandmark',
-    );
-  }
-}
 
 /// A declared illustration copied from `.assets/` (rasterized at
 /// 3x); [lightAsset]/[darkAsset] pick by brightness so both variants
