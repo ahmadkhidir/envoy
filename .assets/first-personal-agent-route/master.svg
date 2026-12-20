@@ -1,0 +1,16 @@
+<svg viewBox="0 0 280 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Soft boundary frame -->
+  <rect x="28" y="16" width="224" height="92" rx="20" fill="#CFFAFE" fill-opacity="0.55" stroke="#0E7490" stroke-width="2" stroke-dasharray="6 4"></rect>
+  <!-- Flowing route path -->
+  <path d="M56 62 C96 34, 124 88, 164 62 C188 46, 206 54, 224 62" stroke="#0891B2" stroke-width="4" stroke-linecap="round"></path>
+  <!-- Downward pointer to sign-in action -->
+  <path d="M140 96 L140 130 M132 122 L140 131 L148 122" stroke="#0E7490" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+  <!-- Owner node -->
+  <circle cx="56" cy="62" r="14" fill="#083344"></circle>
+  <circle cx="56" cy="62" r="5" fill="#67E8F9"></circle>
+  <!-- Personal agent node inside rules -->
+  <circle cx="140" cy="62" r="18" fill="#0E7490" stroke="#083344" stroke-width="2.5"></circle>
+  <circle cx="140" cy="62" r="6" fill="#CFFAFE"></circle>
+  <!-- Friend agent node outside -->
+  <circle cx="224" cy="62" r="12" fill="#EEF3F1" stroke="#0891B2" stroke-width="2.5"></circle>
+</svg>
