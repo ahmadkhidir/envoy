@@ -36,6 +36,17 @@ class FakeEnvoyApi implements EnvoyApi {
   /// When set, signIn parks on this completer (loading-state tests).
   Completer<void>? signInGate;
 
+  /// When set, listFriendships parks on this completer (loading tests).
+  Completer<void>? listFriendshipsGate;
+
+  /// Per-call listFriendships failures, consumed in order (gate tests).
+  final List<Object> listFriendshipsFailures = [];
+
+  /// Persistent listFriendships failure: every call throws this until
+  /// cleared. Riverpod retries failed builds, so a finite queue drains
+  /// and the screen leaves its error/offline state (gate tests).
+  Object? listFriendshipsPersistentError;
+
   final List<String> calls = [];
   final List<String> invitedEmails = [];
   final List<(String, FriendshipAccountAConsentStatus)> consentResponses = [];
@@ -219,6 +230,13 @@ class FakeEnvoyApi implements EnvoyApi {
   @override
   Future<List<ListFriendshipsResponseItem>> listFriendships() async {
     calls.add('listFriendships');
+    if (listFriendshipsGate != null) await listFriendshipsGate!.future;
+    if (listFriendshipsPersistentError != null) {
+      throw listFriendshipsPersistentError!;
+    }
+    if (listFriendshipsFailures.isNotEmpty) {
+      throw listFriendshipsFailures.removeAt(0);
+    }
     return List.of(friendships);
   }
 
