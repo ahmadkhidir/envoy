@@ -67,9 +67,21 @@ class _FriendConnectionsScreenState
       ref.read(friendshipsProvider).error is EnvoyOfflineException ||
       ref.read(friendGroupsProvider).error is EnvoyOfflineException;
 
-  void _reloadAll() {
-    ref.read(friendshipsProvider.notifier).reload();
-    ref.read(friendGroupsProvider.notifier).reload();
+  Future<void> _reloadAll() async {
+    final friendships = ref.read(friendshipsProvider.notifier);
+    final groups = ref.read(friendGroupsProvider.notifier);
+    await Future.wait([friendships.reload(), groups.reload()]);
+    if (!mounted) return;
+    // A landed reload is the recovery signal (#40): clearing the
+    // mutation-offline override re-enables invite/consent
+    // actions without a restart. An offline reload failure keeps
+    // the override (and the cached rows the notifiers preserved
+    // in their prior AsyncData) with actions paused; a non-offline
+    // failure means the server answered, so no offline pause.
+    final offline =
+        friendships.lastReloadError is EnvoyOfflineException ||
+        groups.lastReloadError is EnvoyOfflineException;
+    setState(() => _offlineOverride = offline);
   }
 
   final TextEditingController _inviteController = TextEditingController();
@@ -177,6 +189,8 @@ class _FriendConnectionsScreenState
       await ref.read(friendshipsProvider.notifier).invite(email);
       if (!mounted) return;
       setState(() {
+        // A landed mutation proves connectivity (#40).
+        _offlineOverride = false;
         _inviteMessage = AppStrings.inviteSent;
         _inviting = false;
       });
@@ -219,6 +233,7 @@ class _FriendConnectionsScreenState
           .respond(friendship.id, choice.wireValue);
       if (!mounted) return;
       setState(() {
+        _offlineOverride = false;
         _responding.remove(friendship.id);
         _screenMessage = switch (choice) {
           _ConsentSide.consented => AppStrings.consentRecorded,
@@ -295,6 +310,7 @@ class _FriendConnectionsScreenState
       }
       if (!mounted) return;
       setState(() {
+        _offlineOverride = false;
         _savingGroup = false;
         _groupMessage = AppStrings.groupSaved;
       });
@@ -386,14 +402,20 @@ class _FriendConnectionsScreenState
                   .read(friendshipsProvider.notifier)
                   .respond(friendship.id, _ConsentSide.withdrawn.wireValue);
               if (!mounted) return;
-              setState(() => _screenMessage = AppStrings.consentWithdrawn);
+              setState(() {
+                _offlineOverride = false;
+                _screenMessage = AppStrings.consentWithdrawn;
+              });
               if (sheetContext.mounted) Navigator.of(sheetContext).pop();
             });
 
             Future<void> doBlock() => run(() async {
               await ref.read(friendshipsProvider.notifier).block(friendship.id);
               if (!mounted) return;
-              setState(() => _screenMessage = AppStrings.blockDone(label));
+              setState(() {
+                _offlineOverride = false;
+                _screenMessage = AppStrings.blockDone(label);
+              });
               if (sheetContext.mounted) Navigator.of(sheetContext).pop();
             });
 
@@ -402,7 +424,10 @@ class _FriendConnectionsScreenState
                   .read(friendshipsProvider.notifier)
                   .report(_otherAccountId(friendship));
               if (!mounted) return;
-              setState(() => _screenMessage = AppStrings.reportSent);
+              setState(() {
+                _offlineOverride = false;
+                _screenMessage = AppStrings.reportSent;
+              });
               if (sheetContext.mounted) Navigator.of(sheetContext).pop();
             });
 

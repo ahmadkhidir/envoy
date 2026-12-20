@@ -369,6 +369,150 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // #40 (PR #39 flag): a successful banner retry after a
+  // mutation-offline failure clears the offline override, so
+  // recovered connectivity re-enables invite/consent actions
+  // without an app restart (screen 04: no stale-offline state).
+  testWidgets('reconnect after offline-after-load re-enables actions', (
+    tester,
+  ) async {
+    final api = FakeEnvoyApi(friendships: [_pendingMine(), _active()])
+      ..inviteFailures.add(const EnvoyOfflineException());
+    await _pump(tester, api);
+
+    await tester.enterText(find.byKey(_inviteKey), 'alex@example.com');
+    await tester.tap(find.text(AppStrings.inviteAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.friendsOfflineBanner), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, AppStrings.inviteAction),
+          )
+          .onPressed,
+      isNull,
+    );
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, AppStrings.respondAction),
+          )
+          .onPressed,
+      isNull,
+    );
+
+    // Connectivity recovered: the sole banner Retry reloads.
+    final bannerRetry = find.descendant(
+      of: find.widgetWithText(InlineFeedback, AppStrings.friendsOfflineBanner),
+      matching: find.text(AppStrings.retryAction),
+    );
+    expect(bannerRetry, findsOneWidget);
+    await tester.tap(bannerRetry);
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.friendsOfflineBanner), findsNothing);
+    expect(find.text(AppStrings.friendsLoadError), findsNothing);
+    expect(find.text('Jordan Kim'), findsOneWidget);
+    expect(find.text('Maya Lin'), findsWidgets);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, AppStrings.inviteAction),
+          )
+          .onPressed,
+      isNotNull,
+    );
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, AppStrings.respondAction),
+          )
+          .onPressed,
+      isNotNull,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  // #40 (PR #39 flag): a reload that fails offline after a
+  // successful load preserves the prior rows with the pause
+  // notice showing — no rethrow into error UI, no generic
+  // load-error card — and a later successful reload clears the
+  // offline state. This exercises the post-load reload path
+  // itself, not only the mutation-offline override.
+  testWidgets('reload while offline keeps rows visible with pause notice', (
+    tester,
+  ) async {
+    final api = FakeEnvoyApi(friendships: [_pendingMine(), _active()])
+      ..inviteFailures.add(const EnvoyOfflineException());
+    await _pump(tester, api);
+
+    await tester.enterText(find.byKey(_inviteKey), 'alex@example.com');
+    await tester.tap(find.text(AppStrings.inviteAction));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.friendsOfflineBanner), findsOneWidget);
+
+    // The reload itself now fails offline (both lists).
+    api
+      ..listFriendshipsPersistentError = const EnvoyOfflineException()
+      ..listFriendGroupsPersistentError = const EnvoyOfflineException();
+    final bannerRetry = find.descendant(
+      of: find.widgetWithText(InlineFeedback, AppStrings.friendsOfflineBanner),
+      matching: find.text(AppStrings.retryAction),
+    );
+    await tester.tap(bannerRetry);
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.friendsOfflineBanner), findsOneWidget);
+    expect(find.text(AppStrings.friendsLoadError), findsNothing);
+    // Prior rows stay readable; actions stay paused.
+    expect(find.text('Jordan Kim'), findsOneWidget);
+    expect(find.text('Maya Lin'), findsWidgets);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, AppStrings.inviteAction),
+          )
+          .onPressed,
+      isNull,
+    );
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, AppStrings.respondAction),
+          )
+          .onPressed,
+      isNull,
+    );
+    expect(tester.takeException(), isNull);
+
+    // Recovery: a successful reload clears the pause.
+    api
+      ..listFriendshipsPersistentError = null
+      ..listFriendGroupsPersistentError = null;
+    await tester.tap(bannerRetry);
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.friendsOfflineBanner), findsNothing);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, AppStrings.inviteAction),
+          )
+          .onPressed,
+      isNotNull,
+    );
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, AppStrings.respondAction),
+          )
+          .onPressed,
+      isNotNull,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('fits 320px populated without overflow', (tester) async {
     final api = FakeEnvoyApi(friendships: [_pendingMine(), _active()]);
     // True 320px width: the pumped surface is 320 wide, not the

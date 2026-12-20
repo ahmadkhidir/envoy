@@ -217,6 +217,12 @@ ListFriendshipsResponseItem _blockAsListItem(BlockFriendshipResponse r) =>
 
 class FriendshipsNotifier extends AsyncNotifier<FriendshipsData> {
   String? _myAccountId;
+  Object? _lastReloadError;
+
+  /// Failure of the most recent [reload], or null when it landed
+  /// fresh data (#40). Screen 04 maps an [EnvoyOfflineException]
+  /// here to its offline pause notice.
+  Object? get lastReloadError => _lastReloadError;
 
   @override
   Future<FriendshipsData> build() async {
@@ -242,11 +248,20 @@ class FriendshipsNotifier extends AsyncNotifier<FriendshipsData> {
     if (state.value == null) {
       state = const AsyncLoading<FriendshipsData>();
       state = await AsyncValue.guard(_fetch);
+      _lastReloadError = state.error;
       return;
     }
-    // Riverpod 3 reload: retains the current value while refreshing
-    // and keeps it readable if the refresh fails (offline cache).
-    await update((_) => _fetch());
+    // Refresh failure after a successful load keeps the prior
+    // AsyncData rows readable (screen 04 offline cache) instead
+    // of rethrowing into the caller (#40, PR #39 flag); the
+    // failure is recorded in [lastReloadError] for the screen.
+    // (Riverpod update() would rethrow the fetch failure.)
+    try {
+      state = AsyncData(await _fetch());
+      _lastReloadError = null;
+    } catch (error) {
+      _lastReloadError = error;
+    }
   }
 
   void _replace(ListFriendshipsResponseItem updated) {
@@ -318,21 +333,36 @@ final friendshipsProvider =
 
 class FriendGroupsNotifier
     extends AsyncNotifier<List<ListFriendGroupsResponseItem>> {
+  Object? _lastReloadError;
+
+  /// Failure of the most recent [reload], or null when it landed
+  /// fresh data (#40), as on [FriendshipsNotifier.lastReloadError].
+  Object? get lastReloadError => _lastReloadError;
+
   @override
   Future<List<ListFriendGroupsResponseItem>> build() async {
     await ref.watch(sessionRestoredProvider.future);
-    return ref.read(apiProvider).listFriendGroups();
+    return _fetch();
   }
+
+  Future<List<ListFriendGroupsResponseItem>> _fetch() =>
+      ref.read(apiProvider).listFriendGroups();
 
   Future<void> reload() async {
     if (state.value == null) {
       state = const AsyncLoading<List<ListFriendGroupsResponseItem>>();
-      state = await AsyncValue.guard(
-        () => ref.read(apiProvider).listFriendGroups(),
-      );
+      state = await AsyncValue.guard(_fetch);
+      _lastReloadError = state.error;
       return;
     }
-    await update((_) => ref.read(apiProvider).listFriendGroups());
+    // Same post-load preservation as friendships reload (#40):
+    // prior AsyncData stays readable on failure, no rethrow.
+    try {
+      state = AsyncData(await _fetch());
+      _lastReloadError = null;
+    } catch (error) {
+      _lastReloadError = error;
+    }
   }
 
   Future<CreateFriendGroupResponse> createGroup(
