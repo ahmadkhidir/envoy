@@ -14,7 +14,10 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
-    "queue:ping": "tsx src/shared/queue-ping.ts"
+    "queue:ping": "tsx src/shared/queue-ping.ts",
+    "contracts:generate": "openapi-typescript ../../.contracts/api/openapi.yaml -o src/api/schema.ts && node src/api/generate-dart-models.mjs",
+    "contracts:lint": "redocly lint ../../.contracts/api/openapi.yaml",
+    "contracts:conformance": "python3 src/api/schemathesis_conformance.py"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.141",
@@ -27,13 +30,16 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@redocly/cli": "^2.97.0",
     "@types/node": "^24.19.5",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "^0.31.11",
     "eslint": "^10.17.0",
+    "openapi-typescript": "^7.13.0",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.76.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   }
 }

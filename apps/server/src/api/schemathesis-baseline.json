@@ -1,0 +1,780 @@
+{
+  "format_version": 1,
+  "schemathesis_version": "4.36.4",
+  "entries": [
+    {
+      "id": "f3dfc2",
+      "operation": "DELETE /confirmed-memory/{confirmedMemoryId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "f26005",
+      "operation": "DELETE /confirmed-memory/{confirmedMemoryId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "4b0613",
+      "operation": "DELETE /connected-accounts/{connectedAccountId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "02ec1d",
+      "operation": "DELETE /connected-accounts/{connectedAccountId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "e16f30",
+      "operation": "GET /action-log",
+      "check": "status_code_conformance",
+      "failure": "UndefinedStatusCode",
+      "signature": "404",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "2cfe6c",
+      "operation": "GET /action-log/{actionLogEntryId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "4eb9ec",
+      "operation": "GET /action-log/{actionLogEntryId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "323145",
+      "operation": "GET /approval-requests",
+      "check": "status_code_conformance",
+      "failure": "UndefinedStatusCode",
+      "signature": "404",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "794b7e",
+      "operation": "GET /approval-requests/{approvalRequestId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "4971f2",
+      "operation": "GET /approval-requests/{approvalRequestId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "f1d05c",
+      "operation": "GET /confirmed-memory",
+      "check": "status_code_conformance",
+      "failure": "UndefinedStatusCode",
+      "signature": "404",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "d54b9b",
+      "operation": "GET /connected-accounts",
+      "check": "status_code_conformance",
+      "failure": "UndefinedStatusCode",
+      "signature": "404",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "0f9d62",
+      "operation": "GET /connected-actions",
+      "check": "status_code_conformance",
+      "failure": "UndefinedStatusCode",
+      "signature": "404",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "987e98",
+      "operation": "GET /connected-actions/{connectedActionId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "e86183",
+      "operation": "GET /connected-actions/{connectedActionId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "3cfe8a",
+      "operation": "GET /friend-groups",
+      "check": "status_code_conformance",
+      "failure": "UndefinedStatusCode",
+      "signature": "404",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "e23eb0",
+      "operation": "GET /friend-groups/{friendGroupId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "c5abc9",
+      "operation": "GET /friend-groups/{friendGroupId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "95c60a",
+      "operation": "GET /friend-threads",
+      "check": "status_code_conformance",
+      "failure": "UndefinedStatusCode",
+      "signature": "404",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "5098d7",
+      "operation": "GET /friend-threads/{friendThreadId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "513011",
+      "operation": "GET /friend-threads/{friendThreadId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "fe28d8",
+      "operation": "GET /friend-threads/{friendThreadId}/messages",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "24e57f",
+      "operation": "GET /friend-threads/{friendThreadId}/messages",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "17778a",
+      "operation": "GET /friend-threads/{friendThreadId}/participants",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "8c3e1a",
+      "operation": "GET /friend-threads/{friendThreadId}/participants",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "379d79",
+      "operation": "GET /friendships",
+      "check": "status_code_conformance",
+      "failure": "UndefinedStatusCode",
+      "signature": "404",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "ebfde0",
+      "operation": "GET /friendships/{friendshipId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "890efe",
+      "operation": "GET /friendships/{friendshipId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "27f753",
+      "operation": "GET /me",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "89c3fa",
+      "operation": "GET /me",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "9ec13e",
+      "operation": "GET /me/personal-agent",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "51c7bf",
+      "operation": "GET /me/personal-agent",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "bf9f90",
+      "operation": "GET /owner-sessions",
+      "check": "status_code_conformance",
+      "failure": "UndefinedStatusCode",
+      "signature": "404",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "e357fa",
+      "operation": "GET /owner-sessions/{ownerSessionId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "f89b2f",
+      "operation": "GET /owner-sessions/{ownerSessionId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "20adcf",
+      "operation": "GET /owner-sessions/{ownerSessionId}/messages",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "7c3731",
+      "operation": "GET /owner-sessions/{ownerSessionId}/messages",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "b69658",
+      "operation": "GET /owner-sessions/{ownerSessionId}/search",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "622670",
+      "operation": "GET /owner-sessions/{ownerSessionId}/search",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "4245f9",
+      "operation": "GET /policy-rules",
+      "check": "status_code_conformance",
+      "failure": "UndefinedStatusCode",
+      "signature": "404",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "86b509",
+      "operation": "GET /response-design",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "e75a55",
+      "operation": "GET /response-design",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "619dec",
+      "operation": "PATCH /confirmed-memory/{confirmedMemoryId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "9bffdb",
+      "operation": "PATCH /confirmed-memory/{confirmedMemoryId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "91d79f",
+      "operation": "PATCH /friend-groups/{friendGroupId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "14148d",
+      "operation": "PATCH /friend-groups/{friendGroupId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "c721b0",
+      "operation": "PATCH /friend-threads/{friendThreadId}/participants/me/control-mode",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "eb29c8",
+      "operation": "PATCH /friend-threads/{friendThreadId}/participants/me/control-mode",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "2b1534",
+      "operation": "PATCH /me",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "c389ba",
+      "operation": "PATCH /me",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "50563e",
+      "operation": "PATCH /policy-rules/{policyRuleId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "8dfaaa",
+      "operation": "PATCH /policy-rules/{policyRuleId}",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "dbf4bf",
+      "operation": "POST /action-log/{actionLogEntryId}/undo",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "1fb138",
+      "operation": "POST /action-log/{actionLogEntryId}/undo",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "499572",
+      "operation": "POST /approval-requests/{approvalRequestId}/decision",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "c0953c",
+      "operation": "POST /approval-requests/{approvalRequestId}/decision",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "45c83c",
+      "operation": "POST /auth/session/refresh",
+      "check": "status_code_conformance",
+      "failure": "UndefinedStatusCode",
+      "signature": "404",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "b705a8",
+      "operation": "POST /auth/sign-in",
+      "check": "status_code_conformance",
+      "failure": "UndefinedStatusCode",
+      "signature": "404",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "5ec58c",
+      "operation": "POST /auth/sign-out",
+      "check": "status_code_conformance",
+      "failure": "UndefinedStatusCode",
+      "signature": "404",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "75771f",
+      "operation": "POST /confirmed-memory",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "9b0bfa",
+      "operation": "POST /confirmed-memory",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "57e8d5",
+      "operation": "POST /connected-accounts",
+      "check": "status_code_conformance",
+      "failure": "UndefinedStatusCode",
+      "signature": "404",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "7956b9",
+      "operation": "POST /friend-groups",
+      "check": "status_code_conformance",
+      "failure": "UndefinedStatusCode",
+      "signature": "404",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "b441da",
+      "operation": "POST /friend-threads",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "5fb8c5",
+      "operation": "POST /friend-threads",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "e7dd1e",
+      "operation": "POST /friend-threads/{friendThreadId}/joining-decision",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "c598c2",
+      "operation": "POST /friend-threads/{friendThreadId}/joining-decision",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "1a66b6",
+      "operation": "POST /friend-threads/{friendThreadId}/messages",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "a8c6bf",
+      "operation": "POST /friend-threads/{friendThreadId}/messages",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "c9a05c",
+      "operation": "POST /friend-threads/{friendThreadId}/participants",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "93f2f5",
+      "operation": "POST /friend-threads/{friendThreadId}/participants",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "d5dafe",
+      "operation": "POST /friendships",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "b1634a",
+      "operation": "POST /friendships",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "8363da",
+      "operation": "POST /friendships/{friendshipId}/block",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "f0399d",
+      "operation": "POST /friendships/{friendshipId}/block",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "246746",
+      "operation": "POST /friendships/{friendshipId}/consent-response",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "fef38f",
+      "operation": "POST /friendships/{friendshipId}/consent-response",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "6cd73d",
+      "operation": "POST /me/personal-agent",
+      "check": "status_code_conformance",
+      "failure": "UndefinedStatusCode",
+      "signature": "404",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "84add8",
+      "operation": "POST /owner-sessions",
+      "check": "status_code_conformance",
+      "failure": "UndefinedStatusCode",
+      "signature": "404",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "b21db8",
+      "operation": "POST /owner-sessions/{ownerSessionId}/messages",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "a6bd03",
+      "operation": "POST /owner-sessions/{ownerSessionId}/messages",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "e7ddde",
+      "operation": "POST /policy-rules",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "ed3e36",
+      "operation": "POST /policy-rules",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "89c94c",
+      "operation": "POST /safety-reports",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "additionalProperties",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "47f0e0",
+      "operation": "POST /safety-reports",
+      "check": "response_schema_conformance",
+      "failure": "JsonSchemaError",
+      "signature": "required",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    },
+    {
+      "id": "242ee1",
+      "operation": "PUT /response-design",
+      "check": "status_code_conformance",
+      "failure": "UndefinedStatusCode",
+      "signature": "404",
+      "first_seen": "2026-12-20",
+      "last_seen": "2026-12-20"
+    }
+  ]
+}
