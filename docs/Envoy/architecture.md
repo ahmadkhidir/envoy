@@ -56,7 +56,7 @@ The Mobile App talks only to the Core Service, which owns accounts, consent, own
 **Responsibility:** Owns the pinned economical model selection, model calls, context limits, retry limits, and per-feature cost recording.
 **Provides:** Model completions and structured proposals to the Agent Orchestrator and Evaluation Harness.
 **Consumes:** Relational Store, Foundation model provider.
-**Platform Notes:** Provider and exact model version are selected and recorded before beta evaluation under the model gate in Cross-Cutting Concerns. No production model substitution bypasses that gate.
+**Platform Notes:** The selected provider and model, OpenCode Go and Muse Ember 1.1, are accessed through the Go inference API from the Model Gateway only, under the model gate in Cross-Cutting Concerns. No production model substitution bypasses that gate.
 
 ### Component: Evaluation Harness
 
@@ -113,7 +113,7 @@ Vertical sizing first for the Core Service and Relational Store. Add worker capa
 
 Authentication and authorization are owner-scoped in every component, admin and support roles require MFA under NFR-011, and a personal agent can never widen its own policy, approval, spend, or data-sharing permission. Errors propagate with the feature fallbacks in [FEAT-003](features/FEAT-003.md), [FEAT-005](features/FEAT-005.md), and [FEAT-008](features/FEAT-008.md); retries are bounded, external action steps carry idempotency keys, and unknown purchase outcomes are never retried automatically. Logging records operational events, audit actions under NFR-019, and model usage against the NFR-020, NFR-021, and NFR-022 ceilings, with cost alerts before a ceiling is breached. Backup and restore meet NFR-009 and NFR-010 and are proven by the drills in [nfr](nfr.md).
 
-Model governance uses one economical model tier for FEAT-003, FEAT-005, and FEAT-008. The exact provider, model, and version remain undecided in this document: candidate providers may be trialled, including OpenCode Go only if its production terms, pricing, and limits fit, and the selected provider, model, and version must be recorded before the NFR-020, NFR-021, and NFR-022 evaluations run. Any later provider, model, or version substitution requires rerunning those evaluations. If the selected provider is unavailable or the model is retired, agent actions pause under the feature fallbacks and no unpinned substitute model serves production traffic.
+Model governance uses one economical model tier for FEAT-003, FEAT-005, and FEAT-008. The selected provider is OpenCode Go and the selected model is Muse Ember 1.1, accessed through the Go inference API from the server-side Model Gateway only. The NFR-020, NFR-021, and NFR-022 evaluations run before production use. Any later provider, model, or version substitution requires rerunning those evaluations. If the selected provider is unavailable or the model is retired, agent actions pause under the feature fallbacks and no unpinned substitute model serves production traffic.
 
 NFR coverage by component:
 
