@@ -56,6 +56,8 @@
 | `danger-500` | #DC2626 | #EF4444 | Danger accents and active states |
 | `danger-300` | #FCA5A5 | #991B1B | Selected danger backgrounds |
 | `danger-100` | #FEE2E2 | #450A0A | Danger tints and labels on filled danger surfaces |
+| `surface-variant` | #FFFFFF | #1B2D2A | Card, input, and resting component surfaces (Stitch DS role) |
+| `on-primary` | #FFFFFF | #083344 | Text and icon colour on filled primary surfaces (Stitch DS role) |
 
 Structural role mappings:
 
@@ -66,6 +68,18 @@ Structural role mappings:
 - `border`: `neutral-300`
 - `status-bar`: `neutral-100`
 - `system-nav-bar`: `neutral-100`
+- `primary`: light `#0E7490` (`lagoon-700`), dark `#22D3EE` (`lagoon-700` dark)
+- `on-primary`: light `#FFFFFF`, dark `#083344` (`lagoon-100` dark)
+- `primary-container`: light `#CFFAFE` (`lagoon-100`), dark `#155E75` (`lagoon-300` dark)
+- `on-primary-container`: light `#083344` (`lagoon-900`), dark `#A5F3FC` (`lagoon-900` dark)
+- `on-surface`: light `#14201F` (`neutral-900`), dark `#DDE7E4` (`neutral-900` dark)
+- `surface-variant`: light `#FFFFFF`, dark `#1B2D2A`
+- `on-surface-variant`: light `#3F4A48` (`neutral-700`), dark `#A8B8B3` (`neutral-700` dark)
+- `on-surface-secondary`: light `#083344` (`lagoon-900`), dark `#A5F3FC` (`lagoon-900` dark)
+- `outline`: light `#B9C4BF` (`neutral-300`), dark `#2C3A37` (`neutral-300` dark)
+- `success` / `on-success`: light `#047857` / `#FFFFFF`, dark `#34D399` / `#022C22`
+- `warning` / `on-warning`: light `#B45309` / `#FFFFFF`, dark `#FBBF24` / `#451A03`
+- `danger` / `on-danger`: light `#B91C1C` / `#FFFFFF`, dark `#F87171` / `#450A0A`
 
 ### Typography
 
