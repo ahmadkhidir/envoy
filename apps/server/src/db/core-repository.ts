@@ -1,14 +1,20 @@
-import { and, asc, eq, isNull, or } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, isNull, or } from "drizzle-orm";
 import type { Database } from "./client.js";
 import {
   accounts,
   actionLogEntries,
+  approvalRequests,
   authSessions,
+  confirmedMemories,
   friendGroupMembers,
   friendGroups,
   friendships,
+  ownerSessions,
   personalAgents,
+  policyRules,
+  responseDesigns,
   safetyReports,
+  sessionMessages,
   threadMessages,
   threadParticipants,
   friendThreads,
@@ -362,6 +368,299 @@ export function createDrizzleCoreStore(database: Database): CoreStore {
             isNull(authSessions.revokedAt),
           ),
         );
+    },
+
+    async insertOwnerSession(record) {
+      const [row] = await db.insert(ownerSessions).values(record).returning();
+      return row as typeof record;
+    },
+
+    async listOwnerSessionsForAccount(accountId) {
+      return db
+        .select()
+        .from(ownerSessions)
+        .where(eq(ownerSessions.accountId, accountId))
+        .orderBy(desc(ownerSessions.updatedAt), desc(ownerSessions.id));
+    },
+
+    async findOwnerSessionByIdForAccount(ownerSessionId, accountId) {
+      const [row] = await db
+        .select()
+        .from(ownerSessions)
+        .where(
+          and(
+            eq(ownerSessions.id, ownerSessionId),
+            eq(ownerSessions.accountId, accountId),
+          ),
+        )
+        .limit(1);
+      return row ?? null;
+    },
+
+    async touchOwnerSessionForAccount(ownerSessionId, accountId, updatedAt) {
+      await db
+        .update(ownerSessions)
+        .set({ updatedAt })
+        .where(
+          and(
+            eq(ownerSessions.id, ownerSessionId),
+            eq(ownerSessions.accountId, accountId),
+          ),
+        );
+    },
+
+    async insertSessionMessage(record) {
+      const [row] = await db
+        .insert(sessionMessages)
+        .values(record)
+        .returning();
+      return row as typeof record;
+    },
+
+    async findSessionMessageById(sessionMessageId) {
+      const [row] = await db
+        .select()
+        .from(sessionMessages)
+        .where(eq(sessionMessages.id, sessionMessageId))
+        .limit(1);
+      return row ?? null;
+    },
+
+    async listSessionMessagesForSession(ownerSessionId, accountId) {
+      const rows = await db
+        .select()
+        .from(sessionMessages)
+        .innerJoin(
+          ownerSessions,
+          and(
+            eq(ownerSessions.id, sessionMessages.ownerSessionId),
+            eq(ownerSessions.accountId, accountId),
+          ),
+        )
+        .where(eq(sessionMessages.ownerSessionId, ownerSessionId))
+        .orderBy(asc(sessionMessages.createdAt), asc(sessionMessages.id));
+      return rows.map((row) => row.session_messages);
+    },
+
+    async searchSessionMessages(ownerSessionId, accountId, query) {
+      const escaped = query.replace(/\\/g, "\\\\").replace(/%/g, "\\%").replace(/_/g, "\\_");
+      const rows = await db
+        .select()
+        .from(sessionMessages)
+        .innerJoin(
+          ownerSessions,
+          and(
+            eq(ownerSessions.id, sessionMessages.ownerSessionId),
+            eq(ownerSessions.accountId, accountId),
+          ),
+        )
+        .where(
+          and(
+            eq(sessionMessages.ownerSessionId, ownerSessionId),
+            ilike(sessionMessages.body, `%${escaped}%`),
+          ),
+        )
+        .orderBy(asc(sessionMessages.createdAt), asc(sessionMessages.id));
+      return rows.map((row) => row.session_messages);
+    },
+
+    async listPolicyRulesForAccount(accountId) {
+      return db
+        .select()
+        .from(policyRules)
+        .where(eq(policyRules.accountId, accountId))
+        .orderBy(asc(policyRules.createdAt), asc(policyRules.id));
+    },
+
+    async findPolicyRuleByIdForAccount(policyRuleId, accountId) {
+      const [row] = await db
+        .select()
+        .from(policyRules)
+        .where(
+          and(eq(policyRules.id, policyRuleId), eq(policyRules.accountId, accountId)),
+        )
+        .limit(1);
+      return row ?? null;
+    },
+
+    async insertPolicyRule(record) {
+      const [row] = await db.insert(policyRules).values(record).returning();
+      return row as typeof record;
+    },
+
+    async updatePolicyRuleForAccount(policyRuleId, accountId, patch) {
+      const [row] = await db
+        .update(policyRules)
+        .set({ ...patch })
+        .where(
+          and(eq(policyRules.id, policyRuleId), eq(policyRules.accountId, accountId)),
+        )
+        .returning();
+      return row ?? null;
+    },
+
+    async listFriendGroupsContainingMember(ownerAccountId, memberAccountId) {
+      const rows = await db
+        .select()
+        .from(friendGroups)
+        .innerJoin(
+          friendGroupMembers,
+          and(
+            eq(friendGroupMembers.friendGroupId, friendGroups.id),
+            eq(friendGroupMembers.memberAccountId, memberAccountId),
+          ),
+        )
+        .where(eq(friendGroups.ownerAccountId, ownerAccountId))
+        .orderBy(asc(friendGroups.createdAt), asc(friendGroups.id));
+      return rows.map((row) => row.friend_groups);
+    },
+
+    async findResponseDesignByAccountId(accountId) {
+      const [row] = await db
+        .select()
+        .from(responseDesigns)
+        .where(eq(responseDesigns.accountId, accountId))
+        .limit(1);
+      return row ?? null;
+    },
+
+    async upsertResponseDesign(record) {
+      const [row] = await db
+        .insert(responseDesigns)
+        .values(record)
+        .onConflictDoUpdate({
+          target: responseDesigns.personalAgentId,
+          set: {
+            instructionText: record.instructionText,
+            updatedAt: record.updatedAt,
+          },
+        })
+        .returning();
+      return row as typeof record;
+    },
+
+    async listActiveConfirmedMemories(accountId) {
+      return db
+        .select()
+        .from(confirmedMemories)
+        .where(
+          and(
+            eq(confirmedMemories.accountId, accountId),
+            eq(confirmedMemories.status, "active"),
+          ),
+        )
+        .orderBy(asc(confirmedMemories.confirmedAt), asc(confirmedMemories.id));
+    },
+
+    async findConfirmedMemoryByIdForAccount(confirmedMemoryId, accountId) {
+      const [row] = await db
+        .select()
+        .from(confirmedMemories)
+        .where(
+          and(
+            eq(confirmedMemories.id, confirmedMemoryId),
+            eq(confirmedMemories.accountId, accountId),
+          ),
+        )
+        .limit(1);
+      return row ?? null;
+    },
+
+    async insertConfirmedMemory(record) {
+      const [row] = await db
+        .insert(confirmedMemories)
+        .values(record)
+        .returning();
+      return row as typeof record;
+    },
+
+    async updateConfirmedMemoryForAccount(confirmedMemoryId, accountId, patch) {
+      const [row] = await db
+        .update(confirmedMemories)
+        .set({ ...patch })
+        .where(
+          and(
+            eq(confirmedMemories.id, confirmedMemoryId),
+            eq(confirmedMemories.accountId, accountId),
+          ),
+        )
+        .returning();
+      return row ?? null;
+    },
+
+    async listApprovalRequestsForAccount(accountId, status) {
+      return db
+        .select()
+        .from(approvalRequests)
+        .where(
+          status === undefined
+            ? eq(approvalRequests.accountId, accountId)
+            : and(
+                eq(approvalRequests.accountId, accountId),
+                eq(approvalRequests.status, status),
+              ),
+        )
+        .orderBy(asc(approvalRequests.createdAt), asc(approvalRequests.id));
+    },
+
+    async findApprovalRequestByIdForAccount(approvalRequestId, accountId) {
+      const [row] = await db
+        .select()
+        .from(approvalRequests)
+        .where(
+          and(
+            eq(approvalRequests.id, approvalRequestId),
+            eq(approvalRequests.accountId, accountId),
+          ),
+        )
+        .limit(1);
+      return row ?? null;
+    },
+
+    async insertApprovalRequest(record) {
+      const [row] = await db
+        .insert(approvalRequests)
+        .values(record)
+        .returning();
+      return row as typeof record;
+    },
+
+    async recordApprovalDecisionForAccount(
+      approvalRequestId,
+      accountId,
+      decision,
+      audit,
+    ) {
+      return db.transaction(async (tx) => {
+        const [row] = await tx
+          .update(approvalRequests)
+          .set({ status: decision.status, decidedAt: decision.decidedAt })
+          .where(
+            and(
+              eq(approvalRequests.id, approvalRequestId),
+              eq(approvalRequests.accountId, accountId),
+              eq(approvalRequests.status, "pending"),
+            ),
+          )
+          .returning();
+        if (!row) {
+          const [existing] = await tx
+            .select({ id: approvalRequests.id })
+            .from(approvalRequests)
+            .where(
+              and(
+                eq(approvalRequests.id, approvalRequestId),
+                eq(approvalRequests.accountId, accountId),
+              ),
+            )
+            .limit(1);
+          return existing
+            ? ({ kind: "already-decided" } as const)
+            : ({ kind: "not-found" } as const);
+        }
+        await tx.insert(actionLogEntries).values(audit);
+        return { kind: "recorded", request: row } as const;
+      });
     },
   };
 }

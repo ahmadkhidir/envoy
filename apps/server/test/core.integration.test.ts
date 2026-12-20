@@ -15,8 +15,8 @@ import {
   personalAgents,
   safetyReports,
 } from "../src/db/schema.js";
-import { createMockProviderVerifier } from "../src/modules/core/auth-service.js";
 import { createCoreService } from "../src/modules/core/core-service.js";
+import { createTestFirebase } from "./helpers/firebase.js";
 import { createLogger } from "../src/shared/logger.js";
 
 /**
@@ -38,12 +38,15 @@ describeIntegration("core service (Postgres)", () => {
   const jonasEmail = `it-jonas-${suffix}@example.com`;
   const accountIds: string[] = [];
 
+  let firebase: ReturnType<typeof createTestFirebase>;
+
   beforeAll(async () => {
     database = createDatabase(databaseUrl as string);
     await runMigrations(database);
+    firebase = createTestFirebase();
     const core = createCoreService({
       store: createDrizzleCoreStore(database),
-      providerVerifier: createMockProviderVerifier(),
+      providerVerifier: firebase.verifier,
       logger: createLogger("silent"),
     });
     app = buildApp({ logger: createLogger("silent"), core });
@@ -99,7 +102,7 @@ describeIntegration("core service (Postgres)", () => {
       const response = await app.inject({
         method: "POST",
         url: "/auth/sign-in",
-        payload: { email, providerAccessToken: "mock-token" },
+        payload: { email, providerAccessToken: firebase.tokenFor(email) },
       });
       expect(response.statusCode).toBe(200);
       const created = response.json() as {

@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buildApp } from "../../server.js";
 import { createLogger } from "../../shared/logger.js";
 import {
-  createMockProviderVerifier,
-  createRejectingProviderVerifier,
-  type ProviderTokenVerifier,
-} from "./auth-service.js";
+  createTestFirebase,
+  tamperToken,
+  type TestFirebaseHarness,
+} from "../../../test/helpers/firebase.js";
 import { createCoreService } from "./core-service.js";
 import { InMemoryCoreStore } from "./in-memory-repository.js";
 import type {
@@ -18,10 +18,11 @@ import type {
 
 /**
  * HTTP contract tests for C-001..C-016 and C-052 over the in-memory
- * store with the deterministic mock verifier: auth/session lifecycle,
- * owner-scoped account and agent reads, exact-email invitations,
- * per-side consent, block, consenting-only groups, and safety reports
- * with audit entries. No live provider or database is touched.
+ * store with locally signed Firebase tokens (test/helpers/firebase):
+ * auth/session lifecycle, owner-scoped account and agent reads,
+ * exact-email invitations, per-side consent, block, consenting-only
+ * groups, and safety reports with audit entries. No live provider or
+ * database is touched.
  */
 
 interface SignInResult {
@@ -44,13 +45,16 @@ describe("core routes (C-001..C-016, C-052)", () => {
   let app: ReturnType<typeof buildApp>;
   let telemetry: Record<string, unknown>[];
 
-  async function makeApp(verifier: ProviderTokenVerifier = createMockProviderVerifier()) {
+  let firebase: TestFirebaseHarness;
+
+  async function makeApp(harness: TestFirebaseHarness = createTestFirebase()) {
+    firebase = harness;
     store = new InMemoryCoreStore();
     telemetry = [];
     let sequence = 0;
     const core = createCoreService({
       store,
-      providerVerifier: verifier,
+      providerVerifier: harness.verifier,
       logger: {
         info: (object: Record<string, unknown>) => {
           telemetry.push(object);
@@ -66,7 +70,7 @@ describe("core routes (C-001..C-016, C-052)", () => {
     const response = await app.inject({
       method: "POST",
       url: "/auth/sign-in",
-      payload: { email, providerAccessToken: "mock-token" },
+      payload: { email, providerAccessToken: firebase.tokenFor(email) },
     });
     expect(response.statusCode).toBe(200);
     return body<SignInResult>(response);
@@ -162,12 +166,13 @@ describe("core routes (C-001..C-016, C-052)", () => {
     });
 
     it("sign-in with an unvalidatable credential is 401, never a guessed account", async () => {
-      await app.close();
-      await makeApp(createRejectingProviderVerifier());
       const response = await app.inject({
         method: "POST",
         url: "/auth/sign-in",
-        payload: { email: "maya@example.com", providerAccessToken: "anything" },
+        payload: {
+          email: "maya@example.com",
+          providerAccessToken: tamperToken(firebase.tokenFor("maya@example.com")),
+        },
       });
       expect(response.statusCode).toBe(401);
       expect([...store.accounts.values()]).toHaveLength(0);

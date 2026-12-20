@@ -88,6 +88,11 @@ async function buildAndBootServer() {
       HOST: "127.0.0.1",
       PORT: String(port),
       DATABASE_URL: databaseUrl,
+      // Boot now requires a Firebase project id (ADR-005); the smoke
+      // check only proves /healthz, so a placeholder name suffices and
+      // no token is ever verified here.
+      FIREBASE_PROJECT_ID:
+        process.env.FIREBASE_PROJECT_ID ?? "envoy-boot-smoke",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

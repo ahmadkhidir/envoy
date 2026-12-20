@@ -12,6 +12,15 @@ import type { ActorContext } from "./auth-service.js";
 import type { ConsentStatus } from "./repository.js";
 import type { UpdateAccountInput } from "./account-service.js";
 import type { CreateSafetyReportInput } from "./safety-service.js";
+import type {
+  CreateConfirmedMemoryInput,
+  UpdateConfirmedMemoryInput,
+} from "./confirmed-memory-service.js";
+import type {
+  CreatePolicyRuleInput,
+  UpdatePolicyRuleInput,
+} from "./policy-controls-service.js";
+import type { ApprovalStatus } from "./repository.js";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -19,13 +28,113 @@ declare module "fastify" {
   }
 }
 
+const sessionMessageBody = {
+  type: "object",
+  additionalProperties: false,
+  required: ["body"],
+  properties: {
+    body: { type: "string", maxLength: 10000 },
+  },
+} as const;
+
+const sessionSearchQuery = {
+  type: "object",
+  additionalProperties: false,
+  required: ["query"],
+  properties: {
+    query: { type: "string", minLength: 1 },
+  },
+} as const;
+
+const policyRuleCreateBody = {
+  type: "object",
+  additionalProperties: false,
+  required: ["actionCategory", "scopeType", "effect"],
+  properties: {
+    actionCategory: {
+      type: "string",
+      enum: ["messaging", "scheduling", "dataSharing", "purchases"],
+    },
+    scopeType: {
+      type: "string",
+      enum: ["friend", "friendGroup", "allFriends"],
+    },
+    scopeAccountId: { type: "string" },
+    scopeFriendGroupId: { type: "string" },
+    effect: {
+      type: "string",
+      enum: ["allow", "deny", "approvalRequired"],
+    },
+  },
+} as const;
+
+const policyRulePatchBody = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    actionCategory: {
+      type: "string",
+      enum: ["messaging", "scheduling", "dataSharing", "purchases"],
+    },
+    scopeType: {
+      type: "string",
+      enum: ["friend", "friendGroup", "allFriends"],
+    },
+    scopeAccountId: { type: ["string", "null"] },
+    scopeFriendGroupId: { type: ["string", "null"] },
+    effect: {
+      type: "string",
+      enum: ["allow", "deny", "approvalRequired"],
+    },
+  },
+} as const;
+
+const responseDesignBody = {
+  type: "object",
+  additionalProperties: false,
+  required: ["instructionText"],
+  properties: {
+    instructionText: { type: "string", maxLength: 2000 },
+  },
+} as const;
+
+const memoryCreateBody = {
+  type: "object",
+  additionalProperties: false,
+  required: ["label", "detailText"],
+  properties: {
+    label: { type: "string", maxLength: 100 },
+    detailText: { type: "string", maxLength: 5000 },
+    sourceOwnerSessionId: { type: "string" },
+  },
+} as const;
+
+const memoryPatchBody = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    label: { type: "string", maxLength: 100 },
+    detailText: { type: "string", maxLength: 5000 },
+  },
+} as const;
+
+const approvalDecisionBody = {
+  type: "object",
+  additionalProperties: false,
+  required: ["status"],
+  properties: {
+    status: { type: "string", enum: ["approved", "denied"] },
+  },
+} as const;
+
 /**
  * Core Service HTTP routes for the frozen friendship/account surface
- * (C-001..C-016, C-052). Boundary validation mirrors the contract
- * schemas (additionalProperties: false); the bearer pre-handler runs
- * before domain logic and scopes every handler to the acting owner.
- * Domain failures throw the shared ApiError kinds, rendered by the
- * app error handler as the contract Error shape.
+ * (C-001..C-016, C-052) and the Phase 2 owner-control surface
+ * (C-017..C-022, C-032..C-043). Boundary validation mirrors the
+ * contract schemas (additionalProperties: false); the bearer
+ * pre-handler runs before domain logic and scopes every handler to
+ * the acting owner. Domain failures throw the shared ApiError kinds,
+ * rendered by the app error handler as the contract Error shape.
  */
 
 const emailSchema = { type: "string", format: "email", maxLength: 254 } as const;
@@ -108,6 +217,26 @@ interface ConsentBody {
 interface FriendGroupBody {
   name?: string;
   memberAccountIds?: string[];
+}
+
+interface SessionMessageBody {
+  body: string;
+}
+
+interface SessionSearchQuery {
+  query: string;
+}
+
+interface ResponseDesignBody {
+  instructionText: string;
+}
+
+interface ApprovalListQuery {
+  status?: ApprovalStatus;
+}
+
+interface ApprovalDecisionBody {
+  status: string;
 }
 
 export function registerCoreRoutes<
@@ -304,5 +433,205 @@ export function registerCoreRoutes<
       );
       return reply.status(201).send(created);
     },
+  );
+
+  app.get(
+    "/owner-sessions",
+    { preHandler: requireActor },
+    async (request: FastifyRequest) =>
+      core.ownerSessions.listOwnerSessions(request.actor),
+  );
+
+  app.post(
+    "/owner-sessions",
+    { preHandler: requireActor },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const created = await core.ownerSessions.createOwnerSession(request.actor);
+      return reply.status(201).send(created);
+    },
+  );
+
+  app.get<{ Params: { ownerSessionId: string } }>(
+    "/owner-sessions/:ownerSessionId",
+    { preHandler: requireActor },
+    async (request) =>
+      core.ownerSessions.getOwnerSession(
+        request.actor,
+        request.params.ownerSessionId,
+      ),
+  );
+
+  app.get<{ Params: { ownerSessionId: string } }>(
+    "/owner-sessions/:ownerSessionId/messages",
+    { preHandler: requireActor },
+    async (request) =>
+      core.ownerSessions.listSessionMessages(
+        request.actor,
+        request.params.ownerSessionId,
+      ),
+  );
+
+  app.post<{
+    Params: { ownerSessionId: string };
+    Body: SessionMessageBody;
+  }>(
+    "/owner-sessions/:ownerSessionId/messages",
+    { preHandler: requireActor, schema: { body: sessionMessageBody } },
+    async (request, reply) => {
+      const accepted = await core.ownerSessions.sendSessionMessage(
+        request.actor,
+        request.params.ownerSessionId,
+        request.body.body,
+      );
+      return reply.status(202).send(accepted);
+    },
+  );
+
+  app.get<{
+    Params: { ownerSessionId: string };
+    Querystring: SessionSearchQuery;
+  }>(
+    "/owner-sessions/:ownerSessionId/search",
+    {
+      preHandler: requireActor,
+      schema: { querystring: sessionSearchQuery },
+    },
+    async (request) =>
+      core.ownerSessions.searchSession(
+        request.actor,
+        request.params.ownerSessionId,
+        request.query.query,
+      ),
+  );
+
+  app.get(
+    "/policy-rules",
+    { preHandler: requireActor },
+    async (request: FastifyRequest) =>
+      core.policyControls.listPolicyRules(request.actor),
+  );
+
+  app.post<{ Body: CreatePolicyRuleInput }>(
+    "/policy-rules",
+    { preHandler: requireActor, schema: { body: policyRuleCreateBody } },
+    async (request, reply) => {
+      const created = await core.policyControls.createPolicyRule(
+        request.actor,
+        request.body,
+      );
+      return reply.status(201).send(created);
+    },
+  );
+
+  app.patch<{ Params: { policyRuleId: string }; Body: UpdatePolicyRuleInput }>(
+    "/policy-rules/:policyRuleId",
+    { preHandler: requireActor, schema: { body: policyRulePatchBody } },
+    async (request) =>
+      core.policyControls.updatePolicyRule(
+        request.actor,
+        request.params.policyRuleId,
+        request.body,
+      ),
+  );
+
+  app.get(
+    "/response-design",
+    { preHandler: requireActor },
+    async (request: FastifyRequest) =>
+      core.policyControls.getResponseDesign(request.actor),
+  );
+
+  app.put<{ Body: ResponseDesignBody }>(
+    "/response-design",
+    { preHandler: requireActor, schema: { body: responseDesignBody } },
+    async (request) =>
+      core.policyControls.putResponseDesign(
+        request.actor,
+        request.body.instructionText,
+      ),
+  );
+
+  app.get(
+    "/confirmed-memory",
+    { preHandler: requireActor },
+    async (request: FastifyRequest) =>
+      core.confirmedMemory.listConfirmedMemory(request.actor),
+  );
+
+  app.post<{ Body: CreateConfirmedMemoryInput }>(
+    "/confirmed-memory",
+    { preHandler: requireActor, schema: { body: memoryCreateBody } },
+    async (request, reply) => {
+      const created = await core.confirmedMemory.createConfirmedMemory(
+        request.actor,
+        request.body,
+      );
+      return reply.status(201).send(created);
+    },
+  );
+
+  app.patch<{
+    Params: { confirmedMemoryId: string };
+    Body: UpdateConfirmedMemoryInput;
+  }>(
+    "/confirmed-memory/:confirmedMemoryId",
+    { preHandler: requireActor, schema: { body: memoryPatchBody } },
+    async (request) =>
+      core.confirmedMemory.updateConfirmedMemory(
+        request.actor,
+        request.params.confirmedMemoryId,
+        request.body,
+      ),
+  );
+
+  app.delete<{ Params: { confirmedMemoryId: string } }>(
+    "/confirmed-memory/:confirmedMemoryId",
+    { preHandler: requireActor },
+    async (request, reply) => {
+      await core.confirmedMemory.deleteConfirmedMemory(
+        request.actor,
+        request.params.confirmedMemoryId,
+      );
+      return reply.status(204).send();
+    },
+  );
+
+  app.get<{ Querystring: ApprovalListQuery }>(
+    "/approval-requests",
+    // No querystring schema (C-041 documents no 400): a malformed or
+    // repeated status parameter is normalised by the handler and the
+    // service returns an empty list for unknown values.
+    { preHandler: requireActor },
+    async (request) => {
+      const raw: unknown = request.query.status;
+      const status = Array.isArray(raw)
+        ? (raw[0] as ApprovalStatus | undefined)
+        : (raw as ApprovalStatus | undefined);
+      return core.approvals.listApprovalRequests(request.actor, status);
+    },
+  );
+
+  app.get<{ Params: { approvalRequestId: string } }>(
+    "/approval-requests/:approvalRequestId",
+    { preHandler: requireActor },
+    async (request) =>
+      core.approvals.getApprovalRequest(
+        request.actor,
+        request.params.approvalRequestId,
+      ),
+  );
+
+  app.post<{
+    Params: { approvalRequestId: string };
+    Body: ApprovalDecisionBody;
+  }>(
+    "/approval-requests/:approvalRequestId/decision",
+    { preHandler: requireActor, schema: { body: approvalDecisionBody } },
+    async (request) =>
+      core.approvals.recordApprovalDecision(
+        request.actor,
+        request.params.approvalRequestId,
+        request.body.status,
+      ),
   );
 }

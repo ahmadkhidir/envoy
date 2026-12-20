@@ -48,11 +48,33 @@ describe("parseEnv", () => {
     }
   });
 
-  it("parses AUTH_MOCK_PROVIDER only for the exact opt-in value", () => {
-    expect(parseEnv({}).authMockProvider).toBe(false);
-    expect(parseEnv({ AUTH_MOCK_PROVIDER: "true" }).authMockProvider).toBe(true);
-    expect(parseEnv({ AUTH_MOCK_PROVIDER: "TRUE" }).authMockProvider).toBe(false);
-    expect(parseEnv({ AUTH_MOCK_PROVIDER: "1" }).authMockProvider).toBe(false);
+  it("parses FIREBASE_PROJECT_ID and OPENCODE_GO_API_KEY without echoing values", () => {
+    const config = parseEnv({
+      FIREBASE_PROJECT_ID: "envoy-test",
+      OPENCODE_GO_API_KEY: "hunter2-secret",
+    });
+    expect(config.firebaseProjectId).toBe("envoy-test");
+    expect(config.openCodeGoApiKey).toBe("hunter2-secret");
+    expect(parseEnv({}).firebaseProjectId).toBeUndefined();
+    expect(parseEnv({}).openCodeGoApiKey).toBeUndefined();
+  });
+
+  it("fails fast naming FIREBASE_PROJECT_ID / OPENCODE_GO_API_KEY when required", () => {
+    try {
+      parseEnv({}, { requireFirebaseProjectId: true });
+      expect.unreachable();
+    } catch (error) {
+      expect(error).toBeInstanceOf(EnvError);
+      expect((error as EnvError).variables).toContain("FIREBASE_PROJECT_ID");
+    }
+    try {
+      parseEnv({}, { requireOpenCodeGoApiKey: true });
+      expect.unreachable();
+    } catch (error) {
+      expect(error).toBeInstanceOf(EnvError);
+      expect((error as EnvError).variables).toContain("OPENCODE_GO_API_KEY");
+      expect((error as Error).message).not.toContain("hunter2");
+    }
   });
 
   it("rejects invalid PORT, NODE_ENV, and LOG_LEVEL", () => {

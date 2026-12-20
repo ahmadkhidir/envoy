@@ -10,6 +10,24 @@ import type { Logger } from "./logger.js";
  */
 export const PING_QUEUE = "ping";
 
+/**
+ * Owner-session turn queue (FEAT-003): the HTTP entrypoint only ever
+ * submits here; the worker's orchestrator step runs the policy gate,
+ * retrieval, and the pinned-model call, then persists the agent
+ * reply. Each job carries the owner message id as its idempotency
+ * key — the worker derives the reply id from it, so duplicate
+ * delivery returns the recorded outcome without a second model step.
+ */
+export const OWNER_SESSION_TURN_QUEUE = "owner-session-turn";
+
+export interface OwnerSessionTurnJobData {
+  ownerSessionId: string;
+  ownerMessageId: string;
+  accountId: string;
+  personalAgentId: string;
+  idempotencyKey: string;
+}
+
 export interface PingJobData {
   pingId: string;
   sentAt: string;
@@ -31,12 +49,74 @@ export async function ensurePingQueue(boss: PgBoss): Promise<void> {
   }
 }
 
+export async function ensureOwnerSessionTurnQueue(boss: PgBoss): Promise<void> {
+  const existing = await boss.getQueue(OWNER_SESSION_TURN_QUEUE);
+  if (!existing) {
+    await boss.createQueue(OWNER_SESSION_TURN_QUEUE);
+  }
+}
+
 /** Starts a pg-boss instance against the Relational Store and ensures the ping queue exists. */
 export async function startPingBoss(databaseUrl: string): Promise<PgBoss> {
   const boss = await createPingBoss(databaseUrl);
   await boss.start();
   await ensurePingQueue(boss);
+  await ensureOwnerSessionTurnQueue(boss);
   return boss;
+}
+
+/** Enqueues one owner-session turn; a null job id means an identical step is already queued. */
+export async function enqueueOwnerSessionTurn(
+  boss: PgBoss,
+  data: OwnerSessionTurnJobData,
+  logger?: Logger,
+): Promise<string | null> {
+  const jobId = await boss.send(OWNER_SESSION_TURN_QUEUE, data, {
+    retryLimit: 2,
+    retryDelay: 5,
+  });
+  logger?.info(
+    {
+      queue: OWNER_SESSION_TURN_QUEUE,
+      jobId,
+      ownerSessionId: data.ownerSessionId,
+      ownerMessageId: data.ownerMessageId,
+    },
+    "owner-session turn enqueued",
+  );
+  return jobId;
+}
+
+export type OwnerSessionTurnHandler = (
+  data: OwnerSessionTurnJobData,
+) => Promise<unknown>;
+
+/** Registers the owner-session turn consumer: one orchestrator step per job. */
+export async function registerOwnerSessionTurnHandler(
+  boss: PgBoss,
+  logger: Logger,
+  handler: OwnerSessionTurnHandler,
+): Promise<string> {
+  return boss.work<OwnerSessionTurnJobData, unknown[]>(
+    OWNER_SESSION_TURN_QUEUE,
+    async (jobs) => {
+      const results: unknown[] = [];
+      for (const job of jobs) {
+        const result = await handler(job.data);
+        logger.info(
+          {
+            queue: OWNER_SESSION_TURN_QUEUE,
+            jobId: job.id,
+            ownerSessionId: job.data.ownerSessionId,
+            ownerMessageId: job.data.ownerMessageId,
+          },
+          "owner-session turn processed",
+        );
+        results.push(result);
+      }
+      return results;
+    },
+  );
 }
 
 export type PingHandlerHook = (

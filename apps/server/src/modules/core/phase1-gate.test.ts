@@ -5,7 +5,10 @@ import {
   dispatchTelemetryEvent,
   type TelemetryLogger,
 } from "../../shared/telemetry.js";
-import { createMockProviderVerifier } from "./auth-service.js";
+import {
+  createTestFirebase,
+  type TestFirebaseHarness,
+} from "../../../test/helpers/firebase.js";
 import { createCoreService } from "./core-service.js";
 import { InMemoryCoreStore } from "./in-memory-repository.js";
 import type {
@@ -41,12 +44,15 @@ describe("phase 1 gate (FEAT-001/002/011, NFR-001/017/019/029)", () => {
   let store: InMemoryCoreStore;
   let app: ReturnType<typeof buildApp>;
   let telemetryRecords: Record<string, unknown>[];
+  let firebase: TestFirebaseHarness;
+  let lastProviderToken = "";
 
   async function signIn(email: string): Promise<SignInResult> {
+    lastProviderToken = firebase.tokenFor(email);
     const response = await app.inject({
       method: "POST",
       url: "/auth/sign-in",
-      payload: { email, providerAccessToken: "mock-token" },
+      payload: { email, providerAccessToken: lastProviderToken },
     });
     expect(response.statusCode).toBe(200);
     return body<SignInResult>(response);
@@ -96,9 +102,10 @@ describe("phase 1 gate (FEAT-001/002/011, NFR-001/017/019/029)", () => {
     store = new InMemoryCoreStore();
     telemetryRecords = [];
     let sequence = 0;
+    firebase = createTestFirebase();
     const core = createCoreService({
       store,
-      providerVerifier: createMockProviderVerifier(),
+      providerVerifier: firebase.verifier,
       logger: {
         info: (object: Record<string, unknown>) => {
           telemetryRecords.push(object);
@@ -262,7 +269,7 @@ describe("phase 1 gate (FEAT-001/002/011, NFR-001/017/019/029)", () => {
       "@example.com",
       maya.account.displayName,
       jonas.account.displayName,
-      "mock-token",
+      lastProviderToken,
     ]) {
       expect(serialized).not.toContain(forbidden);
     }
@@ -343,7 +350,10 @@ describe("phase 1 gate (FEAT-001/002/011, NFR-001/017/019/029)", () => {
       app.inject({
         method: "POST",
         url: "/auth/sign-in",
-        payload: { email: "maya@example.com", providerAccessToken: "mock-token" },
+        payload: {
+          email: "maya@example.com",
+          providerAccessToken: firebase.tokenFor("maya@example.com"),
+        },
       }),
     ).then((r) => body<SignInResult>(r));
     const jonas = await signIn("jonas@example.com");

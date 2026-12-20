@@ -13,14 +13,19 @@ import { toAccountProjection, type AccountProjection } from "./projections.js";
 
 /**
  * Authentication and Envoy session lifecycle (C-001..C-003, FEAT-001,
- * NFR-011/NFR-015/NFR-017). The identity provider is deferred before
- * staging (ADR-001): this module owns only the transport shape — a
- * verifier seam, account upsert by provider subject, and rotating,
- * revocable opaque sessions. Only SHA-256 hashes of tokens are stored;
- * bearer lifetime is 15 minutes and refresh lifetime is the 30-day idle
- * window from NFR-017, renewed on each rotation. Reuse of a revoked
- * refresh credential revokes the whole session family and writes an
- * append-only audit entry (NFR-017, NFR-019).
+ * NFR-011/NFR-015/NFR-017). Firebase Auth is the pinned identity
+ * provider (ADR-005): the verifier seam checks the Firebase ID token
+ * cryptographically (see firebase-verifier.ts), the verified `sub`
+ * keys the account, and the verified email claim must match the
+ * submitted email or the binding is rejected — never silently
+ * re-bound. Envoy's own rotating, revocable opaque sessions sit above
+ * it: only SHA-256 hashes of tokens are stored; bearer lifetime is 15
+ * minutes and refresh lifetime is the 30-day idle window from
+ * NFR-017, renewed on each rotation. Reuse of a revoked refresh
+ * credential revokes the whole session family and writes an
+ * append-only audit entry (NFR-017, NFR-019). There is no mock
+ * acceptance path (ADR-005): a missing or invalid provider token is
+ * always a generic 401.
  */
 
 export const ACCESS_TOKEN_TTL_MS = 15 * 60_000;
@@ -28,6 +33,8 @@ export const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60_000;
 
 export interface ProviderIdentity {
   externalSubjectId: string;
+  /** Verified provider email claim; must match the submitted email. */
+  email?: string;
   displayName?: string;
   locale?: string;
 }
@@ -37,50 +44,6 @@ export interface ProviderTokenVerifier {
     email: string;
     providerAccessToken: string;
   }): Promise<ProviderIdentity | null>;
-}
-
-/** Default until the provider pin lands: no credential can be validated. */
-export function createRejectingProviderVerifier(): ProviderTokenVerifier {
-  return { verify: async () => null };
-}
-
-/**
- * Deterministic offline verifier for tests and explicitly opted-in local
- * development: the subject derives from the normalized email, so a
- * repeat sign-in lands on the same account and no token value itself is
- * trusted beyond presence. Gated by createProviderVerifier below.
- */
-export function createMockProviderVerifier(): ProviderTokenVerifier {
-  return {
-    async verify({ email, providerAccessToken }) {
-      if (providerAccessToken.trim() === "") return null;
-      const subject =
-        "mock-" +
-        createHash("sha256").update(email).digest("hex").slice(0, 16);
-      const localPart = email.split("@")[0] ?? email;
-      return {
-        externalSubjectId: subject,
-        displayName: localPart,
-        locale: "en-US",
-      };
-    },
-  };
-}
-
-/**
- * Mock acceptance requires the explicit dev/test opt-in; staging and
- * production always reject until the provider ADR pins a verifier.
- */
-export function createProviderVerifier(options: {
-  mockEnabled: boolean;
-  nodeEnv: string;
-}): ProviderTokenVerifier {
-  const inDevOrTest =
-    options.nodeEnv === "development" || options.nodeEnv === "test";
-  if (options.mockEnabled && inDevOrTest) {
-    return createMockProviderVerifier();
-  }
-  return createRejectingProviderVerifier();
 }
 
 export function hashToken(token: string): string {
@@ -178,6 +141,14 @@ export function createAuthService(
       });
       if (!identity || identity.externalSubjectId.trim() === "") {
         throw new UnauthorizedError();
+      }
+      // ADR-005: the verified email claim must match the submitted
+      // email; a mismatch never re-binds an account by email alone.
+      if (identity.email !== undefined) {
+        const verifiedEmail = normalizeEmail(identity.email);
+        if (verifiedEmail === null || verifiedEmail !== email) {
+          throw new UnauthorizedError();
+        }
       }
 
       const at = now();

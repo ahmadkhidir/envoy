@@ -24,11 +24,17 @@ export interface EnvConfig {
   logLevel: string;
   databaseUrl?: string;
   /**
-   * Explicit opt-in for the deterministic mock auth provider (development
-   * and test only; the real provider pin is deferred per ADR-001). Never
-   * enables credential acceptance in staging or production.
+   * Firebase project id (ADR-005): the Secure Token issuer audience.
+   * Configuration, never a committed secret; required at HTTP boot so
+   * token verification can never run unconfigured.
    */
-  authMockProvider: boolean;
+  firebaseProjectId?: string;
+  /**
+   * OpenCode Go API key (ADR-002), server-side only. Required at worker
+   * boot: the owner-session turn fails fast with this named variable
+   * rather than ever producing a substitute answer.
+   */
+  openCodeGoApiKey?: string;
 }
 
 const NODE_ENVS = new Set(["development", "test", "staging", "production"]);
@@ -64,6 +70,8 @@ function value(source: Source, name: string): string | undefined {
 
 export interface ParseEnvOptions {
   requireDatabaseUrl?: boolean;
+  requireFirebaseProjectId?: boolean;
+  requireOpenCodeGoApiKey?: boolean;
 }
 
 export function parseEnv(
@@ -98,13 +106,29 @@ export function parseEnv(
     invalid.push("DATABASE_URL");
   }
 
+  const firebaseProjectId = value(source, "FIREBASE_PROJECT_ID");
+  if (options.requireFirebaseProjectId && firebaseProjectId === undefined) {
+    invalid.push("FIREBASE_PROJECT_ID");
+  }
+
+  const openCodeGoApiKey = value(source, "OPENCODE_GO_API_KEY");
+  if (options.requireOpenCodeGoApiKey && openCodeGoApiKey === undefined) {
+    invalid.push("OPENCODE_GO_API_KEY");
+  }
+
   if (invalid.length > 0) {
     throw new EnvError(invalid, "Invalid or missing environment variables");
   }
 
-  const authMockProvider = value(source, "AUTH_MOCK_PROVIDER") === "true";
-
-  return { nodeEnv, host, port, logLevel, databaseUrl, authMockProvider };
+  return {
+    nodeEnv,
+    host,
+    port,
+    logLevel,
+    databaseUrl,
+    firebaseProjectId,
+    openCodeGoApiKey,
+  };
 }
 
 /**
@@ -136,4 +160,18 @@ export function requireDatabaseUrl(config: EnvConfig): string {
     throw new EnvError(["DATABASE_URL"], "Missing environment variable");
   }
   return config.databaseUrl;
+}
+
+export function requireFirebaseProjectId(config: EnvConfig): string {
+  if (!config.firebaseProjectId) {
+    throw new EnvError(["FIREBASE_PROJECT_ID"], "Missing environment variable");
+  }
+  return config.firebaseProjectId;
+}
+
+export function requireOpenCodeGoApiKey(config: EnvConfig): string {
+  if (!config.openCodeGoApiKey) {
+    throw new EnvError(["OPENCODE_GO_API_KEY"], "Missing environment variable");
+  }
+  return config.openCodeGoApiKey;
 }

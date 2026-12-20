@@ -6,13 +6,19 @@ import {
   createCoreService,
   type CoreService,
 } from "./modules/core/core-service.js";
-import { createProviderVerifier } from "./modules/core/auth-service.js";
+import { createFirebaseProviderVerifier } from "./modules/core/firebase-verifier.js";
 import { registerCoreRoutes } from "./modules/core/routes.js";
 import { ApiError } from "./shared/errors.js";
+import {
+  enqueueOwnerSessionTurn,
+  startPingBoss,
+  stopPingBoss,
+} from "./shared/queue.js";
 import {
   loadDotEnv,
   parseEnv,
   requireDatabaseUrl,
+  requireFirebaseProjectId,
   EnvError,
 } from "./shared/env.js";
 import { createLogger, type Logger } from "./shared/logger.js";
@@ -120,7 +126,10 @@ export async function main(): Promise<void> {
   loadDotEnv();
   let env;
   try {
-    env = parseEnv(process.env, { requireDatabaseUrl: true });
+    env = parseEnv(process.env, {
+      requireDatabaseUrl: true,
+      requireFirebaseProjectId: true,
+    });
   } catch (error) {
     createLogger().error(
       { err: error instanceof EnvError ? { variables: error.variables } : error },
@@ -131,19 +140,26 @@ export async function main(): Promise<void> {
 
   const logger = createLogger(env.logLevel);
   const database = createDatabase(requireDatabaseUrl(env));
+  // HTTP only submits queued owner-session turns; the worker runs them
+  // against the pinned model (FEAT-003). Firebase ID tokens are
+  // verified for real against Google's Secure Token JWKS (ADR-005).
+  const boss = await startPingBoss(requireDatabaseUrl(env));
   const core = createCoreService({
     store: createDrizzleCoreStore(database),
-    providerVerifier: createProviderVerifier({
-      mockEnabled: env.authMockProvider,
-      nodeEnv: env.nodeEnv,
+    providerVerifier: createFirebaseProviderVerifier({
+      projectId: requireFirebaseProjectId(env),
     }),
     logger,
+    submitSessionTurn: async (job) => {
+      await enqueueOwnerSessionTurn(boss, job, logger);
+    },
   });
   const app = buildApp({ logger, dbPing: () => database.ping(), core });
 
   const shutdown = async (signal: string): Promise<void> => {
     logger.info({ signal }, "shutting down");
     await app.close();
+    await stopPingBoss(boss);
     await database.close();
     process.exit(0);
   };
@@ -159,6 +175,7 @@ export async function main(): Promise<void> {
   } catch (error) {
     logger.error({ err: error }, "failed to listen");
     await app.close();
+    await stopPingBoss(boss);
     await database.close();
     process.exit(1);
   }

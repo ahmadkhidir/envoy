@@ -1,25 +1,40 @@
 import { pathToFileURL } from "node:url";
 import type { PgBoss } from "pg-boss";
+import { createDatabase } from "./db/client.js";
+import { createDrizzleCoreStore } from "./db/core-repository.js";
+import {
+  createPinnedLiveModelGateway,
+  type ModelGateway,
+} from "./model-gateway/model-gateway.js";
+import { createDrizzleModelUsageRecorder } from "./model-gateway/usage-recorder.js";
+import { createSessionTurnProcessor } from "./modules/orchestrator/session-turn.js";
+import { createRetrieval } from "./modules/retrieval/retrieval.js";
 import {
   loadDotEnv,
   parseEnv,
   requireDatabaseUrl,
+  requireOpenCodeGoApiKey,
   EnvError,
 } from "./shared/env.js";
 import { createLogger, type Logger } from "./shared/logger.js";
 import {
+  registerOwnerSessionTurnHandler,
   registerPingHandler,
   startPingBoss,
   stopPingBoss,
+  OWNER_SESSION_TURN_QUEUE,
   PING_QUEUE,
+  type OwnerSessionTurnHandler,
   type PingHandlerHook,
 } from "./shared/queue.js";
 
 /**
  * Worker entrypoint: consumes the Postgres-backed queue for Agent
  * Orchestrator and tool steps. Never merged into the HTTP entrypoint;
- * scaling adds worker processes, not a new deployable. The Phase 0
- * baseline registers the ping job handler only.
+ * scaling adds worker processes, not a new deployable. Owner-session
+ * turns run here against the pinned model only — construction fails
+ * fast naming OPENCODE_GO_API_KEY when it is missing, so no fake
+ * answer can ever stand in (FEAT-003, ADR-002).
  */
 export interface StartedWorker {
   boss: PgBoss;
@@ -30,10 +45,21 @@ export async function startWorker(options: {
   databaseUrl: string;
   logger: Logger;
   onPing?: PingHandlerHook;
+  onOwnerSessionTurn?: OwnerSessionTurnHandler;
 }): Promise<StartedWorker> {
   const boss = await startPingBoss(options.databaseUrl);
   await registerPingHandler(boss, options.logger, options.onPing);
-  options.logger.info({ queue: PING_QUEUE }, "worker ready");
+  if (options.onOwnerSessionTurn) {
+    await registerOwnerSessionTurnHandler(
+      boss,
+      options.logger,
+      options.onOwnerSessionTurn,
+    );
+  }
+  options.logger.info(
+    { queue: PING_QUEUE, sessionTurnQueue: OWNER_SESSION_TURN_QUEUE },
+    "worker ready",
+  );
   return {
     boss,
     async close(): Promise<void> {
@@ -46,7 +72,10 @@ export async function main(): Promise<void> {
   loadDotEnv();
   let env;
   try {
-    env = parseEnv(process.env, { requireDatabaseUrl: true });
+    env = parseEnv(process.env, {
+      requireDatabaseUrl: true,
+      requireOpenCodeGoApiKey: true,
+    });
   } catch (error) {
     createLogger().error(
       { err: error instanceof EnvError ? { variables: error.variables } : error },
@@ -56,14 +85,31 @@ export async function main(): Promise<void> {
   }
 
   const logger = createLogger(env.logLevel);
-  const worker = await startWorker({
-    databaseUrl: requireDatabaseUrl(env),
+  const databaseUrl = requireDatabaseUrl(env);
+  const database = createDatabase(databaseUrl);
+  const store = createDrizzleCoreStore(database);
+  const gateway: ModelGateway = createPinnedLiveModelGateway({
+    apiKey: requireOpenCodeGoApiKey(env),
+    recorder: createDrizzleModelUsageRecorder(database),
+  });
+  const processor = createSessionTurnProcessor({
+    store,
+    retrieval: createRetrieval(store),
+    gateway,
+    telemetryLogger: logger,
     logger,
+  });
+  const worker = await startWorker({
+    databaseUrl,
+    logger,
+    onOwnerSessionTurn: async (data) =>
+      processor.processOwnerSessionTurn(data),
   });
 
   const shutdown = async (signal: string): Promise<void> => {
     logger.info({ signal }, "shutting down");
     await worker.close();
+    await database.close();
     process.exit(0);
   };
   process.once("SIGINT", () => void shutdown("SIGINT"));
