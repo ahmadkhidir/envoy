@@ -5,21 +5,32 @@
 // All values come from lib/theme/ tokens (NFR-027).
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import '../l10n/app_strings.dart';
 import '../theme/envoy_tokens.dart';
 
 /// Scaffold with token padding and a single scrolling column, so the
 /// narrowest target never overflows and the focus owns the first view.
 class ShellScaffold extends StatelessWidget {
-  const ShellScaffold({super.key, required this.title, required this.body});
+  const ShellScaffold({
+    super.key,
+    required this.title,
+    required this.body,
+    this.titleWidget,
+  });
 
   final String title;
   final Widget body;
 
+  /// Optional brandmark-led AppBar title (Stitch 04 header); falls
+  /// back to [title] as plain text.
+  final Widget? titleWidget;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: titleWidget ?? Text(title)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(EnvoySpacing.space4),
@@ -114,7 +125,7 @@ class PrimaryDestinationButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FilledButton(
-      onPressed: () => Navigator.of(context).pushNamed(route),
+      onPressed: () => context.push(route),
       child: Text(label),
     );
   }
@@ -138,7 +149,7 @@ class DestinationLink extends StatelessWidget {
       ),
       title: Text(label),
       trailing: const Icon(Icons.chevron_right, size: EnvoySpacing.iconSm),
-      onTap: () => Navigator.of(context).pushNamed(route),
+      onTap: () => context.push(route),
     );
   }
 }
@@ -175,3 +186,232 @@ class DestinationList extends StatelessWidget {
 
 /// Vertical token spacing between shell sections.
 const SizedBox shellSectionGap = SizedBox(height: EnvoySpacing.space5);
+
+/// Resting card surface shared by screens 01 and 04: tinted surface
+/// (`surface-secondary`), `radius-md`, border, and `shadow-1`.
+class EnvoyCard extends StatelessWidget {
+  const EnvoyCard({super.key, required this.child, this.padding});
+
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.envoyColors;
+    final shadows = context.envoyShadows;
+    // Material surface (not a coloured DecoratedBox) so ListTiles
+    // inside — radio/checkbox groups — paint their ink correctly;
+    // the shadow-1 token rides on the outer decoration.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(EnvoyRadii.md),
+        boxShadow: shadows.shadow1.boxShadows,
+      ),
+      child: Material(
+        color: colors.surfaceSecondary,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(EnvoyRadii.md),
+          side: BorderSide(color: colors.border),
+        ),
+        child: Padding(
+          padding: padding ?? const EdgeInsets.all(EnvoySpacing.space4),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Envoy brandmark from `.assets/brand` (copied/rasterized into
+/// `assets/brand/`, never redrawn): the light master in light mode,
+/// the ledger dark variant in dark mode.
+class Brandmark extends StatelessWidget {
+  const Brandmark({super.key, required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Image.asset(
+      dark
+          ? 'assets/brand/brandmark_dark.png'
+          : 'assets/brand/brandmark_light.png',
+      width: size,
+      height: size,
+      semanticLabel: 'Envoy brandmark',
+    );
+  }
+}
+
+/// A declared illustration copied from `.assets/` (rasterized at
+/// 3x); [lightAsset]/[darkAsset] pick by brightness so both variants
+/// render correctly, with screen-reader text from [semanticLabel].
+class EnvoyAssetImage extends StatelessWidget {
+  const EnvoyAssetImage({
+    super.key,
+    required this.lightAsset,
+    required this.darkAsset,
+    required this.semanticLabel,
+    required this.maxWidth,
+  });
+
+  final String lightAsset;
+  final String darkAsset;
+  final String semanticLabel;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: Image.asset(
+        dark ? darkAsset : lightAsset,
+        fit: BoxFit.contain,
+        semanticLabel: semanticLabel,
+      ),
+    );
+  }
+}
+
+/// Small status pill: icon-plus-text so state never rides on colour
+/// alone (NFR-027, `branding.md` Accessibility).
+class StatusPill extends StatelessWidget {
+  const StatusPill({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.background,
+    required this.foreground,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color background;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final labelStyle = textTheme.labelSmall?.copyWith(color: foreground);
+    // Ellipsize the label instead of overflowing when a narrow
+    // target bounds the pill; in unbounded rows the label keeps its
+    // natural width. Loose fit keeps the pill content-sized.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final text = Text(
+          label,
+          style: labelStyle,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+        );
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: BorderRadius.circular(EnvoyRadii.full),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: EnvoySpacing.space2,
+              vertical: EnvoySpacing.space1,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: EnvoySpacing.iconSm, color: foreground),
+                const SizedBox(width: EnvoySpacing.space1),
+                if (constraints.hasBoundedWidth)
+                  Flexible(fit: FlexFit.loose, child: text)
+                else
+                  text,
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Kinds of inline feedback region (screens 01/04 state rows).
+enum InlineFeedbackKind { error, warning, success, info }
+
+/// Inline feedback inside the region that owns the failure: tinted
+/// card with a leading icon, message, and optional retry action.
+/// Always a live region so screen readers announce outcomes
+/// (NFR-027).
+class InlineFeedback extends StatelessWidget {
+  const InlineFeedback({
+    super.key,
+    required this.kind,
+    required this.message,
+    this.onRetry,
+  });
+
+  final InlineFeedbackKind kind;
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.envoyColors;
+    final textTheme = Theme.of(context).textTheme;
+    final (Color bg, Color fg, IconData icon) = switch (kind) {
+      InlineFeedbackKind.error => (
+        colors.danger100,
+        colors.danger900,
+        Icons.error_outline,
+      ),
+      InlineFeedbackKind.warning => (
+        colors.warning100,
+        colors.warning900,
+        Icons.cloud_off_outlined,
+      ),
+      InlineFeedbackKind.success => (
+        colors.success100,
+        colors.success900,
+        Icons.check_circle_outline,
+      ),
+      InlineFeedbackKind.info => (
+        colors.lagoon100,
+        colors.lagoon900,
+        Icons.info_outline,
+      ),
+    };
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      label: message,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(EnvoyRadii.sm),
+          border: Border.all(color: fg),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(EnvoySpacing.space3),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, size: EnvoySpacing.iconSm, color: fg),
+              const SizedBox(width: EnvoySpacing.space2),
+              Expanded(
+                child: Text(
+                  message,
+                  style: textTheme.bodySmall?.copyWith(color: fg),
+                ),
+              ),
+              if (onRetry != null)
+                TextButton(
+                  onPressed: onRetry,
+                  child: const Text(AppStrings.retryAction),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

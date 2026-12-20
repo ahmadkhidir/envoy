@@ -10,9 +10,13 @@ import 'package:mobile/app.dart';
 import 'package:mobile/l10n/app_strings.dart';
 import 'package:mobile/routing/app_routes.dart';
 
+import '../support/fake_envoy_api.dart';
+
 /// Route -> screen title expected in the AppBar.
 const _routes = <String, String>{
-  AppRoutes.signIn: AppStrings.signInTitle,
+  // Screen 01 carries no AppBar title (Stitch 01 header instead);
+  // its sign-in card heading is the rendered marker.
+  AppRoutes.signIn: AppStrings.signInCardTitle,
   AppRoutes.sessions: AppStrings.sessionsTitle,
   '/sessions/goal-1': AppStrings.sessionTitle,
   AppRoutes.friends: AppStrings.friendsTitle,
@@ -26,7 +30,9 @@ const _routes = <String, String>{
 void main() {
   for (final entry in _routes.entries) {
     testWidgets('${entry.key} renders its shell', (tester) async {
-      await tester.pumpWidget(EnvoyApp(initialRoute: entry.key));
+      await tester.pumpWidget(
+        EnvoyApp(initialRoute: entry.key, sessionStore: memorySessionStore()),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text(entry.value), findsWidgets, reason: entry.key);
@@ -40,7 +46,9 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(EnvoyApp(initialRoute: entry.key));
+      await tester.pumpWidget(
+        EnvoyApp(initialRoute: entry.key, sessionStore: memorySessionStore()),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text(entry.value), findsWidgets, reason: entry.key);
@@ -51,7 +59,12 @@ void main() {
   testWidgets('sessions New session opens the session detail shell', (
     tester,
   ) async {
-    await tester.pumpWidget(const EnvoyApp(initialRoute: AppRoutes.sessions));
+    await tester.pumpWidget(
+      EnvoyApp(
+        initialRoute: AppRoutes.sessions,
+        sessionStore: memorySessionStore(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(AppStrings.newSessionAction));
@@ -62,7 +75,9 @@ void main() {
   });
 
   testWidgets('unknown routes fall back to the sign-in gate', (tester) async {
-    await tester.pumpWidget(const EnvoyApp(initialRoute: '/nope'));
+    await tester.pumpWidget(
+      EnvoyApp(initialRoute: '/nope', sessionStore: memorySessionStore()),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.signInHeading), findsOneWidget);
