@@ -1,0 +1,72 @@
+x-contract-id: C-016
+x-contract-status: frozen
+x-contract-entities:
+- FriendGroup
+- FriendGroupMember
+operationId: updateFriendGroup
+summary: Rename a friend group or replace its members.
+tags:
+- friend-groups
+description: When memberAccountIds is present it replaces the full member list; members must be consenting mutual friends.
+security:
+- bearerAuth: []
+parameters:
+- name: friendGroupId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/FriendGroup.json#/properties/id
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        properties:
+          name:
+            $ref: ../../schemas/FriendGroup.json#/properties/name
+          memberAccountIds:
+            type: array
+            items:
+              $ref: ../../schemas/FriendGroupMember.json#/properties/memberAccountId
+responses:
+  '200':
+    description: Updated friend group.
+    content:
+      application/json:
+        schema:
+          type: object
+          additionalProperties: false
+          required:
+          - id
+          - ownerAccountId
+          - name
+          - createdAt
+          - updatedAt
+          - memberAccountIds
+          properties:
+            id:
+              $ref: ../../schemas/FriendGroup.json#/properties/id
+            ownerAccountId:
+              $ref: ../../schemas/FriendGroup.json#/properties/ownerAccountId
+            name:
+              $ref: ../../schemas/FriendGroup.json#/properties/name
+            createdAt:
+              $ref: ../../schemas/FriendGroup.json#/properties/createdAt
+            updatedAt:
+              $ref: ../../schemas/FriendGroup.json#/properties/updatedAt
+            memberAccountIds:
+              type: array
+              items:
+                $ref: ../../schemas/FriendGroupMember.json#/properties/memberAccountId
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '409':
+    $ref: ../openapi.yaml#/components/responses/Conflict
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

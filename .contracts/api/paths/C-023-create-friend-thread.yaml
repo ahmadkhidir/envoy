@@ -1,0 +1,51 @@
+x-contract-id: C-023
+x-contract-status: frozen
+x-contract-entities:
+- FriendThread
+- ThreadParticipant
+operationId: createFriendThread
+summary: Send a friend-thread proposal for joining confirmation.
+tags:
+- friend-threads
+description: Presenting the proposal to the owner sends no message. The acting owner and each account in participantAccountIds receive an invited ThreadParticipant and confirm only their own agent joining (FEAT-004). participantAccountIds excludes the acting owner.
+security:
+- bearerAuth: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        required:
+        - ownerSessionId
+        - purpose
+        - participantAccountIds
+        properties:
+          ownerSessionId:
+            $ref: ../../schemas/OwnerSession.json#/properties/id
+          purpose:
+            $ref: ../../schemas/FriendThread.json#/properties/purpose
+          participantAccountIds:
+            type: array
+            items:
+              $ref: ../../schemas/Account.json#/properties/id
+responses:
+  '201':
+    description: Pending friend thread created; each participant starts invited.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/FriendThread.json
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '403':
+    $ref: ../openapi.yaml#/components/responses/Forbidden
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '409':
+    $ref: ../openapi.yaml#/components/responses/Conflict
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

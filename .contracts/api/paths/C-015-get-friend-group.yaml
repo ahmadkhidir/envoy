@@ -1,0 +1,53 @@
+x-contract-id: C-015
+x-contract-status: frozen
+x-contract-entities:
+- FriendGroup
+- FriendGroupMember
+operationId: getFriendGroup
+summary: Read one friend group.
+tags:
+- friend-groups
+security:
+- bearerAuth: []
+parameters:
+- name: friendGroupId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/FriendGroup.json#/properties/id
+responses:
+  '200':
+    description: Friend group with member account ids.
+    content:
+      application/json:
+        schema:
+          type: object
+          additionalProperties: false
+          required:
+          - id
+          - ownerAccountId
+          - name
+          - createdAt
+          - updatedAt
+          - memberAccountIds
+          properties:
+            id:
+              $ref: ../../schemas/FriendGroup.json#/properties/id
+            ownerAccountId:
+              $ref: ../../schemas/FriendGroup.json#/properties/ownerAccountId
+            name:
+              $ref: ../../schemas/FriendGroup.json#/properties/name
+            createdAt:
+              $ref: ../../schemas/FriendGroup.json#/properties/createdAt
+            updatedAt:
+              $ref: ../../schemas/FriendGroup.json#/properties/updatedAt
+            memberAccountIds:
+              type: array
+              items:
+                $ref: ../../schemas/FriendGroupMember.json#/properties/memberAccountId
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

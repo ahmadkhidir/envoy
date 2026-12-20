@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:envoy:schema:response-design",
+  "title": "ResponseDesign",
+  "description": "The one owner-designed response instruction set for a PersonalAgent. Exactly one record exists per personal agent.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable identifier."
+    },
+    "accountId": {
+      "type": "string",
+      "description": "Personal data. References the owner Account."
+    },
+    "personalAgentId": {
+      "type": "string",
+      "description": "References the PersonalAgent."
+    },
+    "instructionText": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "Personal data. How the owner wants the personal agent to respond, within Envoy disclosure rules."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation time (UTC)."
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last update time (UTC)."
+    }
+  },
+  "required": [
+    "id",
+    "accountId",
+    "personalAgentId",
+    "instructionText",
+    "createdAt",
+    "updatedAt"
+  ]
+}

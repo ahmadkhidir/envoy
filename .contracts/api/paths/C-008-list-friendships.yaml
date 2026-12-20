@@ -1,0 +1,23 @@
+x-contract-id: C-008
+x-contract-status: frozen
+x-contract-entities:
+- Friendship
+operationId: listFriendships
+summary: List the acting owner's friendships.
+tags:
+- friendships
+security:
+- bearerAuth: []
+responses:
+  '200':
+    description: Friendships for the acting owner.
+    content:
+      application/json:
+        schema:
+          type: array
+          items:
+            $ref: ../../schemas/Friendship.json
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

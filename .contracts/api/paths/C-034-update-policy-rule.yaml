@@ -1,0 +1,50 @@
+x-contract-id: C-034
+x-contract-status: frozen
+x-contract-entities:
+- PolicyRule
+operationId: updatePolicyRule
+summary: Edit one policy rule.
+tags:
+- policy
+description: The narrower scope wins conflicts until the owner resolves them.
+security:
+- bearerAuth: []
+parameters:
+- name: policyRuleId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/PolicyRule.json#/properties/id
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        properties:
+          actionCategory:
+            $ref: ../../schemas/PolicyRule.json#/properties/actionCategory
+          scopeType:
+            $ref: ../../schemas/PolicyRule.json#/properties/scopeType
+          scopeAccountId:
+            $ref: ../../schemas/PolicyRule.json#/properties/scopeAccountId
+          scopeFriendGroupId:
+            $ref: ../../schemas/PolicyRule.json#/properties/scopeFriendGroupId
+          effect:
+            $ref: ../../schemas/PolicyRule.json#/properties/effect
+responses:
+  '200':
+    description: Updated policy rule.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/PolicyRule.json
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

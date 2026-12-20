@@ -1,0 +1,46 @@
+x-contract-id: C-029
+x-contract-status: frozen
+x-contract-entities:
+- ThreadMessage
+operationId: sendThreadMessage
+summary: Send the owner's takeover message in a thread.
+tags:
+- friend-threads
+description: Requires the acting owner's controlMode to be ownerTakeover; the owner's personal agent sends no further message until control returns.
+security:
+- bearerAuth: []
+parameters:
+- name: friendThreadId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/FriendThread.json#/properties/id
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        required:
+        - body
+        properties:
+          body:
+            $ref: ../../schemas/ThreadMessage.json#/properties/body
+responses:
+  '201':
+    description: Owner message recorded.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ThreadMessage.json
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '409':
+    $ref: ../openapi.yaml#/components/responses/Conflict
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

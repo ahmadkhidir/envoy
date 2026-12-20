@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:envoy:schema:friend-thread",
+  "title": "FriendThread",
+  "description": "One purpose-bound conversation context shared by two or more personal agents whose owners confirmed joining. Multiple FriendThread records may share the same participants, and participants may be added while the thread is active.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable identifier."
+    },
+    "purpose": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "Personal data. Purpose shown to each owner at joining confirmation."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "closed"
+      ],
+      "description": "Thread lifecycle state."
+    },
+    "negotiationStatus": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "confirmed",
+        "needsApproval",
+        "blocked"
+      ],
+      "description": "Current negotiation outcome state under FEAT-005."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation time (UTC)."
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last update time (UTC)."
+    }
+  },
+  "required": [
+    "id",
+    "purpose",
+    "status",
+    "negotiationStatus",
+    "createdAt",
+    "updatedAt"
+  ]
+}

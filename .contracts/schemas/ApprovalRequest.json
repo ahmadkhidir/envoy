@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:envoy:schema:approval-request",
+  "title": "ApprovalRequest",
+  "description": "One exact gated action awaiting or holding the owner's recorded approval decision under FEAT-007.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable identifier."
+    },
+    "accountId": {
+      "type": "string",
+      "description": "Personal data. References the deciding owner Account."
+    },
+    "personalAgentId": {
+      "type": "string",
+      "description": "References the requesting PersonalAgent."
+    },
+    "ownerSessionId": {
+      "type": "string",
+      "description": "References the originating OwnerSession, when the request arose in one."
+    },
+    "friendThreadId": {
+      "type": "string",
+      "description": "References the originating FriendThread, when the request arose in one."
+    },
+    "actionCategory": {
+      "type": "string",
+      "enum": [
+        "messaging",
+        "scheduling",
+        "dataSharing",
+        "purchases"
+      ],
+      "description": "Policy action category of the gated action."
+    },
+    "actionType": {
+      "type": "string",
+      "enum": [
+        "email",
+        "calendar",
+        "purchase",
+        "contract",
+        "other"
+      ],
+      "description": "Kind of gated action presented to the owner."
+    },
+    "actionSummary": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Personal data. Exact action presented for approval."
+    },
+    "counterpartyLabel": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Personal data. Counterparty visible to the owner in the approval request."
+    },
+    "amountMinor": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Personal data. Financial amount in minor currency units, when the action has one."
+    },
+    "amountCurrency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "Personal data. Currency of amountMinor. Present exactly when amountMinor is present."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "denied"
+      ],
+      "description": "Owner decision state. Pending never expires into approval."
+    },
+    "decidedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Personal data. Time of the recorded owner decision. Present exactly when status is approved or denied."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation time (UTC)."
+    }
+  },
+  "required": [
+    "id",
+    "accountId",
+    "personalAgentId",
+    "actionCategory",
+    "actionType",
+    "actionSummary",
+    "counterpartyLabel",
+    "status",
+    "createdAt"
+  ]
+}

@@ -1,0 +1,23 @@
+x-contract-id: C-007
+x-contract-status: frozen
+x-contract-entities:
+- PersonalAgent
+operationId: getPersonalAgent
+summary: Read the acting owner's personal agent.
+tags:
+- personal-agent
+security:
+- bearerAuth: []
+responses:
+  '200':
+    description: Personal agent.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/PersonalAgent.json
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

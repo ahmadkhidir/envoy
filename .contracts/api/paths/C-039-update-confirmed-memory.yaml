@@ -1,0 +1,46 @@
+x-contract-id: C-039
+x-contract-status: frozen
+x-contract-entities:
+- ConfirmedMemory
+operationId: updateConfirmedMemory
+summary: Correct a confirmed memory detail.
+tags:
+- memory
+description: An empty correction is refused and the existing detail stays (FEAT-010).
+security:
+- bearerAuth: []
+parameters:
+- name: confirmedMemoryId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/ConfirmedMemory.json#/properties/id
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        properties:
+          label:
+            $ref: ../../schemas/ConfirmedMemory.json#/properties/label
+          detailText:
+            $ref: ../../schemas/ConfirmedMemory.json#/properties/detailText
+responses:
+  '200':
+    description: Corrected memory detail.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ConfirmedMemory.json
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '409':
+    $ref: ../openapi.yaml#/components/responses/Conflict
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

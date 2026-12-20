@@ -1,0 +1,239 @@
+openapi: 3.1.0
+info:
+  title: Envoy Core Service API
+  version: 1.0.0
+  description: HTTP/JSON boundary between the Mobile App (Flutter) and the Core Service. Entity properties are referenced from .contracts/schemas/, emitted from docs/Envoy/schema.md. The auth provider, cloud region, and model pin are deferred pre-staging/pre-evaluation decisions; this contract carries a generic bearer scheme and invents no provider.
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
+servers:
+- url: /
+  description: 'Transport-only: resolved against the Core Service origin configured in the mobile client. No host is pinned by this contract.'
+security:
+- bearerAuth: []
+tags:
+- name: auth
+  description: Authentication and Envoy session lifecycle.
+- name: account
+  description: The acting owner's account.
+- name: personal-agent
+  description: Provisioning and reading the owner's one personal agent.
+- name: friendships
+  description: Mutual friendship invitations, consent, and blocking.
+- name: friend-groups
+  description: Owner-defined groups of consenting mutual friends.
+- name: owner-sessions
+  description: Owner sessions, messages, and current-session search.
+- name: friend-threads
+  description: Friend threads, joining, takeover, and participants.
+- name: policy
+  description: Policy rules and response design.
+- name: memory
+  description: Confirmed memory carried across sessions.
+- name: approvals
+  description: Exact-action approval requests and decisions.
+- name: connected-accounts
+  description: Connected email and calendar accounts and their actions.
+- name: action-log
+  description: Append-only action log and undo.
+- name: safety
+  description: Safety reports.
+paths:
+  /auth/sign-in:
+    post:
+      $ref: ./paths/C-001-auth-sign-in.yaml
+  /auth/session/refresh:
+    post:
+      $ref: ./paths/C-002-auth-session-refresh.yaml
+  /auth/sign-out:
+    post:
+      $ref: ./paths/C-003-auth-sign-out.yaml
+  /me:
+    get:
+      $ref: ./paths/C-004-get-me.yaml
+    patch:
+      $ref: ./paths/C-005-patch-me.yaml
+  /me/personal-agent:
+    post:
+      $ref: ./paths/C-006-provision-personal-agent.yaml
+    get:
+      $ref: ./paths/C-007-get-personal-agent.yaml
+  /friendships:
+    get:
+      $ref: ./paths/C-008-list-friendships.yaml
+    post:
+      $ref: ./paths/C-009-invite-friendship.yaml
+  /friendships/{friendshipId}:
+    get:
+      $ref: ./paths/C-010-get-friendship.yaml
+  /friendships/{friendshipId}/consent-response:
+    post:
+      $ref: ./paths/C-011-friendship-consent-response.yaml
+  /friendships/{friendshipId}/block:
+    post:
+      $ref: ./paths/C-012-friendship-block.yaml
+  /friend-groups:
+    get:
+      $ref: ./paths/C-013-list-friend-groups.yaml
+    post:
+      $ref: ./paths/C-014-create-friend-group.yaml
+  /friend-groups/{friendGroupId}:
+    get:
+      $ref: ./paths/C-015-get-friend-group.yaml
+    patch:
+      $ref: ./paths/C-016-update-friend-group.yaml
+  /owner-sessions:
+    get:
+      $ref: ./paths/C-017-list-owner-sessions.yaml
+    post:
+      $ref: ./paths/C-018-create-owner-session.yaml
+  /owner-sessions/{ownerSessionId}:
+    get:
+      $ref: ./paths/C-019-get-owner-session.yaml
+  /owner-sessions/{ownerSessionId}/messages:
+    get:
+      $ref: ./paths/C-020-list-session-messages.yaml
+    post:
+      $ref: ./paths/C-021-send-session-message.yaml
+  /owner-sessions/{ownerSessionId}/search:
+    get:
+      $ref: ./paths/C-022-search-owner-session.yaml
+  /friend-threads:
+    post:
+      $ref: ./paths/C-023-create-friend-thread.yaml
+    get:
+      $ref: ./paths/C-024-list-friend-threads.yaml
+  /friend-threads/{friendThreadId}:
+    get:
+      $ref: ./paths/C-025-get-friend-thread.yaml
+  /friend-threads/{friendThreadId}/participants:
+    get:
+      $ref: ./paths/C-026-list-thread-participants.yaml
+    post:
+      $ref: ./paths/C-031-add-thread-participant.yaml
+  /friend-threads/{friendThreadId}/messages:
+    get:
+      $ref: ./paths/C-027-list-thread-messages.yaml
+    post:
+      $ref: ./paths/C-029-send-thread-message.yaml
+  /friend-threads/{friendThreadId}/joining-decision:
+    post:
+      $ref: ./paths/C-028-thread-joining-decision.yaml
+  /friend-threads/{friendThreadId}/participants/me/control-mode:
+    patch:
+      $ref: ./paths/C-030-thread-control-mode.yaml
+  /policy-rules:
+    get:
+      $ref: ./paths/C-032-list-policy-rules.yaml
+    post:
+      $ref: ./paths/C-033-create-policy-rule.yaml
+  /policy-rules/{policyRuleId}:
+    patch:
+      $ref: ./paths/C-034-update-policy-rule.yaml
+  /response-design:
+    get:
+      $ref: ./paths/C-035-get-response-design.yaml
+    put:
+      $ref: ./paths/C-036-put-response-design.yaml
+  /confirmed-memory:
+    get:
+      $ref: ./paths/C-037-list-confirmed-memory.yaml
+    post:
+      $ref: ./paths/C-038-create-confirmed-memory.yaml
+  /confirmed-memory/{confirmedMemoryId}:
+    patch:
+      $ref: ./paths/C-039-update-confirmed-memory.yaml
+    delete:
+      $ref: ./paths/C-040-delete-confirmed-memory.yaml
+  /approval-requests:
+    get:
+      $ref: ./paths/C-041-list-approval-requests.yaml
+  /approval-requests/{approvalRequestId}:
+    get:
+      $ref: ./paths/C-042-get-approval-request.yaml
+  /approval-requests/{approvalRequestId}/decision:
+    post:
+      $ref: ./paths/C-043-approval-decision.yaml
+  /connected-accounts:
+    get:
+      $ref: ./paths/C-044-list-connected-accounts.yaml
+    post:
+      $ref: ./paths/C-045-connect-connected-account.yaml
+  /connected-accounts/{connectedAccountId}:
+    delete:
+      $ref: ./paths/C-046-disconnect-connected-account.yaml
+  /connected-actions:
+    get:
+      $ref: ./paths/C-047-list-connected-actions.yaml
+  /connected-actions/{connectedActionId}:
+    get:
+      $ref: ./paths/C-048-get-connected-action.yaml
+  /action-log:
+    get:
+      $ref: ./paths/C-049-list-action-log.yaml
+  /action-log/{actionLogEntryId}:
+    get:
+      $ref: ./paths/C-050-get-action-log-entry.yaml
+  /action-log/{actionLogEntryId}/undo:
+    post:
+      $ref: ./paths/C-051-undo-action-log-entry.yaml
+  /safety-reports:
+    post:
+      $ref: ./paths/C-052-create-safety-report.yaml
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: 'Transport-only: short-lived scoped credential (NFR-015, NFR-017). The issuing provider is deferred before staging.'
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      properties:
+        code:
+          type: string
+          description: 'Transport-only: machine-readable error code.'
+        message:
+          type: string
+          description: 'Transport-only: human-readable error message.'
+  responses:
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Missing, expired, or revoked credential; re-authenticate.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: The acting owner may not perform this operation.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Unknown identifier, or not owned by the acting owner.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: Current state conflicts with the operation.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Server error; safe to retry without duplicating the operation.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

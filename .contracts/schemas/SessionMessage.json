@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:envoy:schema:session-message",
+  "title": "SessionMessage",
+  "description": "One message inside one OwnerSession. Searchable only within that session.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable identifier."
+    },
+    "ownerSessionId": {
+      "type": "string",
+      "description": "References the OwnerSession."
+    },
+    "senderKind": {
+      "type": "string",
+      "enum": [
+        "owner",
+        "personalAgent"
+      ],
+      "description": "Whether the owner or the personal agent sent this message."
+    },
+    "senderAccountId": {
+      "type": "string",
+      "description": "Personal data. References the session owner Account."
+    },
+    "senderPersonalAgentId": {
+      "type": "string",
+      "description": "References the sending PersonalAgent. Present exactly when senderKind is personalAgent."
+    },
+    "body": {
+      "type": "string",
+      "maxLength": 10000,
+      "description": "Personal data. Message text."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation time (UTC)."
+    }
+  },
+  "required": [
+    "id",
+    "ownerSessionId",
+    "senderKind",
+    "senderAccountId",
+    "body",
+    "createdAt"
+  ]
+}

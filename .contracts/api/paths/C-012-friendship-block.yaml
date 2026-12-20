@@ -1,0 +1,32 @@
+x-contract-id: C-012
+x-contract-status: frozen
+x-contract-entities:
+- Friendship
+operationId: blockFriendship
+summary: Block personal-agent contact for a friendship.
+tags:
+- friendships
+description: The blocker is the acting owner; future personal-agent contact for the pair is refused (FEAT-011).
+security:
+- bearerAuth: []
+parameters:
+- name: friendshipId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/Friendship.json#/properties/id
+responses:
+  '200':
+    description: Friendship in blocked state.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/Friendship.json
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '409':
+    $ref: ../openapi.yaml#/components/responses/Conflict
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

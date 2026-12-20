@@ -1,0 +1,80 @@
+x-contract-id: C-001
+x-contract-status: frozen
+x-contract-entities:
+- Account
+operationId: signInOwner
+summary: Exchange a provider credential for an Envoy session.
+tags:
+- auth
+description: The identity provider that issues the credential is deferred before staging; the Core Service validates it and derives the account subject. No password is stored by this operation.
+security: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        required:
+        - email
+        - providerAccessToken
+        properties:
+          email:
+            $ref: ../../schemas/Account.json#/properties/email
+          providerAccessToken:
+            type: string
+            description: 'Transport-only: credential issued by the deferred auth provider.'
+responses:
+  '200':
+    description: Authenticated. Account projection returned; tokens are transport-only.
+    content:
+      application/json:
+        schema:
+          type: object
+          additionalProperties: false
+          required:
+          - accessToken
+          - account
+          properties:
+            accessToken:
+              type: string
+              description: 'Transport-only: short-lived scoped bearer credential for the Envoy session (NFR-015, NFR-017).'
+            refreshToken:
+              type: string
+              description: 'Transport-only: rotating revocable refresh credential (NFR-017).'
+            account:
+              type: object
+              additionalProperties: false
+              required:
+              - id
+              - email
+              - displayName
+              - status
+              - locale
+              - createdAt
+              - updatedAt
+              properties:
+                id:
+                  $ref: ../../schemas/Account.json#/properties/id
+                email:
+                  $ref: ../../schemas/Account.json#/properties/email
+                displayName:
+                  $ref: ../../schemas/Account.json#/properties/displayName
+                status:
+                  $ref: ../../schemas/Account.json#/properties/status
+                locale:
+                  $ref: ../../schemas/Account.json#/properties/locale
+                spendLimitMinor:
+                  $ref: ../../schemas/Account.json#/properties/spendLimitMinor
+                spendCurrency:
+                  $ref: ../../schemas/Account.json#/properties/spendCurrency
+                createdAt:
+                  $ref: ../../schemas/Account.json#/properties/createdAt
+                updatedAt:
+                  $ref: ../../schemas/Account.json#/properties/updatedAt
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

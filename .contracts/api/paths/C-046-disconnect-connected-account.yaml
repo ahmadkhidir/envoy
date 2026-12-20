@@ -1,0 +1,56 @@
+x-contract-id: C-046
+x-contract-status: frozen
+x-contract-entities:
+- ConnectedAccount
+operationId: disconnectConnectedAccount
+summary: Disconnect a connected account.
+tags:
+- connected-accounts
+description: Disconnect revokes the credential immediately (NFR-015, NFR-034).
+security:
+- bearerAuth: []
+parameters:
+- name: connectedAccountId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/ConnectedAccount.json#/properties/id
+responses:
+  '200':
+    description: Revoked connected account.
+    content:
+      application/json:
+        schema:
+          type: object
+          additionalProperties: false
+          required:
+          - id
+          - accountId
+          - provider
+          - providerAccountLabel
+          - status
+          - connectedAt
+          - updatedAt
+          properties:
+            id:
+              $ref: ../../schemas/ConnectedAccount.json#/properties/id
+            accountId:
+              $ref: ../../schemas/ConnectedAccount.json#/properties/accountId
+            provider:
+              $ref: ../../schemas/ConnectedAccount.json#/properties/provider
+            providerAccountLabel:
+              $ref: ../../schemas/ConnectedAccount.json#/properties/providerAccountLabel
+            status:
+              $ref: ../../schemas/ConnectedAccount.json#/properties/status
+            connectedAt:
+              $ref: ../../schemas/ConnectedAccount.json#/properties/connectedAt
+            revokedAt:
+              $ref: ../../schemas/ConnectedAccount.json#/properties/revokedAt
+            updatedAt:
+              $ref: ../../schemas/ConnectedAccount.json#/properties/updatedAt
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

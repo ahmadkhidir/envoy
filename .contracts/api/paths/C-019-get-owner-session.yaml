@@ -1,0 +1,29 @@
+x-contract-id: C-019
+x-contract-status: frozen
+x-contract-entities:
+- OwnerSession
+operationId: getOwnerSession
+summary: Read one owner session.
+tags:
+- owner-sessions
+security:
+- bearerAuth: []
+parameters:
+- name: ownerSessionId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/OwnerSession.json#/properties/id
+responses:
+  '200':
+    description: Owner session.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/OwnerSession.json
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

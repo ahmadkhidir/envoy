@@ -1,0 +1,46 @@
+x-contract-id: C-043
+x-contract-status: frozen
+x-contract-entities:
+- ApprovalRequest
+operationId: recordApprovalDecision
+summary: Record approval or denial for the exact action.
+tags:
+- approvals
+description: Accepted values are approved and denied. Approval covers only the exact action presented; pending never expires into approval (FEAT-007).
+security:
+- bearerAuth: []
+parameters:
+- name: approvalRequestId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/ApprovalRequest.json#/properties/id
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        required:
+        - status
+        properties:
+          status:
+            $ref: ../../schemas/ApprovalRequest.json#/properties/status
+responses:
+  '200':
+    description: Recorded decision. An approved connected action executes asynchronously and is read via C-047/C-049.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ApprovalRequest.json
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '409':
+    $ref: ../openapi.yaml#/components/responses/Conflict
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

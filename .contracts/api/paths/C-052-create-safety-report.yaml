@@ -1,0 +1,46 @@
+x-contract-id: C-052
+x-contract-status: frozen
+x-contract-entities:
+- SafetyReport
+operationId: createSafetyReport
+summary: Submit a safety report.
+tags:
+- safety
+description: 'At least one reported target is expected. reasonCode is optional on the wire: a report without a reason is still filed (FEAT-011) and recorded as other. Blocking and consent withdrawal use C-011 and C-012, not this operation.'
+security:
+- bearerAuth: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        properties:
+          reportedAccountId:
+            $ref: ../../schemas/SafetyReport.json#/properties/reportedAccountId
+          reportedPersonalAgentId:
+            $ref: ../../schemas/SafetyReport.json#/properties/reportedPersonalAgentId
+          reportedFriendThreadId:
+            $ref: ../../schemas/SafetyReport.json#/properties/reportedFriendThreadId
+          reportedThreadMessageId:
+            $ref: ../../schemas/SafetyReport.json#/properties/reportedThreadMessageId
+          reasonCode:
+            $ref: ../../schemas/SafetyReport.json#/properties/reasonCode
+          descriptionText:
+            $ref: ../../schemas/SafetyReport.json#/properties/descriptionText
+responses:
+  '201':
+    description: Safety report filed as open.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/SafetyReport.json
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:envoy:schema:friend-group-member",
+  "title": "FriendGroupMember",
+  "description": "One membership of an account in one FriendGroup.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable identifier."
+    },
+    "friendGroupId": {
+      "type": "string",
+      "description": "References the FriendGroup."
+    },
+    "memberAccountId": {
+      "type": "string",
+      "description": "Personal data. References the member Account."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation time (UTC)."
+    }
+  },
+  "required": [
+    "id",
+    "friendGroupId",
+    "memberAccountId",
+    "createdAt"
+  ]
+}

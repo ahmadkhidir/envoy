@@ -1,0 +1,46 @@
+x-contract-id: C-030
+x-contract-status: frozen
+x-contract-entities:
+- ThreadParticipant
+operationId: setThreadControlMode
+summary: Take over a thread or return control to the agent.
+tags:
+- friend-threads
+description: ownerTakeover pauses the acting owner's personal agent in this thread; agentActive resumes it.
+security:
+- bearerAuth: []
+parameters:
+- name: friendThreadId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/FriendThread.json#/properties/id
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        required:
+        - controlMode
+        properties:
+          controlMode:
+            $ref: ../../schemas/ThreadParticipant.json#/properties/controlMode
+responses:
+  '200':
+    description: Acting owner's participant record.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ThreadParticipant.json
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '409':
+    $ref: ../openapi.yaml#/components/responses/Conflict
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

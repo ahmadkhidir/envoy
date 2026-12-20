@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:envoy:schema:safety-report",
+  "title": "SafetyReport",
+  "description": "One owner report of a message, thread, personal agent, or account handled under FEAT-011.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable identifier."
+    },
+    "reporterAccountId": {
+      "type": "string",
+      "description": "Personal data. References the reporting Account."
+    },
+    "reportedAccountId": {
+      "type": "string",
+      "description": "Personal data. References the reported Account, when applicable."
+    },
+    "reportedPersonalAgentId": {
+      "type": "string",
+      "description": "References the reported PersonalAgent, when applicable."
+    },
+    "reportedFriendThreadId": {
+      "type": "string",
+      "description": "References the reported FriendThread, when applicable."
+    },
+    "reportedThreadMessageId": {
+      "type": "string",
+      "description": "References the reported ThreadMessage, when applicable."
+    },
+    "reasonCode": {
+      "type": "string",
+      "enum": [
+        "impersonation",
+        "unwantedContact",
+        "harmfulContent",
+        "spam",
+        "other"
+      ],
+      "description": "Report category selected by the reporter. Optional: an absent reasonCode is recorded by the server as other."
+    },
+    "descriptionText": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "Personal data. Optional reporter explanation."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "actioned",
+        "dismissed"
+      ],
+      "description": "Handling state."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation time (UTC)."
+    },
+    "closedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Personal data. Closure time (UTC). Present when status is actioned or dismissed."
+    }
+  },
+  "required": [
+    "id",
+    "reporterAccountId",
+    "status",
+    "createdAt"
+  ]
+}

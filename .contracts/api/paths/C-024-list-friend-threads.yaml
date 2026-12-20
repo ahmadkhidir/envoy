@@ -1,0 +1,24 @@
+x-contract-id: C-024
+x-contract-status: frozen
+x-contract-entities:
+- FriendThread
+- ThreadParticipant
+operationId: listFriendThreads
+summary: List friend threads the acting owner's agent is invited to or joined.
+tags:
+- friend-threads
+security:
+- bearerAuth: []
+responses:
+  '200':
+    description: Friend threads.
+    content:
+      application/json:
+        schema:
+          type: array
+          items:
+            $ref: ../../schemas/FriendThread.json
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

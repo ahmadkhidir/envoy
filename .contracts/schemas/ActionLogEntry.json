@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:envoy:schema:action-log-entry",
+  "title": "ActionLogEntry",
+  "description": "One append-only record of a personal agent exchange, action, outcome, or undo affecting one owner.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable identifier."
+    },
+    "accountId": {
+      "type": "string",
+      "description": "Personal data. References the owner Account this entry belongs to."
+    },
+    "personalAgentId": {
+      "type": "string",
+      "description": "References the acting PersonalAgent. Absent for system or support entries with no agent."
+    },
+    "actorKind": {
+      "type": "string",
+      "enum": [
+        "personalAgent",
+        "owner",
+        "system",
+        "support"
+      ],
+      "description": "Who or what took the logged action."
+    },
+    "ownerSessionId": {
+      "type": "string",
+      "description": "References the subject OwnerSession, when applicable."
+    },
+    "friendThreadId": {
+      "type": "string",
+      "description": "References the subject FriendThread, when applicable."
+    },
+    "approvalRequestId": {
+      "type": "string",
+      "description": "References the subject ApprovalRequest, when applicable."
+    },
+    "connectedActionId": {
+      "type": "string",
+      "description": "References the subject ConnectedAction, when applicable."
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "Personal data. Snapshot of what happened, readable after source records are deleted."
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "completed",
+        "denied",
+        "failed",
+        "approvalRequired",
+        "undone",
+        "undoUnavailable",
+        "recorded"
+      ],
+      "description": "Result of the logged activity."
+    },
+    "undoStatus": {
+      "type": "string",
+      "enum": [
+        "notApplicable",
+        "available",
+        "undone",
+        "unavailable",
+        "failed"
+      ],
+      "description": "Undo eligibility for the logged action."
+    },
+    "relatedEntryId": {
+      "type": "string",
+      "description": "References the ActionLogEntry this entry undoes or compensates. Present on undo entries."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation time (UTC)."
+    }
+  },
+  "required": [
+    "id",
+    "accountId",
+    "actorKind",
+    "summary",
+    "outcome",
+    "undoStatus",
+    "createdAt"
+  ]
+}

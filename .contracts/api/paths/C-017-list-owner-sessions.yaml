@@ -1,0 +1,23 @@
+x-contract-id: C-017
+x-contract-status: frozen
+x-contract-entities:
+- OwnerSession
+operationId: listOwnerSessions
+summary: List the acting owner's sessions.
+tags:
+- owner-sessions
+security:
+- bearerAuth: []
+responses:
+  '200':
+    description: Owner sessions.
+    content:
+      application/json:
+        schema:
+          type: array
+          items:
+            $ref: ../../schemas/OwnerSession.json
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:envoy:schema:connected-account",
+  "title": "ConnectedAccount",
+  "description": "One owner-authorized external email or calendar account connection. Credential values live only in the Secrets Store.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable identifier."
+    },
+    "accountId": {
+      "type": "string",
+      "description": "Personal data. References the owner Account."
+    },
+    "provider": {
+      "type": "string",
+      "enum": [
+        "google",
+        "microsoft"
+      ],
+      "description": "External provider of this connected account."
+    },
+    "providerAccountLabel": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Personal data. Owner-visible label for the external account."
+    },
+    "externalAccountId": {
+      "type": "string",
+      "description": "Personal data. Opaque provider account identifier."
+    },
+    "secretReference": {
+      "type": "string",
+      "description": "Sensitive personal data. Reference to the credential in the Secrets Store. Never the credential value itself."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "connected",
+        "revoked",
+        "expired"
+      ],
+      "description": "Connection state."
+    },
+    "connectedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Connection time (UTC)."
+    },
+    "revokedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Personal data. Revocation time (UTC). Present when status is revoked or expired."
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last update time (UTC)."
+    }
+  },
+  "required": [
+    "id",
+    "accountId",
+    "provider",
+    "providerAccountLabel",
+    "externalAccountId",
+    "secretReference",
+    "status",
+    "connectedAt",
+    "updatedAt"
+  ]
+}

@@ -1,0 +1,49 @@
+x-contract-id: C-031
+x-contract-status: frozen
+x-contract-entities:
+- ThreadParticipant
+- FriendThread
+operationId: addThreadParticipant
+summary: Confirm adding a participant to a thread.
+tags:
+- friend-threads
+description: The acting owner confirms their personal agent's add-participant proposal presented in an owner session; the Friend Thread button alone sends no invitation. The added agent receives only later messages and a confirmed plan reopens to proposed (FEAT-004, FEAT-005).
+security:
+- bearerAuth: []
+parameters:
+- name: friendThreadId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/FriendThread.json#/properties/id
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        required:
+        - accountId
+        properties:
+          accountId:
+            $ref: ../../schemas/ThreadParticipant.json#/properties/accountId
+responses:
+  '201':
+    description: New invited participant.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ThreadParticipant.json
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '403':
+    $ref: ../openapi.yaml#/components/responses/Forbidden
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '409':
+    $ref: ../openapi.yaml#/components/responses/Conflict
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

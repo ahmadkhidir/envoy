@@ -1,0 +1,41 @@
+x-contract-id: C-022
+x-contract-status: frozen
+x-contract-entities:
+- SessionMessage
+operationId: searchOwnerSession
+summary: Search only the current owner session.
+tags:
+- owner-sessions
+description: Messages from any other session are never returned (FEAT-003).
+security:
+- bearerAuth: []
+parameters:
+- name: ownerSessionId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/OwnerSession.json#/properties/id
+- name: query
+  in: query
+  required: true
+  description: 'Transport-only: text to find in this session.'
+  schema:
+    type: string
+    minLength: 1
+responses:
+  '200':
+    description: Matching messages from this session only.
+    content:
+      application/json:
+        schema:
+          type: array
+          items:
+            $ref: ../../schemas/SessionMessage.json
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

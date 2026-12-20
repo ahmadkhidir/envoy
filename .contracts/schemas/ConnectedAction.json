@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:envoy:schema:connected-action",
+  "title": "ConnectedAction",
+  "description": "One attempted or completed action in a connected account or a purchase, with its execution outcome.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable identifier."
+    },
+    "connectedAccountId": {
+      "type": "string",
+      "description": "References the ConnectedAccount used."
+    },
+    "approvalRequestId": {
+      "type": "string",
+      "description": "References the ApprovalRequest that gated this action. Present when approval was required."
+    },
+    "personalAgentId": {
+      "type": "string",
+      "description": "References the PersonalAgent that acted."
+    },
+    "actionType": {
+      "type": "string",
+      "enum": [
+        "emailSend",
+        "calendarCreate",
+        "calendarUpdate",
+        "purchase",
+        "other"
+      ],
+      "description": "Kind of connected action attempted."
+    },
+    "targetSummary": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Personal data. Human-readable action target and parameters summary."
+    },
+    "amountMinor": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Personal data. Financial amount in minor currency units for purchases. Present exactly when actionType is purchase."
+    },
+    "amountCurrency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "Personal data. Currency of amountMinor. Present exactly when amountMinor is present."
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "Unique key preventing duplicate execution of this action."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "executed",
+        "failed",
+        "denied",
+        "unknown"
+      ],
+      "description": "Execution outcome. Unknown purchase results are never retried automatically."
+    },
+    "resultSummary": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "Personal data. Provider outcome reported to the owner."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation time (UTC)."
+    },
+    "completedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Completion time (UTC). Present when status is executed, failed, or denied."
+    }
+  },
+  "required": [
+    "id",
+    "connectedAccountId",
+    "personalAgentId",
+    "actionType",
+    "targetSummary",
+    "idempotencyKey",
+    "status",
+    "createdAt"
+  ]
+}

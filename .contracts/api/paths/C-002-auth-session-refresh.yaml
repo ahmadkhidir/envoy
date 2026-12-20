@@ -1,0 +1,77 @@
+x-contract-id: C-002
+x-contract-status: frozen
+x-contract-entities:
+- Account
+operationId: refreshSession
+summary: Rotate the Envoy session.
+tags:
+- auth
+description: Rotating, revocable session per NFR-017; a revoked or reused credential is rejected.
+security: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        required:
+        - refreshToken
+        properties:
+          refreshToken:
+            type: string
+            description: 'Transport-only: current rotating refresh credential.'
+responses:
+  '200':
+    description: New bearer credential issued.
+    content:
+      application/json:
+        schema:
+          type: object
+          additionalProperties: false
+          required:
+          - accessToken
+          - account
+          properties:
+            accessToken:
+              type: string
+              description: 'Transport-only: short-lived scoped bearer credential for the Envoy session (NFR-015, NFR-017).'
+            refreshToken:
+              type: string
+              description: 'Transport-only: rotating revocable refresh credential (NFR-017).'
+            account:
+              type: object
+              additionalProperties: false
+              required:
+              - id
+              - email
+              - displayName
+              - status
+              - locale
+              - createdAt
+              - updatedAt
+              properties:
+                id:
+                  $ref: ../../schemas/Account.json#/properties/id
+                email:
+                  $ref: ../../schemas/Account.json#/properties/email
+                displayName:
+                  $ref: ../../schemas/Account.json#/properties/displayName
+                status:
+                  $ref: ../../schemas/Account.json#/properties/status
+                locale:
+                  $ref: ../../schemas/Account.json#/properties/locale
+                spendLimitMinor:
+                  $ref: ../../schemas/Account.json#/properties/spendLimitMinor
+                spendCurrency:
+                  $ref: ../../schemas/Account.json#/properties/spendCurrency
+                createdAt:
+                  $ref: ../../schemas/Account.json#/properties/createdAt
+                updatedAt:
+                  $ref: ../../schemas/Account.json#/properties/updatedAt
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

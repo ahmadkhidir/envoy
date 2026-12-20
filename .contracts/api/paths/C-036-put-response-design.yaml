@@ -1,0 +1,36 @@
+x-contract-id: C-036
+x-contract-status: frozen
+x-contract-entities:
+- ResponseDesign
+operationId: putResponseDesign
+summary: Set the acting owner's response design.
+tags:
+- policy
+description: 'Disclosure rules win conflicts: every agent message still names the acting personal agent (FEAT-006).'
+security:
+- bearerAuth: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        required:
+        - instructionText
+        properties:
+          instructionText:
+            $ref: ../../schemas/ResponseDesign.json#/properties/instructionText
+responses:
+  '200':
+    description: Stored response design; exactly one exists per personal agent.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ResponseDesign.json
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

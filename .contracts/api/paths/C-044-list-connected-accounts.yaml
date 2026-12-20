@@ -1,0 +1,50 @@
+x-contract-id: C-044
+x-contract-status: frozen
+x-contract-entities:
+- ConnectedAccount
+operationId: listConnectedAccounts
+summary: List connected email and calendar accounts.
+tags:
+- connected-accounts
+description: secretReference and externalAccountId are never returned to the mobile app (NFR-015).
+security:
+- bearerAuth: []
+responses:
+  '200':
+    description: Connected accounts without credential references.
+    content:
+      application/json:
+        schema:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - id
+            - accountId
+            - provider
+            - providerAccountLabel
+            - status
+            - connectedAt
+            - updatedAt
+            properties:
+              id:
+                $ref: ../../schemas/ConnectedAccount.json#/properties/id
+              accountId:
+                $ref: ../../schemas/ConnectedAccount.json#/properties/accountId
+              provider:
+                $ref: ../../schemas/ConnectedAccount.json#/properties/provider
+              providerAccountLabel:
+                $ref: ../../schemas/ConnectedAccount.json#/properties/providerAccountLabel
+              status:
+                $ref: ../../schemas/ConnectedAccount.json#/properties/status
+              connectedAt:
+                $ref: ../../schemas/ConnectedAccount.json#/properties/connectedAt
+              revokedAt:
+                $ref: ../../schemas/ConnectedAccount.json#/properties/revokedAt
+              updatedAt:
+                $ref: ../../schemas/ConnectedAccount.json#/properties/updatedAt
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

@@ -1,0 +1,46 @@
+x-contract-id: C-021
+x-contract-status: frozen
+x-contract-entities:
+- SessionMessage
+operationId: sendOwnerSessionMessage
+summary: Send an owner turn in a session.
+tags:
+- owner-sessions
+description: No friend-thread message is sent by this operation. A remembered-detail prompt or friend-thread proposal is presented to the owner before any save or invitation.
+security:
+- bearerAuth: []
+parameters:
+- name: ownerSessionId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/OwnerSession.json#/properties/id
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        required:
+        - body
+        properties:
+          body:
+            $ref: ../../schemas/SessionMessage.json#/properties/body
+responses:
+  '202':
+    description: Owner message accepted. The personal agent works asynchronously; its answer, search result, or proposal appears in a later C-020 read.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/SessionMessage.json
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '409':
+    $ref: ../openapi.yaml#/components/responses/Conflict
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

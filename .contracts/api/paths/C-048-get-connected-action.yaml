@@ -1,0 +1,63 @@
+x-contract-id: C-048
+x-contract-status: frozen
+x-contract-entities:
+- ConnectedAction
+operationId: getConnectedAction
+summary: Read one connected action.
+tags:
+- connected-accounts
+security:
+- bearerAuth: []
+parameters:
+- name: connectedActionId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/ConnectedAction.json#/properties/id
+responses:
+  '200':
+    description: Connected action.
+    content:
+      application/json:
+        schema:
+          type: object
+          additionalProperties: false
+          required:
+          - id
+          - connectedAccountId
+          - personalAgentId
+          - actionType
+          - targetSummary
+          - status
+          - createdAt
+          properties:
+            id:
+              $ref: ../../schemas/ConnectedAction.json#/properties/id
+            connectedAccountId:
+              $ref: ../../schemas/ConnectedAction.json#/properties/connectedAccountId
+            approvalRequestId:
+              $ref: ../../schemas/ConnectedAction.json#/properties/approvalRequestId
+            personalAgentId:
+              $ref: ../../schemas/ConnectedAction.json#/properties/personalAgentId
+            actionType:
+              $ref: ../../schemas/ConnectedAction.json#/properties/actionType
+            targetSummary:
+              $ref: ../../schemas/ConnectedAction.json#/properties/targetSummary
+            amountMinor:
+              $ref: ../../schemas/ConnectedAction.json#/properties/amountMinor
+            amountCurrency:
+              $ref: ../../schemas/ConnectedAction.json#/properties/amountCurrency
+            status:
+              $ref: ../../schemas/ConnectedAction.json#/properties/status
+            resultSummary:
+              $ref: ../../schemas/ConnectedAction.json#/properties/resultSummary
+            createdAt:
+              $ref: ../../schemas/ConnectedAction.json#/properties/createdAt
+            completedAt:
+              $ref: ../../schemas/ConnectedAction.json#/properties/completedAt
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

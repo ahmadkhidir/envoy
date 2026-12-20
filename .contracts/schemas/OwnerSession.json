@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:envoy:schema:owner-session",
+  "title": "OwnerSession",
+  "description": "One fresh session between an owner and that owner's personal agent under FEAT-003.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable identifier."
+    },
+    "accountId": {
+      "type": "string",
+      "description": "Personal data. References the owner Account."
+    },
+    "personalAgentId": {
+      "type": "string",
+      "description": "References the owner's PersonalAgent."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "closed"
+      ],
+      "description": "Session lifecycle state."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation time (UTC)."
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last activity time (UTC)."
+    }
+  },
+  "required": [
+    "id",
+    "accountId",
+    "personalAgentId",
+    "status",
+    "createdAt",
+    "updatedAt"
+  ]
+}

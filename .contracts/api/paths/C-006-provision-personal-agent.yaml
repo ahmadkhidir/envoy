@@ -1,0 +1,31 @@
+x-contract-id: C-006
+x-contract-status: frozen
+x-contract-entities:
+- PersonalAgent
+- Account
+operationId: provisionPersonalAgent
+summary: Provision exactly one personal agent for the acting owner.
+tags:
+- personal-agent
+description: 'Idempotent: a repeat or racing request returns the existing personal agent. A deactivated account is refused.'
+security:
+- bearerAuth: []
+responses:
+  '201':
+    description: Personal agent created.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/PersonalAgent.json
+  '200':
+    description: Existing personal agent returned; no second agent is created (FEAT-001).
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/PersonalAgent.json
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '403':
+    $ref: ../openapi.yaml#/components/responses/Forbidden
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

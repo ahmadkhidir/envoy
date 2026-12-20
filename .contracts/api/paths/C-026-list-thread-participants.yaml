@@ -1,0 +1,31 @@
+x-contract-id: C-026
+x-contract-status: frozen
+x-contract-entities:
+- ThreadParticipant
+operationId: listThreadParticipants
+summary: List participants of a friend thread.
+tags:
+- friend-threads
+security:
+- bearerAuth: []
+parameters:
+- name: friendThreadId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/FriendThread.json#/properties/id
+responses:
+  '200':
+    description: Thread participants.
+    content:
+      application/json:
+        schema:
+          type: array
+          items:
+            $ref: ../../schemas/ThreadParticipant.json
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

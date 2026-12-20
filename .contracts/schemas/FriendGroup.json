@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:envoy:schema:friend-group",
+  "title": "FriendGroup",
+  "description": "One owner-defined group of friend accounts used to scope PolicyRule records.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable identifier."
+    },
+    "ownerAccountId": {
+      "type": "string",
+      "description": "Personal data. References the Account that owns this group."
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 50,
+      "description": "Personal data. Owner-visible group name."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation time (UTC)."
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last update time (UTC)."
+    }
+  },
+  "required": [
+    "id",
+    "ownerAccountId",
+    "name",
+    "createdAt",
+    "updatedAt"
+  ]
+}

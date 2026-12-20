@@ -1,0 +1,24 @@
+x-contract-id: C-018
+x-contract-status: frozen
+x-contract-entities:
+- OwnerSession
+- PersonalAgent
+operationId: createOwnerSession
+summary: Start a fresh owner session.
+tags:
+- owner-sessions
+security:
+- bearerAuth: []
+responses:
+  '201':
+    description: New active owner session.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/OwnerSession.json
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '403':
+    $ref: ../openapi.yaml#/components/responses/Forbidden
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

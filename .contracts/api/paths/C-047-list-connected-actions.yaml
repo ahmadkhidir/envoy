@@ -1,0 +1,57 @@
+x-contract-id: C-047
+x-contract-status: frozen
+x-contract-entities:
+- ConnectedAction
+operationId: listConnectedActions
+summary: List connected actions for the acting owner.
+tags:
+- connected-accounts
+security:
+- bearerAuth: []
+responses:
+  '200':
+    description: Connected actions without idempotency keys.
+    content:
+      application/json:
+        schema:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - id
+            - connectedAccountId
+            - personalAgentId
+            - actionType
+            - targetSummary
+            - status
+            - createdAt
+            properties:
+              id:
+                $ref: ../../schemas/ConnectedAction.json#/properties/id
+              connectedAccountId:
+                $ref: ../../schemas/ConnectedAction.json#/properties/connectedAccountId
+              approvalRequestId:
+                $ref: ../../schemas/ConnectedAction.json#/properties/approvalRequestId
+              personalAgentId:
+                $ref: ../../schemas/ConnectedAction.json#/properties/personalAgentId
+              actionType:
+                $ref: ../../schemas/ConnectedAction.json#/properties/actionType
+              targetSummary:
+                $ref: ../../schemas/ConnectedAction.json#/properties/targetSummary
+              amountMinor:
+                $ref: ../../schemas/ConnectedAction.json#/properties/amountMinor
+              amountCurrency:
+                $ref: ../../schemas/ConnectedAction.json#/properties/amountCurrency
+              status:
+                $ref: ../../schemas/ConnectedAction.json#/properties/status
+              resultSummary:
+                $ref: ../../schemas/ConnectedAction.json#/properties/resultSummary
+              createdAt:
+                $ref: ../../schemas/ConnectedAction.json#/properties/createdAt
+              completedAt:
+                $ref: ../../schemas/ConnectedAction.json#/properties/completedAt
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

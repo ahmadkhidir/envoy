@@ -1,0 +1,17 @@
+x-contract-id: C-003
+x-contract-status: frozen
+x-contract-entities:
+- Account
+operationId: signOutOwner
+summary: Revoke the current Envoy session.
+tags:
+- auth
+security:
+- bearerAuth: []
+responses:
+  '204':
+    description: Signed out.
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

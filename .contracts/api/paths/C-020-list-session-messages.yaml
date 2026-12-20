@@ -1,0 +1,31 @@
+x-contract-id: C-020
+x-contract-status: frozen
+x-contract-entities:
+- SessionMessage
+operationId: listSessionMessages
+summary: List messages in one owner session.
+tags:
+- owner-sessions
+security:
+- bearerAuth: []
+parameters:
+- name: ownerSessionId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/OwnerSession.json#/properties/id
+responses:
+  '200':
+    description: Session messages in creation order.
+    content:
+      application/json:
+        schema:
+          type: array
+          items:
+            $ref: ../../schemas/SessionMessage.json
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

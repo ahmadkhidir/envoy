@@ -1,0 +1,23 @@
+x-contract-id: C-032
+x-contract-status: frozen
+x-contract-entities:
+- PolicyRule
+operationId: listPolicyRules
+summary: List the acting owner's policy rules.
+tags:
+- policy
+security:
+- bearerAuth: []
+responses:
+  '200':
+    description: Policy rules.
+    content:
+      application/json:
+        schema:
+          type: array
+          items:
+            $ref: ../../schemas/PolicyRule.json
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

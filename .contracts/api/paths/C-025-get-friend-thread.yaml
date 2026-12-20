@@ -1,0 +1,29 @@
+x-contract-id: C-025
+x-contract-status: frozen
+x-contract-entities:
+- FriendThread
+operationId: getFriendThread
+summary: Read one friend thread.
+tags:
+- friend-threads
+security:
+- bearerAuth: []
+parameters:
+- name: friendThreadId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/FriendThread.json#/properties/id
+responses:
+  '200':
+    description: Friend thread.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/FriendThread.json
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

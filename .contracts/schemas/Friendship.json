@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:envoy:schema:friendship",
+  "title": "Friendship",
+  "description": "One mutual-friend relationship between two accounts, with per-side personal agent contact consent under FEAT-002.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable identifier."
+    },
+    "accountAId": {
+      "type": "string",
+      "description": "Personal data. References one Account in the friendship."
+    },
+    "accountBId": {
+      "type": "string",
+      "description": "Personal data. References the other Account in the friendship."
+    },
+    "accountAConsentStatus": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "consented",
+        "declined",
+        "withdrawn"
+      ],
+      "description": "Consent state granted by account A."
+    },
+    "accountBConsentStatus": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "consented",
+        "declined",
+        "withdrawn"
+      ],
+      "description": "Consent state granted by account B."
+    },
+    "blockedByAccountId": {
+      "type": "string",
+      "description": "Personal data. References the Account that blocked this friendship. Absent when not blocked."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "blocked",
+        "withdrawn"
+      ],
+      "description": "Derived friendship eligibility state."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation time (UTC)."
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last update time (UTC)."
+    }
+  },
+  "required": [
+    "id",
+    "accountAId",
+    "accountBId",
+    "accountAConsentStatus",
+    "accountBConsentStatus",
+    "status",
+    "createdAt",
+    "updatedAt"
+  ]
+}

@@ -1,0 +1,66 @@
+x-contract-id: C-014
+x-contract-status: frozen
+x-contract-entities:
+- FriendGroup
+- FriendGroupMember
+operationId: createFriendGroup
+summary: Create a friend group from consenting mutual friends.
+tags:
+- friend-groups
+description: memberAccountIds is a transport-only list naming FriendGroupMember records to create with the group.
+security:
+- bearerAuth: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        required:
+        - name
+        properties:
+          name:
+            $ref: ../../schemas/FriendGroup.json#/properties/name
+          memberAccountIds:
+            type: array
+            items:
+              $ref: ../../schemas/FriendGroupMember.json#/properties/memberAccountId
+responses:
+  '201':
+    description: Created friend group.
+    content:
+      application/json:
+        schema:
+          type: object
+          additionalProperties: false
+          required:
+          - id
+          - ownerAccountId
+          - name
+          - createdAt
+          - updatedAt
+          - memberAccountIds
+          properties:
+            id:
+              $ref: ../../schemas/FriendGroup.json#/properties/id
+            ownerAccountId:
+              $ref: ../../schemas/FriendGroup.json#/properties/ownerAccountId
+            name:
+              $ref: ../../schemas/FriendGroup.json#/properties/name
+            createdAt:
+              $ref: ../../schemas/FriendGroup.json#/properties/createdAt
+            updatedAt:
+              $ref: ../../schemas/FriendGroup.json#/properties/updatedAt
+            memberAccountIds:
+              type: array
+              items:
+                $ref: ../../schemas/FriendGroupMember.json#/properties/memberAccountId
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '409':
+    $ref: ../openapi.yaml#/components/responses/Conflict
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

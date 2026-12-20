@@ -1,0 +1,46 @@
+x-contract-id: C-011
+x-contract-status: frozen
+x-contract-entities:
+- Friendship
+operationId: respondToFriendshipConsent
+summary: Record the acting owner's consent decision.
+tags:
+- friendships
+description: Records only the acting owner's side; accepted values are consented, declined, and withdrawn. Withdrawal stops future personal-agent contact (FEAT-002).
+security:
+- bearerAuth: []
+parameters:
+- name: friendshipId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/Friendship.json#/properties/id
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        required:
+        - consentStatus
+        properties:
+          consentStatus:
+            $ref: ../../schemas/Friendship.json#/properties/accountAConsentStatus
+responses:
+  '200':
+    description: Friendship with the acting owner's consent recorded.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/Friendship.json
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '409':
+    $ref: ../openapi.yaml#/components/responses/Conflict
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

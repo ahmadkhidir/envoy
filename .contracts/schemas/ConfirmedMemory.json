@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:envoy:schema:confirmed-memory",
+  "title": "ConfirmedMemory",
+  "description": "One owner-confirmed detail carried across sessions until the owner corrects or deletes it.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable identifier."
+    },
+    "accountId": {
+      "type": "string",
+      "description": "Personal data. References the owner Account."
+    },
+    "personalAgentId": {
+      "type": "string",
+      "description": "References the holding PersonalAgent."
+    },
+    "sourceOwnerSessionId": {
+      "type": "string",
+      "description": "References the OwnerSession where the owner confirmed this detail, when applicable."
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "Personal data. Short owner-visible label for the detail."
+    },
+    "detailText": {
+      "type": "string",
+      "maxLength": 5000,
+      "description": "Personal data. The confirmed remembered detail."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "deleted"
+      ],
+      "description": "Whether later sessions may use this detail."
+    },
+    "confirmedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Confirmation time (UTC)."
+    },
+    "deletedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Personal data. Deletion time (UTC). Present exactly when status is deleted."
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last correction time (UTC)."
+    }
+  },
+  "required": [
+    "id",
+    "accountId",
+    "personalAgentId",
+    "label",
+    "detailText",
+    "status",
+    "confirmedAt",
+    "updatedAt"
+  ]
+}

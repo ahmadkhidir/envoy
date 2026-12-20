@@ -1,0 +1,31 @@
+x-contract-id: C-051
+x-contract-status: frozen
+x-contract-entities:
+- ActionLogEntry
+- ConnectedAction
+operationId: undoActionLogEntry
+summary: Undo an eligible logged action.
+tags:
+- action-log
+description: When the provider does not support undo, the returned appended entry states undoUnavailable or failed (FEAT-009).
+security:
+- bearerAuth: []
+parameters:
+- name: actionLogEntryId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/ActionLogEntry.json#/properties/id
+responses:
+  '200':
+    description: Appended undo entry with its outcome; the original entry is unchanged.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ActionLogEntry.json
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

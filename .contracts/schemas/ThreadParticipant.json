@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:envoy:schema:thread-participant",
+  "title": "ThreadParticipant",
+  "description": "One personal agent's membership in one FriendThread, including that owner's joining decision. A participant added after the thread starts receives only messages created after confirmedAt.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable identifier."
+    },
+    "friendThreadId": {
+      "type": "string",
+      "description": "References the FriendThread."
+    },
+    "accountId": {
+      "type": "string",
+      "description": "Personal data. References the participating owner Account."
+    },
+    "personalAgentId": {
+      "type": "string",
+      "description": "References the participating PersonalAgent."
+    },
+    "joiningStatus": {
+      "type": "string",
+      "enum": [
+        "invited",
+        "confirmed",
+        "declined",
+        "left",
+        "blocked"
+      ],
+      "description": "Joining and participation state under FEAT-004."
+    },
+    "controlMode": {
+      "type": "string",
+      "enum": [
+        "agentActive",
+        "ownerTakeover"
+      ],
+      "description": "Whether this participant's personal agent or its owner currently sends in the thread under FEAT-005 takeover."
+    },
+    "confirmedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Personal data. Time the owner confirmed joining. Present exactly when joiningStatus is confirmed or was confirmed before leaving."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation time (UTC)."
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last update time (UTC)."
+    }
+  },
+  "required": [
+    "id",
+    "friendThreadId",
+    "accountId",
+    "personalAgentId",
+    "joiningStatus",
+    "controlMode",
+    "createdAt",
+    "updatedAt"
+  ]
+}

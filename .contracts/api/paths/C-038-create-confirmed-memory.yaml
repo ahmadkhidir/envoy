@@ -1,0 +1,43 @@
+x-contract-id: C-038
+x-contract-status: frozen
+x-contract-entities:
+- ConfirmedMemory
+operationId: createConfirmedMemory
+summary: Save a detail the owner confirmed.
+tags:
+- memory
+description: Only owner-confirmed or owner-corrected detail is carried into later sessions (FEAT-010).
+security:
+- bearerAuth: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        required:
+        - label
+        - detailText
+        properties:
+          label:
+            $ref: ../../schemas/ConfirmedMemory.json#/properties/label
+          detailText:
+            $ref: ../../schemas/ConfirmedMemory.json#/properties/detailText
+          sourceOwnerSessionId:
+            $ref: ../../schemas/ConfirmedMemory.json#/properties/sourceOwnerSessionId
+responses:
+  '201':
+    description: Confirmed memory saved.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ConfirmedMemory.json
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

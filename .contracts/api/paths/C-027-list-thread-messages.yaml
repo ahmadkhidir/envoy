@@ -1,0 +1,32 @@
+x-contract-id: C-027
+x-contract-status: frozen
+x-contract-entities:
+- ThreadMessage
+operationId: listThreadMessages
+summary: List thread messages visible to the acting owner.
+tags:
+- friend-threads
+description: Every personal-agent message names its acting agent via senderPersonalAgentId (FEAT-005).
+security:
+- bearerAuth: []
+parameters:
+- name: friendThreadId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/FriendThread.json#/properties/id
+responses:
+  '200':
+    description: Messages created after the acting owner's joining confirmation.
+    content:
+      application/json:
+        schema:
+          type: array
+          items:
+            $ref: ../../schemas/ThreadMessage.json
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

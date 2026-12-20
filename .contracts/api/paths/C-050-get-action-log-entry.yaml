@@ -1,0 +1,29 @@
+x-contract-id: C-050
+x-contract-status: frozen
+x-contract-entities:
+- ActionLogEntry
+operationId: getActionLogEntry
+summary: Read one action log entry.
+tags:
+- action-log
+security:
+- bearerAuth: []
+parameters:
+- name: actionLogEntryId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/ActionLogEntry.json#/properties/id
+responses:
+  '200':
+    description: Action log entry.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ActionLogEntry.json
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

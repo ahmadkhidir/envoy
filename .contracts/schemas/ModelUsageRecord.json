@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:envoy:schema:model-usage-record",
+  "title": "ModelUsageRecord",
+  "description": "One measured model step with its token use and cost, recorded against the pinned model version selected before beta.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable identifier."
+    },
+    "featureId": {
+      "type": "string",
+      "pattern": "^FEAT-[0-9]{3}$",
+      "description": "Model-backed feature that incurred this usage."
+    },
+    "accountId": {
+      "type": "string",
+      "description": "Personal data. References the owner Account, when usage belongs to one owner."
+    },
+    "personalAgentId": {
+      "type": "string",
+      "description": "References the PersonalAgent, when applicable."
+    },
+    "ownerSessionId": {
+      "type": "string",
+      "description": "References the OwnerSession, when applicable."
+    },
+    "friendThreadId": {
+      "type": "string",
+      "description": "References the FriendThread, when applicable."
+    },
+    "provider": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "Selected model provider recorded at the pre-beta pinning gate."
+    },
+    "modelVersion": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "Exact pinned model version used for this step."
+    },
+    "inputTokens": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Input tokens consumed by this step."
+    },
+    "outputTokens": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Output tokens produced by this step."
+    },
+    "costMinor": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Personal data. Financial cost in minor currency units."
+    },
+    "costCurrency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "Personal data. Currency of costMinor."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation time (UTC)."
+    }
+  },
+  "required": [
+    "id",
+    "featureId",
+    "provider",
+    "modelVersion",
+    "inputTokens",
+    "outputTokens",
+    "costMinor",
+    "costCurrency",
+    "createdAt"
+  ]
+}

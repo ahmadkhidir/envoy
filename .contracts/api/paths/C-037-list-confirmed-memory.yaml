@@ -1,0 +1,23 @@
+x-contract-id: C-037
+x-contract-status: frozen
+x-contract-entities:
+- ConfirmedMemory
+operationId: listConfirmedMemory
+summary: List active confirmed memory.
+tags:
+- memory
+security:
+- bearerAuth: []
+responses:
+  '200':
+    description: Active confirmed memory details.
+    content:
+      application/json:
+        schema:
+          type: array
+          items:
+            $ref: ../../schemas/ConfirmedMemory.json
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

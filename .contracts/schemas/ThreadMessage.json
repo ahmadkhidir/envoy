@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:envoy:schema:thread-message",
+  "title": "ThreadMessage",
+  "description": "One message in a FriendThread, sent by a participating personal agent or by its owner during takeover.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable identifier."
+    },
+    "friendThreadId": {
+      "type": "string",
+      "description": "References the FriendThread."
+    },
+    "senderKind": {
+      "type": "string",
+      "enum": [
+        "personalAgent",
+        "owner"
+      ],
+      "description": "Whether a personal agent or the taking-over owner sent this message."
+    },
+    "senderAccountId": {
+      "type": "string",
+      "description": "Personal data. References the sending owner Account."
+    },
+    "senderPersonalAgentId": {
+      "type": "string",
+      "description": "References the sending PersonalAgent. Present exactly when senderKind is personalAgent."
+    },
+    "body": {
+      "type": "string",
+      "maxLength": 10000,
+      "description": "Personal data. Message text."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation time (UTC)."
+    }
+  },
+  "required": [
+    "id",
+    "friendThreadId",
+    "senderKind",
+    "senderAccountId",
+    "body",
+    "createdAt"
+  ]
+}

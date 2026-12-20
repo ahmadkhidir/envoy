@@ -1,0 +1,43 @@
+x-contract-id: C-009
+x-contract-status: frozen
+x-contract-entities:
+- Friendship
+- Account
+operationId: inviteFriendship
+summary: Invite a friend by exact email to mutual personal-agent contact consent.
+tags:
+- friendships
+description: 'The acting owner is derived from the bearer credential. The owner enters the invited person''s exact email address; the server resolves it to the holding account and records a pending friendship with the inviter''s consent recorded and the invited owner''s consent pending (FEAT-002). No directory search exists. An email matching no account creates no friendship.'
+security:
+- bearerAuth: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        required:
+        - email
+        properties:
+          email:
+            $ref: ../../schemas/Account.json#/properties/email
+responses:
+  '201':
+    description: Pending friendship created for the resolved account pair.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/Friendship.json
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '403':
+    $ref: ../openapi.yaml#/components/responses/Forbidden
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '409':
+    $ref: ../openapi.yaml#/components/responses/Conflict
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

@@ -1,0 +1,50 @@
+x-contract-id: C-033
+x-contract-status: frozen
+x-contract-entities:
+- PolicyRule
+operationId: createPolicyRule
+summary: Add a policy rule.
+tags:
+- policy
+description: scopeAccountId is present exactly for friend scope; scopeFriendGroupId exactly for friendGroup scope. A missing permission denies the action (FEAT-006).
+security:
+- bearerAuth: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        required:
+        - actionCategory
+        - scopeType
+        - effect
+        properties:
+          actionCategory:
+            $ref: ../../schemas/PolicyRule.json#/properties/actionCategory
+          scopeType:
+            $ref: ../../schemas/PolicyRule.json#/properties/scopeType
+          scopeAccountId:
+            $ref: ../../schemas/PolicyRule.json#/properties/scopeAccountId
+          scopeFriendGroupId:
+            $ref: ../../schemas/PolicyRule.json#/properties/scopeFriendGroupId
+          effect:
+            $ref: ../../schemas/PolicyRule.json#/properties/effect
+responses:
+  '201':
+    description: Created policy rule.
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/PolicyRule.json
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '403':
+    $ref: ../openapi.yaml#/components/responses/Forbidden
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

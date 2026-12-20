@@ -1,0 +1,30 @@
+x-contract-id: C-041
+x-contract-status: frozen
+x-contract-entities:
+- ApprovalRequest
+operationId: listApprovalRequests
+summary: List approval requests.
+tags:
+- approvals
+security:
+- bearerAuth: []
+parameters:
+- name: status
+  in: query
+  required: false
+  description: 'Transport-only: filter by decision state.'
+  schema:
+    $ref: ../../schemas/ApprovalRequest.json#/properties/status
+responses:
+  '200':
+    description: Approval requests.
+    content:
+      application/json:
+        schema:
+          type: array
+          items:
+            $ref: ../../schemas/ApprovalRequest.json
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

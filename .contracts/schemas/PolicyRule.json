@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:envoy:schema:policy-rule",
+  "title": "PolicyRule",
+  "description": "One owner permission rule governing an action category for one specific friend, one FriendGroup, or all friends.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable identifier."
+    },
+    "accountId": {
+      "type": "string",
+      "description": "Personal data. References the owner Account whose policy this is."
+    },
+    "personalAgentId": {
+      "type": "string",
+      "description": "References the governed PersonalAgent."
+    },
+    "actionCategory": {
+      "type": "string",
+      "enum": [
+        "messaging",
+        "scheduling",
+        "dataSharing",
+        "purchases"
+      ],
+      "description": "Action category this rule governs."
+    },
+    "scopeType": {
+      "type": "string",
+      "enum": [
+        "friend",
+        "friendGroup",
+        "allFriends"
+      ],
+      "description": "How the rule's scope is identified."
+    },
+    "scopeAccountId": {
+      "type": "string",
+      "description": "Personal data. References the specific friend Account. Present exactly when scopeType is friend."
+    },
+    "scopeFriendGroupId": {
+      "type": "string",
+      "description": "References the scoped FriendGroup. Present exactly when scopeType is friendGroup."
+    },
+    "effect": {
+      "type": "string",
+      "enum": [
+        "allow",
+        "deny",
+        "approvalRequired"
+      ],
+      "description": "Permission decision for matching actions. The narrower scope wins conflicts."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation time (UTC)."
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last update time (UTC)."
+    }
+  },
+  "required": [
+    "id",
+    "accountId",
+    "personalAgentId",
+    "actionCategory",
+    "scopeType",
+    "effect",
+    "createdAt",
+    "updatedAt"
+  ]
+}

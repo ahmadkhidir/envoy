@@ -1,0 +1,25 @@
+x-contract-id: C-040
+x-contract-status: frozen
+x-contract-entities:
+- ConfirmedMemory
+operationId: deleteConfirmedMemory
+summary: Delete a confirmed memory detail.
+tags:
+- memory
+security:
+- bearerAuth: []
+parameters:
+- name: confirmedMemoryId
+  in: path
+  required: true
+  schema:
+    $ref: ../../schemas/ConfirmedMemory.json#/properties/id
+responses:
+  '204':
+    description: Memory detail deleted from later sessions.
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError

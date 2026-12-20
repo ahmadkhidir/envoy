@@ -1,0 +1,70 @@
+x-contract-id: C-005
+x-contract-status: frozen
+x-contract-entities:
+- Account
+operationId: updateCurrentAccount
+summary: Update the acting owner's profile and spend limit.
+tags:
+- account
+description: Screen 06 writes spendLimitMinor and spendCurrency. spendLimitMinor and spendCurrency are present together or both absent.
+security:
+- bearerAuth: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        properties:
+          displayName:
+            $ref: ../../schemas/Account.json#/properties/displayName
+          locale:
+            $ref: ../../schemas/Account.json#/properties/locale
+          spendLimitMinor:
+            $ref: ../../schemas/Account.json#/properties/spendLimitMinor
+          spendCurrency:
+            $ref: ../../schemas/Account.json#/properties/spendCurrency
+responses:
+  '200':
+    description: Updated account projection.
+    content:
+      application/json:
+        schema:
+          type: object
+          additionalProperties: false
+          required:
+          - id
+          - email
+          - displayName
+          - status
+          - locale
+          - createdAt
+          - updatedAt
+          properties:
+            id:
+              $ref: ../../schemas/Account.json#/properties/id
+            email:
+              $ref: ../../schemas/Account.json#/properties/email
+            displayName:
+              $ref: ../../schemas/Account.json#/properties/displayName
+            status:
+              $ref: ../../schemas/Account.json#/properties/status
+            locale:
+              $ref: ../../schemas/Account.json#/properties/locale
+            spendLimitMinor:
+              $ref: ../../schemas/Account.json#/properties/spendLimitMinor
+            spendCurrency:
+              $ref: ../../schemas/Account.json#/properties/spendCurrency
+            createdAt:
+              $ref: ../../schemas/Account.json#/properties/createdAt
+            updatedAt:
+              $ref: ../../schemas/Account.json#/properties/updatedAt
+  '400':
+    $ref: ../openapi.yaml#/components/responses/BadRequest
+  '401':
+    $ref: ../openapi.yaml#/components/responses/Unauthorized
+  '404':
+    $ref: ../openapi.yaml#/components/responses/NotFound
+  '500':
+    $ref: ../openapi.yaml#/components/responses/InternalError
