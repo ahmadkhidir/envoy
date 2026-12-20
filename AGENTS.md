@@ -98,7 +98,8 @@ repository. Never copy live state into a file.
 | Contracts | OpenAPI 3.1 in `.contracts/api/`, JSON Schemas in `.contracts/schemas/` | Lint with Redocly; conformance with Schemathesis |
 | Tests | Vitest, `flutter test`, Maestro | Unit/integration in Vitest and Flutter tests; mobile e2e in Maestro flows |
 | Local infrastructure | Docker PostgreSQL | Development and staging parity; no production vendor pinned yet |
-| Deferred pins | Cloud region, OIDC auth provider, model provider and version | Recorded by ADR before staging (cloud/auth) and before NFR-020/NFR-021/NFR-022 evaluations (model); see `.decisions/ADR-001-stack.md` |
+| Model | Muse Ember 1.1 via OpenCode Go inference API (AI SDK, server-side only) | Pinned `muse-ember-1.1` per `.decisions/ADR-002-model-provider.md`; go-live gated on NFR-020/NFR-021/NFR-022 evaluations and the retention processor review |
+| Deferred pins | Cloud region, OIDC auth provider | Recorded by ADR before staging; see `.decisions/ADR-001-stack.md` and `.decisions/ADR-002-model-provider.md` |
 
 Changing a stack choice is a decision: record it in `.decisions/` and update this table.
 
