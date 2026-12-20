@@ -1,0 +1,24 @@
+# Maestro agent-controls save flow (issue #46, screen 06, FEAT-006).
+# Preconditions: Firebase project configuration is present in this
+# build (owner ran `flutterfire configure` in apps/mobile) with an
+# email/password account for the owner, and the Core Service
+# (issue #44) is running.
+appId: com.example.mobile
+---
+- launchApp
+- tapOn: "Email address"
+- inputText: "elena@vance.studio"
+- tapOn: "Password"
+- inputText: "correct horse battery"
+- tapOn: "Continue"
+- assertVisible: "Your personal agent is ready."
+- tapOn: "Continue to Agent Controls"
+- assertVisible: "Your controls"
+- tapOn: "Per-purchase limit"
+- inputText: "25.50"
+- tapOn: "Currency"
+- inputText: "USD"
+- tapOn: "How your personal agent responds"
+- inputText: "Warm and brief"
+- tapOn: "Save controls"
+- assertVisible: "Your controls are saved."

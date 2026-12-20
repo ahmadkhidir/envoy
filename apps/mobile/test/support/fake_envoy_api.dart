@@ -52,6 +52,7 @@ class FakeEnvoyApi implements EnvoyApi {
   Object? listFriendGroupsPersistentError;
 
   final List<String> calls = [];
+  String? lastProviderAccessToken;
   final List<String> invitedEmails = [];
   final List<(String, FriendshipAccountAConsentStatus)> consentResponses = [];
   final List<String> blockedIds = [];
@@ -60,6 +61,178 @@ class FakeEnvoyApi implements EnvoyApi {
   (String, UpdateFriendGroupRequest)? lastUpdateGroup;
 
   int _groupSeq = 0;
+
+  // --- Phase 2 stores (C-017..C-047) ---------------------------------
+  List<OwnerSession> ownerSessions = [];
+  final Map<String, List<SessionMessage>> sessionMessages = {};
+  List<FriendThread> friendThreads = [];
+  List<PolicyRule> policyRules = [];
+  String? responseDesignText;
+  List<ConfirmedMemory> memories = [];
+  List<ApprovalRequest> approvals = [];
+  List<ListConnectedAccountsResponseItem> connectedAccounts = [];
+  List<ListConnectedActionsResponseItem> connectedActions = [];
+  int? spendLimitMinor;
+  String? spendCurrency;
+
+  final List<Object> createSessionFailures = [];
+  final List<Object> sendMessageFailures = [];
+  final List<Object> searchFailures = [];
+  final List<Object> policyFailures = [];
+  final List<Object> controlsFailures = [];
+  final List<Object> memoryFailures = [];
+  final List<Object> approvalFailures = [];
+  final List<Object> getApprovalFailures = [];
+  final List<Object> connectFailures = [];
+  final List<Object> disconnectFailures = [];
+  final List<Object> threadFailures = [];
+
+  Object? ownerSessionsPersistentError;
+  Object? controlsPersistentError;
+  Object? memoriesPersistentError;
+  Object? approvalsPersistentError;
+
+  /// When true, sendSessionMessage records the owner turn but the
+  /// agent reply lands only via [releaseAgentReply] (working panel).
+  bool holdAgentReply = false;
+
+  /// Timestamp stamped on owner turns from [sendSessionMessage];
+  /// defaults to the shared fixture instant. Screenshot goldens pin
+  /// a local wall-clock value so the rendered bubble time is
+  /// identical in every host timezone (issue #54).
+  DateTime? sentMessageCreatedAt;
+  final List<String> sentBodies = [];
+  final List<CreateFriendThreadRequest> threadRequests = [];
+  final List<(String, ThreadParticipantJoiningStatus)> joiningDecisions = [];
+  final List<(String, String)> addedParticipants = [];
+  final List<CreatePolicyRuleRequest> createdRules = [];
+  final List<(String, UpdatePolicyRuleRequest)> updatedRules = [];
+  final List<CreateConfirmedMemoryRequest> createdMemories = [];
+  final List<(String, UpdateConfirmedMemoryRequest)> updatedMemories = [];
+  final List<String> deletedMemories = [];
+  final List<(String, ApprovalRequestStatus)> approvalDecisions = [];
+  final List<(ConnectedAccountProvider, String)> connectAttempts = [];
+  final List<String> disconnectAttempts = [];
+  String? lastSearchQuery;
+  int _sessionSeq = 0;
+  int _messageSeq = 0;
+  int _ruleSeq = 0;
+  int _memorySeq = 0;
+  int _accountSeq = 0;
+
+  static OwnerSession ownerSession({
+    required String id,
+    String status = 'active',
+    DateTime? createdAt,
+  }) => OwnerSession(
+    id: id,
+    accountId: 'me-1',
+    personalAgentId: 'agent-1',
+    status: OwnerSessionStatus.fromWire(status),
+    createdAt: createdAt ?? _now,
+    updatedAt: createdAt ?? _now,
+  );
+
+  static SessionMessage sessionMessage({
+    required String id,
+    required String sessionId,
+    required String senderKind,
+    required String body,
+    DateTime? createdAt,
+  }) => SessionMessage(
+    id: id,
+    ownerSessionId: sessionId,
+    senderKind: SessionMessageSenderKind.fromWire(senderKind),
+    senderAccountId: 'me-1',
+    senderPersonalAgentId: senderKind == 'personalAgent' ? 'agent-1' : null,
+    body: body,
+    createdAt: createdAt ?? _now,
+  );
+
+  static PolicyRule policyRule({
+    required String id,
+    String category = 'messaging',
+    String scopeType = 'allFriends',
+    String? scopeAccountId,
+    String? scopeFriendGroupId,
+    String effect = 'approvalRequired',
+  }) => PolicyRule(
+    id: id,
+    accountId: 'me-1',
+    personalAgentId: 'agent-1',
+    actionCategory: PolicyRuleActionCategory.fromWire(category),
+    scopeType: PolicyRuleScopeType.fromWire(scopeType),
+    scopeAccountId: scopeAccountId,
+    scopeFriendGroupId: scopeFriendGroupId,
+    effect: PolicyRuleEffect.fromWire(effect),
+    createdAt: _now,
+    updatedAt: _now,
+  );
+
+  static ConfirmedMemory memory({
+    required String id,
+    String label = 'Preference',
+    String detailText = 'Prefers quiet mornings',
+  }) => ConfirmedMemory(
+    id: id,
+    accountId: 'me-1',
+    personalAgentId: 'agent-1',
+    label: label,
+    detailText: detailText,
+    status: ConfirmedMemoryStatus.active,
+    confirmedAt: _now,
+    updatedAt: _now,
+  );
+
+  static ApprovalRequest approval({
+    required String id,
+    String actionSummary = 'Book the venue',
+    String counterpartyLabel = 'Riverside Hall',
+    int? amountMinor,
+    String? amountCurrency,
+    String status = 'pending',
+    String? approvalRequestId,
+  }) => ApprovalRequest(
+    id: id,
+    accountId: 'me-1',
+    personalAgentId: 'agent-1',
+    actionCategory: ApprovalRequestActionCategory.purchases,
+    actionType: ApprovalRequestActionType.purchase,
+    actionSummary: actionSummary,
+    counterpartyLabel: counterpartyLabel,
+    amountMinor: amountMinor,
+    amountCurrency: amountCurrency,
+    status: ApprovalRequestStatus.fromWire(status),
+    createdAt: _now,
+  );
+
+  static ListConnectedAccountsResponseItem connectedAccount({
+    required String id,
+    String provider = 'google',
+    String label = 'me@gmail.com',
+    String status = 'connected',
+  }) => ListConnectedAccountsResponseItem(
+    id: id,
+    accountId: 'me-1',
+    provider: ConnectedAccountProvider.fromWire(provider),
+    providerAccountLabel: label,
+    status: ConnectedAccountStatus.fromWire(status),
+    connectedAt: _now,
+    updatedAt: _now,
+  );
+
+  void releaseAgentReply(String sessionId, String body) {
+    final list = sessionMessages.putIfAbsent(sessionId, () => []);
+    list.add(
+      sessionMessage(
+        id: 'agent-held-${_messageSeq++}',
+        sessionId: sessionId,
+        senderKind: 'personalAgent',
+        body: body,
+        createdAt: _now.add(const Duration(minutes: 1)),
+      ),
+    );
+  }
 
   static final DateTime _now = DateTime.utc(2026, 12, 20);
 
@@ -172,6 +345,7 @@ class FakeEnvoyApi implements EnvoyApi {
     String providerAccessToken,
   ) async {
     calls.add('signIn:$email');
+    lastProviderAccessToken = providerAccessToken;
     if (signInGate != null) await signInGate!.future;
     if (signInFailures.isNotEmpty) throw signInFailures.removeAt(0);
     currentAccountId = accountId;
@@ -211,6 +385,8 @@ class FakeEnvoyApi implements EnvoyApi {
       displayName: 'Me',
       status: AccountStatus.active,
       locale: 'en-US',
+      spendLimitMinor: spendLimitMinor,
+      spendCurrency: spendCurrency,
       createdAt: _now,
       updatedAt: _now,
     );
@@ -411,6 +587,464 @@ class FakeEnvoyApi implements EnvoyApi {
     );
   }
 
+  // --- Phase 2 contract surface --------------------------------------
+
+  @override
+  Future<UpdateCurrentAccountResponse> updateMe(
+    UpdateCurrentAccountRequest request,
+  ) async {
+    calls.add('updateMe');
+    if (controlsFailures.isNotEmpty) throw controlsFailures.removeAt(0);
+    spendLimitMinor = request.spendLimitMinor;
+    spendCurrency = request.spendCurrency;
+    return UpdateCurrentAccountResponse(
+      id: accountId,
+      email: 'me@example.com',
+      displayName: request.displayName ?? 'Me',
+      status: AccountStatus.active,
+      locale: 'en-US',
+      spendLimitMinor: spendLimitMinor,
+      spendCurrency: spendCurrency,
+      createdAt: _now,
+      updatedAt: _now,
+    );
+  }
+
+  @override
+  Future<List<OwnerSession>> listOwnerSessions() async {
+    calls.add('listOwnerSessions');
+    if (ownerSessionsPersistentError != null) {
+      throw ownerSessionsPersistentError!;
+    }
+    return List.of(ownerSessions);
+  }
+
+  @override
+  Future<OwnerSession> createOwnerSession() async {
+    calls.add('createOwnerSession');
+    if (createSessionFailures.isNotEmpty) {
+      throw createSessionFailures.removeAt(0);
+    }
+    final created = ownerSession(id: 'session-${_sessionSeq++}');
+    ownerSessions = [created, ...ownerSessions];
+    sessionMessages.putIfAbsent(created.id, () => []);
+    return created;
+  }
+
+  @override
+  Future<OwnerSession> getOwnerSession(String ownerSessionId) async {
+    calls.add('getOwnerSession:$ownerSessionId');
+    return ownerSessions.firstWhere((s) => s.id == ownerSessionId);
+  }
+
+  @override
+  Future<List<SessionMessage>> listSessionMessages(
+    String ownerSessionId,
+  ) async {
+    calls.add('listSessionMessages:$ownerSessionId');
+    return List.of(sessionMessages[ownerSessionId] ?? const []);
+  }
+
+  @override
+  Future<SessionMessage> sendSessionMessage(
+    String ownerSessionId,
+    String body,
+  ) async {
+    calls.add('sendSessionMessage:$ownerSessionId');
+    sentBodies.add(body);
+    if (sendMessageFailures.isNotEmpty) {
+      throw sendMessageFailures.removeAt(0);
+    }
+    final owner = sessionMessage(
+      id: 'msg-${_messageSeq++}',
+      sessionId: ownerSessionId,
+      senderKind: 'owner',
+      body: body,
+      createdAt: sentMessageCreatedAt ?? _now,
+    );
+    final list = sessionMessages.putIfAbsent(ownerSessionId, () => []);
+    list.add(owner);
+    if (!holdAgentReply) {
+      list.add(
+        sessionMessage(
+          id: 'agent-for-${owner.id}',
+          sessionId: ownerSessionId,
+          senderKind: 'personalAgent',
+          body: 'Your personal agent received: $body',
+          createdAt: _now.add(const Duration(minutes: 1)),
+        ),
+      );
+    }
+    return owner;
+  }
+
+  @override
+  Future<List<SessionMessage>> searchOwnerSession(
+    String ownerSessionId,
+    String query,
+  ) async {
+    calls.add('searchOwnerSession:$ownerSessionId:$query');
+    lastSearchQuery = query;
+    if (searchFailures.isNotEmpty) throw searchFailures.removeAt(0);
+    final needle = query.toLowerCase();
+    return (sessionMessages[ownerSessionId] ?? const [])
+        .where((m) => m.body.toLowerCase().contains(needle))
+        .toList();
+  }
+
+  @override
+  Future<FriendThread> createFriendThread(
+    CreateFriendThreadRequest request,
+  ) async {
+    calls.add('createFriendThread');
+    threadRequests.add(request);
+    if (threadFailures.isNotEmpty) throw threadFailures.removeAt(0);
+    final thread = FriendThread(
+      id: 'thread-${friendThreads.length}',
+      purpose: request.purpose,
+      status: FriendThreadStatus.pending,
+      negotiationStatus: FriendThreadNegotiationStatus.proposed,
+      createdAt: _now,
+      updatedAt: _now,
+    );
+    friendThreads = [...friendThreads, thread];
+    return thread;
+  }
+
+  @override
+  Future<List<FriendThread>> listFriendThreads() async {
+    calls.add('listFriendThreads');
+    return List.of(friendThreads);
+  }
+
+  @override
+  Future<ThreadParticipant> recordJoiningDecision(
+    String friendThreadId,
+    ThreadParticipantJoiningStatus joiningStatus,
+  ) async {
+    calls.add('recordJoiningDecision:$friendThreadId');
+    joiningDecisions.add((friendThreadId, joiningStatus));
+    if (threadFailures.isNotEmpty) throw threadFailures.removeAt(0);
+    return ThreadParticipant(
+      id: 'participant-me',
+      friendThreadId: friendThreadId,
+      accountId: accountId,
+      personalAgentId: 'agent-1',
+      joiningStatus: joiningStatus,
+      controlMode: ThreadParticipantControlMode.agentActive,
+      confirmedAt: joiningStatus == ThreadParticipantJoiningStatus.confirmed
+          ? _now
+          : null,
+      createdAt: _now,
+      updatedAt: _now,
+    );
+  }
+
+  @override
+  Future<ThreadParticipant> addThreadParticipant(
+    String friendThreadId,
+    String accountId,
+  ) async {
+    calls.add('addThreadParticipant:$friendThreadId:$accountId');
+    addedParticipants.add((friendThreadId, accountId));
+    if (threadFailures.isNotEmpty) throw threadFailures.removeAt(0);
+    return ThreadParticipant(
+      id: 'participant-added',
+      friendThreadId: friendThreadId,
+      accountId: accountId,
+      personalAgentId: 'agent-friend',
+      joiningStatus: ThreadParticipantJoiningStatus.invited,
+      controlMode: ThreadParticipantControlMode.agentActive,
+      createdAt: _now,
+      updatedAt: _now,
+    );
+  }
+
+  @override
+  Future<List<PolicyRule>> listPolicyRules() async {
+    calls.add('listPolicyRules');
+    if (controlsPersistentError != null) throw controlsPersistentError!;
+    return List.of(policyRules);
+  }
+
+  @override
+  Future<PolicyRule> createPolicyRule(CreatePolicyRuleRequest request) async {
+    calls.add('createPolicyRule');
+    createdRules.add(request);
+    if (policyFailures.isNotEmpty) throw policyFailures.removeAt(0);
+    final created = policyRule(
+      id: 'rule-${_ruleSeq++}',
+      category: request.actionCategory.wireValue,
+      scopeType: request.scopeType.wireValue,
+      scopeAccountId: request.scopeAccountId,
+      scopeFriendGroupId: request.scopeFriendGroupId,
+      effect: request.effect.wireValue,
+    );
+    policyRules = [...policyRules, created];
+    return created;
+  }
+
+  @override
+  Future<PolicyRule> updatePolicyRule(
+    String policyRuleId,
+    UpdatePolicyRuleRequest request,
+  ) async {
+    calls.add('updatePolicyRule:$policyRuleId');
+    updatedRules.add((policyRuleId, request));
+    if (policyFailures.isNotEmpty) throw policyFailures.removeAt(0);
+    policyRules = [
+      for (final r in policyRules)
+        if (r.id == policyRuleId)
+          policyRule(
+            id: r.id,
+            category:
+                request.actionCategory?.wireValue ?? r.actionCategory.wireValue,
+            scopeType: request.scopeType?.wireValue ?? r.scopeType.wireValue,
+            scopeAccountId: request.scopeAccountId ?? r.scopeAccountId,
+            scopeFriendGroupId:
+                request.scopeFriendGroupId ?? r.scopeFriendGroupId,
+            effect: request.effect?.wireValue ?? r.effect.wireValue,
+          )
+        else
+          r,
+    ];
+    return policyRules.firstWhere((r) => r.id == policyRuleId);
+  }
+
+  @override
+  Future<ResponseDesign> getResponseDesign() async {
+    calls.add('getResponseDesign');
+    if (controlsPersistentError != null) throw controlsPersistentError!;
+    if (responseDesignText == null) {
+      throw const EnvoyApiException(
+        statusCode: 404,
+        code: 'not_found',
+        message: 'No response design saved yet.',
+      );
+    }
+    return ResponseDesign(
+      id: 'design-1',
+      accountId: accountId,
+      personalAgentId: 'agent-1',
+      instructionText: responseDesignText!,
+      createdAt: _now,
+      updatedAt: _now,
+    );
+  }
+
+  @override
+  Future<ResponseDesign> putResponseDesign(String instructionText) async {
+    calls.add('putResponseDesign:$instructionText');
+    if (controlsFailures.isNotEmpty) throw controlsFailures.removeAt(0);
+    responseDesignText = instructionText;
+    return ResponseDesign(
+      id: 'design-1',
+      accountId: accountId,
+      personalAgentId: 'agent-1',
+      instructionText: instructionText,
+      createdAt: _now,
+      updatedAt: _now,
+    );
+  }
+
+  @override
+  Future<List<ConfirmedMemory>> listConfirmedMemory() async {
+    calls.add('listConfirmedMemory');
+    if (memoriesPersistentError != null) throw memoriesPersistentError!;
+    return List.of(memories);
+  }
+
+  @override
+  Future<ConfirmedMemory> createConfirmedMemory(
+    CreateConfirmedMemoryRequest request,
+  ) async {
+    calls.add('createConfirmedMemory');
+    createdMemories.add(request);
+    if (memoryFailures.isNotEmpty) throw memoryFailures.removeAt(0);
+    final created = memory(
+      id: 'memory-${_memorySeq++}',
+      label: request.label,
+      detailText: request.detailText,
+    );
+    memories = [created, ...memories];
+    return created;
+  }
+
+  @override
+  Future<ConfirmedMemory> updateConfirmedMemory(
+    String confirmedMemoryId,
+    UpdateConfirmedMemoryRequest request,
+  ) async {
+    calls.add('updateConfirmedMemory:$confirmedMemoryId');
+    updatedMemories.add((confirmedMemoryId, request));
+    if (memoryFailures.isNotEmpty) throw memoryFailures.removeAt(0);
+    final index = memories.indexWhere((m) => m.id == confirmedMemoryId);
+    final current = memories[index];
+    final updated = ConfirmedMemory(
+      id: current.id,
+      accountId: current.accountId,
+      personalAgentId: current.personalAgentId,
+      sourceOwnerSessionId: current.sourceOwnerSessionId,
+      label: request.label ?? current.label,
+      detailText: request.detailText ?? current.detailText,
+      status: current.status,
+      confirmedAt: current.confirmedAt,
+      updatedAt: _now,
+    );
+    memories = [...memories];
+    memories[index] = updated;
+    return updated;
+  }
+
+  @override
+  Future<void> deleteConfirmedMemory(String confirmedMemoryId) async {
+    calls.add('deleteConfirmedMemory:$confirmedMemoryId');
+    deletedMemories.add(confirmedMemoryId);
+    if (memoryFailures.isNotEmpty) throw memoryFailures.removeAt(0);
+    memories = [
+      for (final m in memories)
+        if (m.id != confirmedMemoryId) m,
+    ];
+  }
+
+  @override
+  Future<List<ApprovalRequest>> listApprovalRequests({
+    ApprovalRequestStatus? status,
+  }) async {
+    calls.add('listApprovalRequests');
+    if (approvalsPersistentError != null) throw approvalsPersistentError!;
+    if (status == null) return List.of(approvals);
+    return approvals.where((a) => a.status == status).toList();
+  }
+
+  @override
+  Future<ApprovalRequest> getApprovalRequest(String approvalRequestId) async {
+    calls.add('getApprovalRequest:$approvalRequestId');
+    if (getApprovalFailures.isNotEmpty) {
+      throw getApprovalFailures.removeAt(0);
+    }
+    return approvals.firstWhere((a) => a.id == approvalRequestId);
+  }
+
+  @override
+  Future<ApprovalRequest> recordApprovalDecision(
+    String approvalRequestId,
+    ApprovalRequestStatus status,
+  ) async {
+    calls.add('recordApprovalDecision:$approvalRequestId');
+    approvalDecisions.add((approvalRequestId, status));
+    if (approvalFailures.isNotEmpty) throw approvalFailures.removeAt(0);
+    final index = approvals.indexWhere((a) => a.id == approvalRequestId);
+    final current = approvals[index];
+    final decided = ApprovalRequest(
+      id: current.id,
+      accountId: current.accountId,
+      personalAgentId: current.personalAgentId,
+      ownerSessionId: current.ownerSessionId,
+      friendThreadId: current.friendThreadId,
+      actionCategory: current.actionCategory,
+      actionType: current.actionType,
+      actionSummary: current.actionSummary,
+      counterpartyLabel: current.counterpartyLabel,
+      amountMinor: current.amountMinor,
+      amountCurrency: current.amountCurrency,
+      status: status,
+      decidedAt: _now,
+      createdAt: current.createdAt,
+    );
+    approvals = [...approvals];
+    approvals[index] = decided;
+    return decided;
+  }
+
+  @override
+  Future<List<ListConnectedAccountsResponseItem>>
+  listConnectedAccounts() async {
+    calls.add('listConnectedAccounts');
+    if (controlsPersistentError != null) throw controlsPersistentError!;
+    return List.of(connectedAccounts);
+  }
+
+  @override
+  Future<ConnectConnectedAccountResponse> connectConnectedAccount(
+    ConnectedAccountProvider provider,
+    String authorizationCode,
+  ) async {
+    calls.add('connectConnectedAccount:${provider.wireValue}');
+    connectAttempts.add((provider, authorizationCode));
+    if (connectFailures.isNotEmpty) throw connectFailures.removeAt(0);
+    final created = ConnectConnectedAccountResponse(
+      id: 'connected-${_accountSeq++}',
+      accountId: accountId,
+      provider: provider,
+      providerAccountLabel: provider == ConnectedAccountProvider.google
+          ? 'me@gmail.com'
+          : 'me@outlook.com',
+      status: ConnectedAccountStatus.connected,
+      connectedAt: _now,
+      updatedAt: _now,
+    );
+    connectedAccounts = [
+      ...connectedAccounts,
+      ListConnectedAccountsResponseItem(
+        id: created.id,
+        accountId: created.accountId,
+        provider: created.provider,
+        providerAccountLabel: created.providerAccountLabel,
+        status: created.status,
+        connectedAt: created.connectedAt,
+        updatedAt: created.updatedAt,
+      ),
+    ];
+    return created;
+  }
+
+  @override
+  Future<DisconnectConnectedAccountResponse> disconnectConnectedAccount(
+    String connectedAccountId,
+  ) async {
+    calls.add('disconnectConnectedAccount:$connectedAccountId');
+    disconnectAttempts.add(connectedAccountId);
+    if (disconnectFailures.isNotEmpty) {
+      throw disconnectFailures.removeAt(0);
+    }
+    connectedAccounts = [
+      for (final a in connectedAccounts)
+        if (a.id == connectedAccountId)
+          ListConnectedAccountsResponseItem(
+            id: a.id,
+            accountId: a.accountId,
+            provider: a.provider,
+            providerAccountLabel: a.providerAccountLabel,
+            status: ConnectedAccountStatus.revoked,
+            connectedAt: a.connectedAt,
+            revokedAt: _now,
+            updatedAt: _now,
+          )
+        else
+          a,
+    ];
+    final updated = connectedAccounts.firstWhere(
+      (a) => a.id == connectedAccountId,
+    );
+    return DisconnectConnectedAccountResponse(
+      id: updated.id,
+      accountId: updated.accountId,
+      provider: updated.provider,
+      providerAccountLabel: updated.providerAccountLabel,
+      status: updated.status,
+      connectedAt: updated.connectedAt,
+      revokedAt: updated.revokedAt,
+      updatedAt: updated.updatedAt,
+    );
+  }
+
+  @override
+  Future<List<ListConnectedActionsResponseItem>> listConnectedActions() async {
+    calls.add('listConnectedActions');
+    return List.of(connectedActions);
+  }
+
   @override
   Future<SafetyReport> createSafetyReport(
     CreateSafetyReportRequest request,
@@ -431,6 +1065,45 @@ class FakeEnvoyApi implements EnvoyApi {
 /// secure-storage platform channel.
 SessionStore memorySessionStore() =>
     SessionStore(storage: InMemoryTokenStorage());
+
+/// Fake Firebase token provider for widget tests (ADR-005): the
+/// production path uses [PluginFirebaseAuthGateway]; tests inject
+/// this at the token-provider boundary and assert the ID token
+/// reaches C-001. Failure queues mirror the sign-in error states.
+class FakeProviderAccessTokenProvider implements ProviderAccessTokenProvider {
+  FakeProviderAccessTokenProvider({this.configured = true});
+
+  bool configured;
+  final List<Object> emailFailures = [];
+  final List<Object> googleFailures = [];
+  Completer<void>? gate;
+  final List<String> emailAttempts = [];
+  int googleAttempts = 0;
+
+  @override
+  bool get isConfigured => configured;
+
+  @override
+  Future<ProviderSignIn?> signInWithEmail(String email, String password) async {
+    emailAttempts.add(email);
+    if (gate != null) await gate!.future;
+    if (emailFailures.isNotEmpty) throw emailFailures.removeAt(0);
+    if (!configured) throw const FirebaseNotConfiguredException();
+    return ProviderSignIn(email: email, idToken: 'fake-firebase-id-token');
+  }
+
+  @override
+  Future<ProviderSignIn?> signInWithGoogle() async {
+    googleAttempts++;
+    if (gate != null) await gate!.future;
+    if (googleFailures.isNotEmpty) throw googleFailures.removeAt(0);
+    if (!configured) throw const FirebaseNotConfiguredException();
+    return const ProviderSignIn(
+      email: 'me@example.com',
+      idToken: 'fake-firebase-id-token',
+    );
+  }
+}
 
 /// Connectivity stub: always the same answer.
 class FakeConnectivity implements ConnectivityChecker {

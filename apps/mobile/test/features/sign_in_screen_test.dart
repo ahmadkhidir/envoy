@@ -13,8 +13,16 @@ import 'package:mobile/l10n/app_strings.dart';
 
 import '../support/fake_envoy_api.dart';
 
-Widget _app(FakeEnvoyApi api, {bool online = true}) {
-  return EnvoyApp(api: api, connectivity: FakeConnectivity(online));
+Widget _app(
+  FakeEnvoyApi api, {
+  bool online = true,
+  FakeProviderAccessTokenProvider? tokenProvider,
+}) {
+  return EnvoyApp(
+    api: api,
+    connectivity: FakeConnectivity(online),
+    tokenProvider: tokenProvider ?? FakeProviderAccessTokenProvider(),
+  );
 }
 
 const _emailKey = ValueKey('sign-in-email');
@@ -25,16 +33,23 @@ Future<void> _pump(
   WidgetTester tester,
   FakeEnvoyApi api, {
   bool online = true,
+  FakeProviderAccessTokenProvider? tokenProvider,
 }) async {
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(_app(api, online: online));
+  await tester.pumpWidget(
+    _app(api, online: online, tokenProvider: tokenProvider),
+  );
   await tester.pumpAndSettle();
 }
 
 Future<void> _enterEmail(WidgetTester tester, String email) async {
   await tester.enterText(find.byKey(_emailKey), email);
+  await tester.enterText(
+    find.byKey(const ValueKey('sign-in-password')),
+    'correct horse battery',
+  );
 }
 
 void main() {
@@ -133,6 +148,38 @@ void main() {
 
     expect(find.text(AppStrings.signInErrorOffline), findsOneWidget);
     expect(api.calls, isNot(contains('provision')));
+  });
+
+  testWidgets('unconfigured Firebase shows setup error, never signs in', (
+    tester,
+  ) async {
+    final api = FakeEnvoyApi();
+    final provider = FakeProviderAccessTokenProvider(configured: false);
+    await _pump(tester, api, tokenProvider: provider);
+
+    expect(find.text(AppStrings.firebaseSetupRequired), findsWidgets);
+    final button = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, AppStrings.continueAction),
+    );
+    expect(button.onPressed, isNull);
+    expect(api.calls, isEmpty);
+  });
+
+  testWidgets('Google sign-in sends the Firebase ID token to C-001', (
+    tester,
+  ) async {
+    final api = FakeEnvoyApi();
+    final provider = FakeProviderAccessTokenProvider();
+    await _pump(tester, api, tokenProvider: provider);
+
+    await tester.tap(find.text(AppStrings.continueWithGoogle));
+    await tester.pumpAndSettle();
+
+    expect(provider.googleAttempts, 1);
+    expect(api.lastProviderAccessToken, 'fake-firebase-id-token');
+    expect(api.calls, contains('signIn:me@example.com'));
+    expect(api.calls, contains('provision'));
+    expect(find.text(AppStrings.provisioned), findsOneWidget);
   });
 
   testWidgets('fits the narrowest target (320px) without overflow', (

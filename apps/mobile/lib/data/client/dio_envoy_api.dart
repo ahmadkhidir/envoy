@@ -295,6 +295,336 @@ class DioEnvoyApi implements EnvoyApi {
       return SafetyReport.fromJson(response.data!);
     });
   }
+
+  @override
+  Future<UpdateCurrentAccountResponse> updateMe(
+    UpdateCurrentAccountRequest request,
+  ) {
+    return _guard(() async {
+      final response = await dio.patch<Map<String, dynamic>>(
+        '/me',
+        data: request.toJson(),
+      );
+      final parsed = UpdateCurrentAccountResponse.fromJson(response.data!);
+      store.accountEmail = parsed.email;
+      return parsed;
+    });
+  }
+
+  @override
+  Future<List<OwnerSession>> listOwnerSessions() {
+    return _guard(() async {
+      final response = await dio.get<List<dynamic>>('/owner-sessions');
+      return response.data!
+          .map((item) => OwnerSession.fromJson(item as Map<String, dynamic>))
+          .toList();
+    });
+  }
+
+  @override
+  Future<OwnerSession> createOwnerSession() {
+    return _guard(() async {
+      final response = await dio.post<Map<String, dynamic>>('/owner-sessions');
+      return OwnerSession.fromJson(response.data!);
+    });
+  }
+
+  @override
+  Future<OwnerSession> getOwnerSession(String ownerSessionId) {
+    return _guard(() async {
+      final response = await dio.get<Map<String, dynamic>>(
+        '/owner-sessions/$ownerSessionId',
+      );
+      return OwnerSession.fromJson(response.data!);
+    });
+  }
+
+  @override
+  Future<List<SessionMessage>> listSessionMessages(String ownerSessionId) {
+    return _guard(() async {
+      final response = await dio.get<List<dynamic>>(
+        '/owner-sessions/$ownerSessionId/messages',
+      );
+      return response.data!
+          .map((item) => SessionMessage.fromJson(item as Map<String, dynamic>))
+          .toList();
+    });
+  }
+
+  @override
+  Future<SessionMessage> sendSessionMessage(
+    String ownerSessionId,
+    String body,
+  ) {
+    return _guard(() async {
+      final response = await dio.post<Map<String, dynamic>>(
+        '/owner-sessions/$ownerSessionId/messages',
+        data: SendOwnerSessionMessageRequest(body: body).toJson(),
+      );
+      return SessionMessage.fromJson(response.data!);
+    });
+  }
+
+  @override
+  Future<List<SessionMessage>> searchOwnerSession(
+    String ownerSessionId,
+    String query,
+  ) {
+    return _guard(() async {
+      final response = await dio.get<List<dynamic>>(
+        '/owner-sessions/$ownerSessionId/search',
+        queryParameters: {'query': query},
+      );
+      return response.data!
+          .map((item) => SessionMessage.fromJson(item as Map<String, dynamic>))
+          .toList();
+    });
+  }
+
+  @override
+  Future<FriendThread> createFriendThread(CreateFriendThreadRequest request) {
+    return _guard(() async {
+      final response = await dio.post<Map<String, dynamic>>(
+        '/friend-threads',
+        data: request.toJson(),
+      );
+      return FriendThread.fromJson(response.data!);
+    });
+  }
+
+  @override
+  Future<List<FriendThread>> listFriendThreads() {
+    return _guard(() async {
+      final response = await dio.get<List<dynamic>>('/friend-threads');
+      return response.data!
+          .map((item) => FriendThread.fromJson(item as Map<String, dynamic>))
+          .toList();
+    });
+  }
+
+  @override
+  Future<ThreadParticipant> recordJoiningDecision(
+    String friendThreadId,
+    ThreadParticipantJoiningStatus joiningStatus,
+  ) {
+    return _guard(() async {
+      final response = await dio.post<Map<String, dynamic>>(
+        '/friend-threads/$friendThreadId/joining-decision',
+        data: RecordJoiningDecisionRequest(joiningStatus: joiningStatus)
+            .toJson(),
+      );
+      return ThreadParticipant.fromJson(response.data!);
+    });
+  }
+
+  @override
+  Future<ThreadParticipant> addThreadParticipant(
+    String friendThreadId,
+    String accountId,
+  ) {
+    return _guard(() async {
+      final response = await dio.post<Map<String, dynamic>>(
+        '/friend-threads/$friendThreadId/participants',
+        data: AddThreadParticipantRequest(accountId: accountId).toJson(),
+      );
+      return ThreadParticipant.fromJson(response.data!);
+    });
+  }
+
+  @override
+  Future<List<PolicyRule>> listPolicyRules() {
+    return _guard(() async {
+      final response = await dio.get<List<dynamic>>('/policy-rules');
+      return response.data!
+          .map((item) => PolicyRule.fromJson(item as Map<String, dynamic>))
+          .toList();
+    });
+  }
+
+  @override
+  Future<PolicyRule> createPolicyRule(CreatePolicyRuleRequest request) {
+    return _guard(() async {
+      final response = await dio.post<Map<String, dynamic>>(
+        '/policy-rules',
+        data: request.toJson(),
+      );
+      return PolicyRule.fromJson(response.data!);
+    });
+  }
+
+  @override
+  Future<PolicyRule> updatePolicyRule(
+    String policyRuleId,
+    UpdatePolicyRuleRequest request,
+  ) {
+    return _guard(() async {
+      final response = await dio.patch<Map<String, dynamic>>(
+        '/policy-rules/$policyRuleId',
+        data: request.toJson(),
+      );
+      return PolicyRule.fromJson(response.data!);
+    });
+  }
+
+  @override
+  Future<ResponseDesign> getResponseDesign() {
+    return _guard(() async {
+      final response = await dio.get<Map<String, dynamic>>('/response-design');
+      return ResponseDesign.fromJson(response.data!);
+    });
+  }
+
+  @override
+  Future<ResponseDesign> putResponseDesign(String instructionText) {
+    return _guard(() async {
+      final response = await dio.put<Map<String, dynamic>>(
+        '/response-design',
+        data: PutResponseDesignRequest(instructionText: instructionText)
+            .toJson(),
+      );
+      return ResponseDesign.fromJson(response.data!);
+    });
+  }
+
+  @override
+  Future<List<ConfirmedMemory>> listConfirmedMemory() {
+    return _guard(() async {
+      final response = await dio.get<List<dynamic>>('/confirmed-memory');
+      return response.data!
+          .map((item) => ConfirmedMemory.fromJson(item as Map<String, dynamic>))
+          .toList();
+    });
+  }
+
+  @override
+  Future<ConfirmedMemory> createConfirmedMemory(
+    CreateConfirmedMemoryRequest request,
+  ) {
+    return _guard(() async {
+      final response = await dio.post<Map<String, dynamic>>(
+        '/confirmed-memory',
+        data: request.toJson(),
+      );
+      return ConfirmedMemory.fromJson(response.data!);
+    });
+  }
+
+  @override
+  Future<ConfirmedMemory> updateConfirmedMemory(
+    String confirmedMemoryId,
+    UpdateConfirmedMemoryRequest request,
+  ) {
+    return _guard(() async {
+      final response = await dio.patch<Map<String, dynamic>>(
+        '/confirmed-memory/$confirmedMemoryId',
+        data: request.toJson(),
+      );
+      return ConfirmedMemory.fromJson(response.data!);
+    });
+  }
+
+  @override
+  Future<void> deleteConfirmedMemory(String confirmedMemoryId) {
+    return _guard(() async {
+      await dio.delete<void>('/confirmed-memory/$confirmedMemoryId');
+    });
+  }
+
+  @override
+  Future<List<ApprovalRequest>> listApprovalRequests({
+    ApprovalRequestStatus? status,
+  }) {
+    return _guard(() async {
+      final response = await dio.get<List<dynamic>>(
+        '/approval-requests',
+        queryParameters: status == null ? null : {'status': status.wireValue},
+      );
+      return response.data!
+          .map((item) => ApprovalRequest.fromJson(item as Map<String, dynamic>))
+          .toList();
+    });
+  }
+
+  @override
+  Future<ApprovalRequest> getApprovalRequest(String approvalRequestId) {
+    return _guard(() async {
+      final response = await dio.get<Map<String, dynamic>>(
+        '/approval-requests/$approvalRequestId',
+      );
+      return ApprovalRequest.fromJson(response.data!);
+    });
+  }
+
+  @override
+  Future<ApprovalRequest> recordApprovalDecision(
+    String approvalRequestId,
+    ApprovalRequestStatus status,
+  ) {
+    return _guard(() async {
+      final response = await dio.post<Map<String, dynamic>>(
+        '/approval-requests/$approvalRequestId/decision',
+        data: RecordApprovalDecisionRequest(status: status).toJson(),
+      );
+      return ApprovalRequest.fromJson(response.data!);
+    });
+  }
+
+  @override
+  Future<List<ListConnectedAccountsResponseItem>> listConnectedAccounts() {
+    return _guard(() async {
+      final response = await dio.get<List<dynamic>>('/connected-accounts');
+      return response.data!
+          .map(
+            (item) => ListConnectedAccountsResponseItem.fromJson(
+              item as Map<String, dynamic>,
+            ),
+          )
+          .toList();
+    });
+  }
+
+  @override
+  Future<ConnectConnectedAccountResponse> connectConnectedAccount(
+    ConnectedAccountProvider provider,
+    String authorizationCode,
+  ) {
+    return _guard(() async {
+      final response = await dio.post<Map<String, dynamic>>(
+        '/connected-accounts',
+        data: ConnectConnectedAccountRequest(
+          provider: provider,
+          authorizationCode: authorizationCode,
+        ).toJson(),
+      );
+      return ConnectConnectedAccountResponse.fromJson(response.data!);
+    });
+  }
+
+  @override
+  Future<DisconnectConnectedAccountResponse> disconnectConnectedAccount(
+    String connectedAccountId,
+  ) {
+    return _guard(() async {
+      final response = await dio.delete<Map<String, dynamic>>(
+        '/connected-accounts/$connectedAccountId',
+      );
+      return DisconnectConnectedAccountResponse.fromJson(response.data!);
+    });
+  }
+
+  @override
+  Future<List<ListConnectedActionsResponseItem>> listConnectedActions() {
+    return _guard(() async {
+      final response = await dio.get<List<dynamic>>('/connected-actions');
+      return response.data!
+          .map(
+            (item) => ListConnectedActionsResponseItem.fromJson(
+              item as Map<String, dynamic>,
+            ),
+          )
+          .toList();
+    });
+  }
 }
 
 /// Bearer injection plus one C-002 refresh-and-retry on 401. Sign-in

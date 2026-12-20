@@ -1,0 +1,25 @@
+# Maestro approval decision flow (issue #46, screen 08, FEAT-007).
+# Preconditions: Firebase project configuration is present in this
+# build (owner ran `flutterfire configure` in apps/mobile) with an
+# email/password account for the owner; the Core Service (issue
+# #44) is running and the owner has one pending approval request
+# ("Book Riverside Hall for Saturday").
+appId: com.example.mobile
+---
+- launchApp
+- tapOn: "Email address"
+- inputText: "elena@vance.studio"
+- tapOn: "Password"
+- inputText: "correct horse battery"
+- tapOn: "Continue"
+- assertVisible: "Your personal agent is ready."
+- tapOn: "Enter Owner Sessions"
+- assertVisible: "Your sessions"
+- tapOn: "Approvals"
+- assertVisible: "Book Riverside Hall for Saturday"
+- tapOn: "Book Riverside Hall for Saturday"
+- assertVisible: "Approval request"
+- tapOn: "Deny"
+- assertVisible: "Denied. This action will not proceed."
+- tapOn: "Close"
+- assertVisible: "No pending approvals"

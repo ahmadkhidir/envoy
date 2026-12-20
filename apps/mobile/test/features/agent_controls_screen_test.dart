@@ -1,0 +1,234 @@
+// Screen 06 state tests (issue #46, FEAT-006): deny-by-default
+// beside rule-less categories; Save controls persists a scoped
+// rule (C-033/C-034), spend limit (C-005), and response design
+// (C-036); conflict errors surface and keep the edits; connected
+// accounts connect via C-045 with contract errors surfaced (never
+// fake success) and disconnect behind a confirmation.
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/app.dart';
+import 'package:mobile/data/client/envoy_api.dart';
+import 'package:mobile/data/envoy_models.dart';
+import 'package:mobile/l10n/app_strings.dart';
+import 'package:mobile/routing/app_routes.dart';
+
+import '../support/fake_envoy_api.dart';
+
+Widget _app(FakeEnvoyApi api) => EnvoyApp(
+  api: api,
+  connectivity: const FakeConnectivity(true),
+  tokenProvider: FakeProviderAccessTokenProvider(),
+  initialRoute: AppRoutes.agentControls,
+  sessionStore: memorySessionStore(),
+);
+
+Future<void> _pump(WidgetTester tester, FakeEnvoyApi api) async {
+  tester.view.physicalSize = const Size(390, 2400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(_app(api));
+  await tester.pumpAndSettle();
+}
+
+FakeEnvoyApi _seeded() => FakeEnvoyApi(
+  friendships: [
+    FakeEnvoyApi.friendship(
+      id: 'fs-maya',
+      otherId: 'acct-maya',
+      counterpartDisplayName: 'Maya Lin',
+      myWire: 'consented',
+      otherWire: 'consented',
+      status: 'active',
+    ),
+  ],
+);
+
+Future<void> _loadRealFonts() async {
+  for (final entry in const {
+    'assets/fonts/ClashDisplay-SemiBold.ttf': 'Clash Display',
+    'assets/fonts/ClashDisplay-Bold.ttf': 'Clash Display',
+    'assets/fonts/Satoshi-Regular.ttf': 'Satoshi',
+    'assets/fonts/Satoshi-Medium.ttf': 'Satoshi',
+    'assets/fonts/Satoshi-Bold.ttf': 'Satoshi',
+  }.entries) {
+    final loader = FontLoader(entry.value)..addFont(rootBundle.load(entry.key));
+    await loader.load();
+  }
+}
+
+void main() {
+  setUpAll(_loadRealFonts);
+
+  testWidgets('deny-by-default stated beside rule-less categories', (
+    tester,
+  ) async {
+    await _pump(tester, _seeded());
+
+    for (final category in [
+      AppStrings.categoryMessaging,
+      AppStrings.categoryScheduling,
+      AppStrings.categoryDataSharing,
+      AppStrings.categoryPurchases,
+    ]) {
+      expect(
+        find.textContaining(AppStrings.noRuleForCategory(category)),
+        findsOneWidget,
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('save persists spend limit and response design', (tester) async {
+    final api = _seeded();
+    await _pump(tester, api);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('spend-limit-amount')),
+      '25.50',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('spend-limit-currency')),
+      'USD',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('response-design')),
+      'Warm and brief',
+    );
+    await tester.tap(find.text(AppStrings.saveControlsAction));
+    await tester.pumpAndSettle();
+
+    expect(api.spendLimitMinor, 2550);
+    expect(api.spendCurrency, 'USD');
+    expect(api.responseDesignText, 'Warm and brief');
+    expect(find.text(AppStrings.controlsSaved), findsOneWidget);
+  });
+
+  testWidgets('scoped rule saves with friend scope and effect', (tester) async {
+    final api = _seeded();
+    await _pump(tester, api);
+
+    await tester.tap(find.text(AppStrings.scopeFriend));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('policy-scope-friend')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Maya Lin').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.effectDeny));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.saveControlsAction));
+    await tester.pumpAndSettle();
+
+    expect(api.createdRules.length, 1);
+    expect(api.createdRules.single.scopeType, PolicyRuleScopeType.friend);
+    expect(api.createdRules.single.scopeAccountId, 'acct-maya');
+    expect(api.createdRules.single.effect, PolicyRuleEffect.deny);
+    expect(api.createdRules.single.scopeFriendGroupId, isNull);
+  });
+
+  testWidgets('conflict error surfaces and keeps the edits', (tester) async {
+    final api = _seeded()
+      ..policyFailures.add(
+        const EnvoyApiException(
+          statusCode: 409,
+          code: 'conflict',
+          message: 'Rule overlaps.',
+        ),
+      );
+    await _pump(tester, api);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('response-design')),
+      'Plain and direct',
+    );
+    await tester.tap(find.text(AppStrings.effectAllow));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.saveControlsAction));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining(AppStrings.controlsConflict), findsOneWidget);
+    final design = tester.widget<TextField>(
+      find.byKey(const ValueKey('response-design')),
+    );
+    expect(design.controller!.text, 'Plain and direct');
+    expect(api.policyRules, isEmpty);
+  });
+
+  testWidgets('connect failure surfaces the contract error', (tester) async {
+    final api = _seeded()
+      ..connectFailures.add(
+        const EnvoyApiException(
+          statusCode: 404,
+          code: 'not_found',
+          message: 'Connected accounts are not available yet.',
+        ),
+      );
+    await _pump(tester, api);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('connected-auth-code')),
+      'auth-code-123',
+    );
+    await tester.tap(find.text(AppStrings.connectAccountAction));
+    await tester.pumpAndSettle();
+
+    expect(api.connectAttempts.length, 1);
+    expect(api.connectAttempts.single.$1, ConnectedAccountProvider.google);
+    expect(
+      find.textContaining('Connected accounts are not available yet.'),
+      findsOneWidget,
+    );
+    expect(api.connectedAccounts, isEmpty);
+  });
+
+  testWidgets('connect success lists the account; disconnect confirms', (
+    tester,
+  ) async {
+    final api = _seeded();
+    await _pump(tester, api);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('connected-auth-code')),
+      'auth-code-123',
+    );
+    await tester.tap(find.text(AppStrings.connectAccountAction));
+    await tester.pumpAndSettle();
+
+    expect(api.connectedAccounts.length, 1);
+    expect(find.textContaining('me@gmail.com'), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.disconnectAccountAction));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.disconnectConfirmTitle), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.disconnectAccountAction).last);
+    await tester.pumpAndSettle();
+
+    expect(api.disconnectAttempts.length, 1);
+    expect(api.connectedAccounts.single.status, ConnectedAccountStatus.revoked);
+  });
+
+  testWidgets('offline initial load shows only the offline banner', (
+    tester,
+  ) async {
+    final api = _seeded()
+      ..controlsPersistentError = const EnvoyOfflineException();
+    await _pump(tester, api);
+
+    expect(find.text(AppStrings.controlsOfflineBanner), findsOneWidget);
+    expect(find.text(AppStrings.controlsLoadError), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('fits the narrowest target (320px)', (tester) async {
+    tester.view.physicalSize = const Size(320, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(_seeded()));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.policyRulesHeading), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

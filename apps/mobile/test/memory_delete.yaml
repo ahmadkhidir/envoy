@@ -1,0 +1,25 @@
+# Maestro memory delete flow (issue #46, screen 07, FEAT-010).
+# Preconditions: Firebase project configuration is present in this
+# build (owner ran `flutterfire configure` in apps/mobile) with an
+# email/password account for the owner; the Core Service (issue
+# #44) is running and the owner has one confirmed memory labeled
+# "Picnic day" (confirm one in an owner session first).
+appId: com.example.mobile
+---
+- launchApp
+- tapOn: "Email address"
+- inputText: "elena@vance.studio"
+- tapOn: "Password"
+- inputText: "correct horse battery"
+- tapOn: "Continue"
+- assertVisible: "Your personal agent is ready."
+- tapOn: "Enter Owner Sessions"
+- assertVisible: "Your sessions"
+- tapOn: "Memory"
+- assertVisible: "Picnic day"
+- tapOn: "Picnic day"
+- assertVisible: "Delete memory"
+- tapOn: "Delete memory"
+- assertVisible: "Delete this remembered detail?"
+- tapOn: "Delete memory"
+- assertVisible: "No confirmed memory yet"

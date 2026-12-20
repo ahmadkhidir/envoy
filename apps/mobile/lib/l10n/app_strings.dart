@@ -297,6 +297,367 @@ abstract final class AppStrings {
       'Agent exchanges and actions will appear here, newest first, '
       'with their outcome and undo state.';
 
+  // Firebase setup (ADR-005): shown when this build has no Firebase
+  // project configuration. Sign-in never falls back to a fake token.
+  static const String passwordLabel = 'Password';
+  static const String passwordHint = 'Enter your account password';
+  static const String continueWithGoogle = 'Continue with Google';
+  static const String googleCancelled =
+      'Google sign-in was cancelled. Nothing was sent.';
+  static const String firebaseSetupTitle = 'Firebase isn\'t set up yet';
+  static const String firebaseSetupBody =
+      'This build has no Firebase project configuration, so sign-in '
+      'is unavailable. The owner must create the Firebase project and '
+      'run `flutterfire configure` in apps/mobile, then rebuild.';
+  static const String firebaseSetupRequired =
+      'Firebase project configuration is missing. Run '
+      '`flutterfire configure` in apps/mobile and rebuild — no '
+      'sign-in was attempted.';
+  static const String signInErrorWrongPassword =
+      'We couldn\'t sign you in with that email and password. '
+      'Check them and try again — no agent was created.';
+
+  // 02 Owner Sessions (C-017/C-018, FEAT-003) — Visual Focus: Owner
+  // session list
+  static const String sessionsLoading = 'Loading your sessions…';
+  static const String sessionsLoadError =
+      'Your sessions couldn\'t load. Your saved view is unchanged.';
+  static const String sessionsOfflineBanner =
+      'You\'re offline. Your saved sessions stay readable; opening '
+      'and creating sessions is paused until you reconnect.';
+  static const String sessionsCreating = 'Starting…';
+  static const String sessionCreateError =
+      'Your new session didn\'t start. Nothing was created — try again.';
+  static const String sessionActive = 'Active';
+  static const String sessionClosed = 'Closed';
+  static const String openSessionSemantics = 'Open session';
+  static String sessionStarted(String date) => 'Started $date';
+  static String sessionLastActivity(String date) => 'Last activity $date';
+  static const String noOwnerSessionsSemantics =
+      'A personal agent route ready to start a fresh session';
+
+  // 03 Owner Session (C-020..C-023, C-028, C-031, FEAT-003/FEAT-004)
+  // — Visual Focus: Message conversation with the personal agent
+  static const String yourPersonalAgent = 'Your personal agent';
+  static const String youLabel = 'You';
+  static const String sessionLoading = 'Loading this session…';
+  static const String sessionLoadError =
+      'This session couldn\'t load. Nothing was sent.';
+  static const String sessionOfflineBanner =
+      'You\'re offline. Messages stay readable and your draft is '
+      'kept; sending is paused until you reconnect.';
+  static const String composerHint = 'State a goal to your personal agent…';
+  static const String composerLabel = 'Message your personal agent';
+  static const String sendAction = 'Send';
+  static const String sendingAction = 'Sending…';
+  static const String agentWorkingStatus =
+      'Your personal agent is working on your last message.';
+  static const String agentWorkingSemantics = 'Your personal agent is working';
+  static const String sendError =
+      'Your message didn\'t send. Your draft is kept — try again.';
+  static const String searchThisSessionLabel = 'Search this session';
+  static const String searchThisSessionHint =
+      'Search only this session\'s messages';
+  static const String searchAction = 'Search';
+  static const String searchResultsHeading = 'Search results';
+  static const String searchScopeNote =
+      'Search covers this session only — messages from other '
+      'sessions are never shown.';
+  static const String searchNoMatches =
+      'No message in this session matches that.';
+  static const String clearSearchAction = 'Show all messages';
+  static const String searchError =
+      'Search didn\'t run. Your messages are unchanged — try again.';
+  static const String sessionCreateOnOpenError =
+      'Your new session didn\'t start. Retry to create it — no '
+      'message was sent.';
+  static const String retryCreateSession = 'Retry starting session';
+
+  // Remembered-detail prompt card (C-038, FEAT-010)
+  static const String memoryPromptHeading = 'Remember this detail?';
+  static const String memoryPromptBody =
+      'Your personal agent proposes remembering this detail from '
+      'this session. Only details you confirm carry into later '
+      'sessions.';
+  static const String memoryLabelField = 'Label';
+  static const String memoryDetailField = 'Detail';
+  static const String confirmMemoryAction = 'Confirm and remember';
+  static const String correctMemoryAction = 'Correct and remember';
+  static const String dismissMemoryAction = 'Don\'t remember';
+  static const String memoryConfirming = 'Saving…';
+  static const String memoryConfirmed =
+      'Remembered. This detail now carries into later sessions.';
+  static const String memoryConfirmError =
+      'That detail didn\'t save, so it stays unconfirmed — try again.';
+  static const String memoryConfirmOffline =
+      'You\'re offline. Confirming is paused until you reconnect; '
+      'this detail stays unconfirmed.';
+  static const String rememberThisAction = 'Remember this detail';
+  static const String memoryEmptyCorrection =
+      'A correction can\'t be empty. Replace the detail or delete it.';
+
+  // Friend-thread proposal / join confirmation sheet (C-023 + C-028,
+  // FEAT-003/FEAT-004; join-confirmation library component)
+  static const String joinSheetHeading = 'Confirm joining';
+  static const String joinSheetBody =
+      'No message or invitation has been sent yet. Confirming '
+      'creates the friend thread and confirms only your own '
+      'personal agent joining. Each friend confirms their own '
+      'agent separately.';
+  static const String threadPurposeLabel = 'Thread purpose';
+  static const String threadPurposeHint = 'What this friend thread is for';
+  static const String threadParticipantsLegend =
+      'Friends invited (their own agents join only after they confirm)';
+  static const String participantsRequired =
+      'Choose at least one friend to invite.';
+  static const String purposeRequired =
+      'State the purpose of this friend thread.';
+  static const String confirmJoiningAction = 'Send invitations and join';
+  static const String cancelJoiningAction = 'Cancel';
+  static const String joiningSending = 'Sending…';
+  static const String joinSheetError =
+      'Your invitations didn\'t send. The proposal stays '
+      'unconfirmed — try again.';
+  static const String joinSheetOffline =
+      'You\'re offline. Sending is paused until you reconnect; '
+      'your draft here is kept.';
+  static const String joinSheetSent =
+      'Invitations sent. Your personal agent joins once you\'ve '
+      'confirmed; each friend\'s agent joins after they confirm.';
+  static const String reviewProposalAction = 'Review friend-thread proposal';
+  static const String noActiveFriendsForThread =
+      'No consenting mutual friends yet. Invite a friend and wait '
+      'for mutual consent first.';
+  static const String yourAgentJoinsLine =
+      'Your personal agent · joins after you confirm';
+
+  // Add-participant proposal card (C-031, FEAT-004)
+  static const String addParticipantHeading = 'Add a participant?';
+  static const String addParticipantBody =
+      'Your personal agent proposes adding this friend to an '
+      'existing thread. They receive only messages from now on, '
+      'and a confirmed plan reopens for renegotiation. No '
+      'invitation is sent until you confirm.';
+  static const String threadPickerLabel = 'Existing friend thread';
+  static const String addParticipantPickerLabel = 'Friend to add';
+  static const String confirmAddParticipantAction = 'Confirm addition';
+  static const String addingParticipant = 'Adding…';
+  static const String dismissAddParticipantAction = 'Not now';
+  static const String addParticipantDone =
+      'Invitation sent. They\'ll receive only new messages.';
+  static const String addParticipantError =
+      'That addition didn\'t save. No invitation was sent — try again.';
+  static const String addParticipantOffline =
+      'You\'re offline. Confirming is paused until you reconnect.';
+  static const String addParticipantAction = 'Add participant proposal';
+  static const String threadPickerRequired =
+      'Choose an existing friend thread.';
+  static const String addParticipantRefreshNote =
+      'Already a participant will be refused by the server.';
+
+  // 06 Agent Controls (C-032..C-036, C-005, C-044..C-046, FEAT-006)
+  // — Visual Focus: Owner controls form
+  static const String controlsLoading = 'Loading your controls…';
+  static const String controlsLoadError =
+      'Your controls couldn\'t load. Your saved controls are unchanged.';
+  static const String controlsOfflineBanner =
+      'You\'re offline. Your saved controls stay readable; saving '
+      'is paused until you reconnect.';
+  static const String denyByDefaultNote =
+      'Missing permission denies the action.';
+  static const String policyRulesHeading = 'Policy rules';
+  static const String noPolicyRulesHeading = 'No rules saved yet';
+  static const String noPolicyRulesBody =
+      'With no rule for a category, missing permission denies the '
+      'action and your personal agent waits for you instead.';
+  static String noRuleForCategory(String category) =>
+      '$category — no rule saved. Missing permission denies the action.';
+  static const String editRuleAction = 'Edit rule';
+  static const String categoryMessaging = 'Messaging';
+  static const String categoryScheduling = 'Scheduling';
+  static const String categoryDataSharing = 'Data sharing';
+  static const String categoryPurchases = 'Purchases';
+  static const String scopeAllFriends = 'All friends';
+  static const String scopeFriend = 'One friend';
+  static const String scopeFriendGroup = 'One friend group';
+  static const String effectAllow = 'Allow';
+  static const String effectDeny = 'Deny';
+  static const String effectApprovalRequired = 'Ask me first';
+  static const String policyEditorHeading = 'Add a policy rule';
+  static const String policyEditorEditHeading = 'Edit policy rule';
+  static const String policyCategoryLegend = 'Action category';
+  static const String policyScopeLegend = 'Applies to';
+  static const String policyEffectLegend = 'Your personal agent may';
+  static const String policyScopeFriendHint = 'Choose a friend';
+  static const String policyScopeGroupHint = 'Choose a friend group';
+  static const String policyScopeRequired = 'Choose who this rule applies to.';
+  static const String noFriendGroupsForPolicy =
+      'No friend groups yet. Create one in Friend Connections.';
+  static const String noActiveFriendsForPolicy =
+      'No consenting mutual friends yet.';
+  static const String narrowerScopeWinsNote =
+      'Where rules conflict, the narrower scope wins until you '
+      'resolve it.';
+  static const String spendLimitHeading = 'Spend limit';
+  static const String spendLimitLabel = 'Per-purchase limit';
+  static const String spendLimitHint =
+      'Purchases above this limit ask you first. Leave blank for '
+      'no limit set.';
+  static const String spendCurrencyLabel = 'Currency';
+  static const String spendInvalid =
+      'Enter an amount like 25.00, or leave it blank.';
+  static const String spendCurrencyRequired =
+      'Enter a three-letter currency code, like USD.';
+  static const String responseDesignHeading = 'Response design';
+  static const String responseDesignLabel = 'How your personal agent responds';
+  static const String responseDesignHint =
+      'For example: warm and brief, plain and direct.';
+  static const String responseDesignNote =
+      'Disclosure always wins: every agent message still names '
+      'your personal agent, whatever design you set.';
+  static const String saveControlsAction = 'Save controls';
+  static const String savingControls = 'Saving…';
+  static const String controlsSaved =
+      'Your controls are saved. Missing permission still denies '
+      'anything no rule allows.';
+  static const String controlsSaveError =
+      'Your controls didn\'t save. Your edits stay in the form — '
+      'try again.';
+  static const String controlsConflict =
+      'That conflicts with an existing rule. The narrower scope '
+      'wins until you resolve it.';
+  static const String controlsForbidden =
+      'You don\'t have permission to save that change.';
+  static const String connectedAccountsHeading = 'Connected accounts';
+  static const String connectedAccountsBody =
+      'Email and calendar accounts your personal agent may act in '
+      'for confirmed plans. Envoy never stores provider passwords '
+      'on this device.';
+  static const String noConnectedAccounts =
+      'No accounts connected yet. Choose a provider and connect one.';
+  static const String providerGoogle = 'Google';
+  static const String providerMicrosoft = 'Microsoft';
+  static const String providerChoiceLegend = 'Provider';
+  static const String authCodeLabel = 'Provider authorization code';
+  static const String authCodeHint =
+      'Authorize the provider, then paste the authorization code '
+      'it returns here.';
+  static const String authCodeRequired =
+      'Paste the authorization code from your provider first.';
+  static const String connectAccountAction = 'Connect account';
+  static const String connectingAccount = 'Connecting…';
+  static const String disconnectAccountAction = 'Disconnect';
+  static const String disconnectConfirmTitle = 'Disconnect this account?';
+  static const String disconnectConfirmBody =
+      'Your personal agent will immediately lose access to this '
+      'account.';
+  static const String keepConnectedAction = 'Keep connected';
+  static const String connectDone =
+      'Connected. Your personal agent may act in this account '
+      'inside your rules.';
+  static const String connectError =
+      'That account didn\'t connect. Nothing was connected — try again.';
+  static const String disconnectDone = 'Account disconnected.';
+  static const String disconnectError =
+      'That account didn\'t disconnect. It stays connected — try again.';
+  static const String connectedStatus = 'Connected';
+  static const String revokedStatus = 'Revoked';
+  static const String expiredStatus = 'Expired';
+
+  // 07 Memory (C-037..C-040, FEAT-010) — Visual Focus: Confirmed
+  // memory list
+  static const String memoryLoading = 'Loading your confirmed memory…';
+  static const String memoryLoadError =
+      'Your confirmed memory couldn\'t load. Existing details are '
+      'unchanged.';
+  static const String memoryOfflineBanner =
+      'You\'re offline. Confirmed memory stays readable; correcting '
+      'and deleting is paused until you reconnect.';
+  static const String noConfirmedMemorySemantics =
+      'A dashed route frame with no confirmed detail yet';
+  static const String startSessionFromMemory = 'Start an owner session';
+  static const String saveCorrectionAction = 'Save correction';
+  static const String savingCorrection = 'Saving…';
+  static const String correctionSaved =
+      'Correction saved. Later sessions use the corrected detail.';
+  static const String correctionError =
+      'That correction didn\'t save. The existing detail stays — '
+      'try again.';
+  static const String deleteMemoryAction = 'Delete memory';
+  static const String deleteMemoryConfirmTitle =
+      'Delete this remembered detail?';
+  static const String deleteMemoryConfirmBody =
+      'Later sessions will no longer use this detail. This '
+      'can\'t be undone.';
+  static const String keepMemoryAction = 'Keep it';
+  static const String deletingMemory = 'Deleting…';
+  static const String memoryDeleted =
+      'Deleted. Later sessions no longer use this detail.';
+  static const String deleteMemoryError =
+      'That deletion didn\'t save. The detail stays — try again.';
+  static const String selectMemoryHint =
+      'Tap a detail to correct or delete it.';
+  static const String editingMemoryHeading = 'Selected detail';
+
+  // 08 Approvals (C-041..C-043, C-047, FEAT-007) — Visual Focus:
+  // Pending approval request list
+  static const String approvalsLoading = 'Loading approval requests…';
+  static const String approvalsLoadError =
+      'Your approval requests couldn\'t load. Nothing proceeds '
+      'without a saved decision.';
+  static const String approvalsOfflineBanner =
+      'You\'re offline. Requests stay readable; decisions are '
+      'paused until you reconnect.';
+  static const String noApprovalRequestsSemantics =
+      'A route that stops at a gate before anything proceeds';
+  static const String openActionLogFromApprovals = 'Open the action log';
+  static const String actionEmail = 'Email';
+  static const String actionCalendar = 'Calendar';
+  static const String actionPurchase = 'Purchase';
+  static const String actionContract = 'Contract';
+  static const String actionOther = 'Action';
+  static const String approveAction = 'Approve';
+  static const String denyAction = 'Deny';
+  static const String approvalSheetHeading = 'Approval request';
+  static const String approvalSheetBody =
+      'Approving allows only this exact action. Denying stops '
+      'it. Pending never turns into approval on its own.';
+  static const String decidingAction = 'Recording…';
+  static const String decisionSavedApproved =
+      'Approved. Only this exact action may proceed.';
+  static const String decisionSavedDenied =
+      'Denied. This action will not proceed.';
+  static const String decisionError =
+      'Your decision didn\'t save. This request stays pending — '
+      'try again.';
+  static const String decisionOffline =
+      'You\'re offline. Decisions are paused until you reconnect; '
+      'this request stays pending.';
+  static const String executionPendingNote =
+      'Approved actions execute in the background; their result '
+      'appears in the action log.';
+  static const String executionCompletedNote = 'Execution completed.';
+  static const String executionFailedNote =
+      'Execution failed. Check the action log for details.';
+  static const String executionUnknownNote =
+      'Execution outcome is unknown. Check the action log before '
+      'retrying anything.';
+  static const String cancelDecisionAction = 'Cancel';
+  static const String pendingApprovalPill = 'Pending';
+
+  /// Formats a minor-unit amount with its currency code, e.g.
+  /// 2500 USD minor units -> "25.00 USD". Locale grouping uses the
+  /// platform default via [MaterialLocalizations] at call sites
+  /// that need it; this helper keeps the minor/major split exact.
+  static String formatAmount(int amountMinor, String? currency) {
+    final sign = amountMinor < 0 ? '-' : '';
+    final absMinor = amountMinor.abs();
+    final major = absMinor ~/ 100;
+    final minor = (absMinor % 100).toString().padLeft(2, '0');
+    final code = currency == null || currency.isEmpty ? '' : ' $currency';
+    return '$sign$major.$minor$code';
+  }
+
   // Navigation back to the landing destination.
   static const String backToSessions = 'Owner sessions';
 }
