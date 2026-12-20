@@ -1,0 +1,30 @@
+Clash Display and Satoshi — licence notice
+==========================================
+
+Font families: Clash Display (SemiBold, Bold) and Satoshi
+(Regular, Medium, Bold), by Indian Type Foundry (ITF).
+
+Source: downloaded directly from Fontshare, ITF's distribution
+platform, via the official Fontshare API/CSS delivery
+(https://api.fontshare.com/v2/css and https://cdn.fontshare.com).
+No third-party mirror was used, and the files were not subset,
+converted, or otherwise modified.
+
+Licence: ITF Free Font License (FFL), the Closed Source licence
+published at https://www.fontshare.com/licenses/itf-free-font-license
+(version 2.0 read at verification time, December 2026).
+
+What the licence permits (FFL section 01): use for personal or
+commercial purposes, free of charge, in any media including
+Mobile or Desktop Applications; self-hosting for your own
+websites and applications; embedding the font software in your
+own mobile or desktop applications; use on any number of devices.
+
+Key limits (FFL section 02): do not modify, subset, or convert
+the font files; do not offer the fonts as a selectable font for
+third parties to create their own content; anyone else wishing
+to use the fonts must obtain their own copy directly from
+Fontshare under the same licence.
+
+This notice records the verification outcome for Envoy issue #5.
+Stitch substitute fonts (Alata, Instrument Sans) are not used.
