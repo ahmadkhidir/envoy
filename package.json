@@ -9,5 +9,23 @@
   "workspaces": [
     "apps/server",
     "apps/eval"
-  ]
+  ],
+  "scripts": {
+    "dev:server": "pnpm --filter @envoy/server dev",
+    "dev:mobile": "cd apps/mobile && flutter run",
+    "build:server": "pnpm --filter @envoy/server build",
+    "build:eval": "pnpm --filter @envoy/eval build",
+    "build:mobile:apk": "cd apps/mobile && flutter build apk",
+    "build:mobile:ios": "cd apps/mobile && flutter build ios",
+    "lint:server": "pnpm --filter @envoy/server lint",
+    "typecheck:server": "pnpm --filter @envoy/server typecheck",
+    "typecheck:eval": "pnpm --filter @envoy/eval typecheck",
+    "analyze:mobile": "cd apps/mobile && flutter analyze --no-fatal-infos",
+    "test:server": "pnpm --filter @envoy/server test",
+    "test:eval": "pnpm --filter @envoy/eval test",
+    "test:mobile": "cd apps/mobile && flutter test",
+    "contracts:lint": "pnpm --filter @envoy/server contracts:lint",
+    "eval:run": "pnpm --filter @envoy/eval run eval",
+    "boot-smoke": "node apps/server/test/boot-smoke.mjs"
+  }
 }

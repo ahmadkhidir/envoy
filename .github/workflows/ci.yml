@@ -1,0 +1,148 @@
+# Envoy CI (issue #9). Runs on every pull request and on pushes to main.
+# Root package.json scripts are the entry points, so CI proves the
+# canonical commands from AGENTS.md (Commands table) as documented.
+# Job names below are the branch-protection status-check contexts:
+# requiring them on main is what makes a red run block merge
+# (protection permitting, per issue #2's probe).
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: Server
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Server build
+        run: pnpm build:server
+      - name: Server lint
+        run: pnpm lint:server
+      - name: Server typecheck
+        run: pnpm typecheck:server
+      - name: Server tests
+        run: pnpm test:server
+      - name: Eval build and typecheck
+        run: |
+          pnpm build:eval
+          pnpm typecheck:eval
+      - name: Eval tests (offline mock gateway)
+        run: pnpm test:eval
+
+  mobile:
+    name: Mobile
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+      - name: Resolve mobile packages
+        working-directory: apps/mobile
+        run: flutter pub get
+      # --no-fatal-infos: on the pinned SDK, flutter analyze reports
+      # info-level deprecated_member_use notices for package:flutter/
+      # material.dart across the app (17 infos, no warnings or errors).
+      # Infos stay visible in the log but do not fail the gate; warnings
+      # and errors still fail. Remove the flag once the mobile code
+      # migrates off material.dart (outside this task's owned paths).
+      - name: Flutter analyze
+        working-directory: apps/mobile
+        run: flutter analyze --no-fatal-infos
+      - name: Flutter tests
+        working-directory: apps/mobile
+        run: flutter test
+
+  contracts:
+    name: Contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      # Canonical profile command (.contracts/AGENTS.md):
+      #   npx @redocly/cli lint .contracts/api/openapi.yaml
+      # Inside this pnpm workspace that form resolves the binary from
+      # the workspace root, where it is not installed, and fails; the
+      # pinned equivalent is the server contracts:lint script, which
+      # runs the lockfile-pinned @redocly/cli against the same file.
+      - name: Install server workspace (for pinned Redocly)
+        run: pnpm install --frozen-lockfile --filter @envoy/server
+      - name: Contract lint (C-001..C-052, Redocly)
+        run: pnpm contracts:lint
+
+  boot-smoke:
+    name: Boot smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: envoy
+          POSTGRES_PASSWORD: envoy_local
+          POSTGRES_DB: envoy
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U envoy -d envoy"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://envoy:envoy_local@localhost:5432/envoy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Resolve mobile packages
+        working-directory: apps/mobile
+        run: flutter pub get
+      # Builds the server, boots it against the service PostgreSQL,
+      # requires GET /healthz ok, then runs the mobile launch widget
+      # test. Fails loudly (non-zero, failing step named) on error.
+      - name: Boot smoke (server build+boot, mobile shell launch)
+        run: pnpm boot-smoke
