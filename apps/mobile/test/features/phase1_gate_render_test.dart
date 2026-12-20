@@ -198,6 +198,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(AppStrings.friendsOfflineBanner), findsOneWidget);
+      // #38 (gate #27 defect): the offline state stands alone —
+      // no generic load-error card stacked under the banner.
+      expect(find.text(AppStrings.friendsLoadError), findsNothing);
+      expect(find.text(AppStrings.retryAction), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

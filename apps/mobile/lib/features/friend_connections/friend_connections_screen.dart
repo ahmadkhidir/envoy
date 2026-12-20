@@ -616,6 +616,13 @@ class _FriendConnectionsScreenState
         friendshipsAsync.error is EnvoyApiException &&
         (friendshipsAsync.error as EnvoyApiException).isUnauthorized;
     final loadFailed = friendshipsAsync.hasError && data == null;
+    // Screen 04 states are distinct (offline vs error must not
+    // stack, gate #27/#38): when the initial load fails offline,
+    // the banner above is the sole recovery affordance — no
+    // generic load-error card, and no empty-list claim while the
+    // friendships are unknown. Offline after a successful load
+    // has data != null and keeps its cached rows below.
+    final offlineInitialLoad = loadFailed && _offline;
 
     return ShellScaffold(
       title: AppStrings.friendsTitle,
@@ -648,6 +655,8 @@ class _FriendConnectionsScreenState
             _sessionExpiredCard(colors)
           else if (friendshipsAsync.isLoading && data == null)
             _initialLoading(colors)
+          else if (offlineInitialLoad)
+            const SizedBox.shrink()
           else if (loadFailed)
             InlineFeedback(
               kind: InlineFeedbackKind.error,

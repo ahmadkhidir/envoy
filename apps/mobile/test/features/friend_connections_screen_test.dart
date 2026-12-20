@@ -1,10 +1,15 @@
-// Screen 04 state-transition tests (issue #26, FEAT-002/FEAT-011):
-// empty state carries the invite in-card; unknown-email invite
-// creates nothing; consent response moves a friendship to
+// Screen 04 state-transition tests (issues #26, #38, FEAT-002/
+// FEAT-011): empty state carries the invite in-card; unknown-email
+// invite creates nothing; consent response moves a friendship to
 // awaiting; group save sends members; block confirmations and
-// sheet errors keep prior state until the server confirms.
+// sheet errors keep prior state until the server confirms. The
+// offline/error states are distinct (screen 04 states table): an
+// offline initial load shows only the offline notice, an online
+// load failure only the error card, and going offline after
+// load keeps the cached list readable with actions paused.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app.dart';
 import 'package:mobile/data/client/envoy_api.dart';
@@ -22,13 +27,35 @@ Widget _app(FakeEnvoyApi api) => EnvoyApp(
   sessionStore: memorySessionStore(),
 );
 
-/// Tall phone surface so below-the-fold actions are tappable.
-Future<void> _pump(WidgetTester tester, FakeEnvoyApi api) async {
-  tester.view.physicalSize = const Size(390, 1600);
+/// Tall phone surface so below-the-fold actions are tappable;
+/// [size] is the surface actually pumped (a test naming a width
+/// must pass that width here, never a preset the helper overwrites).
+Future<void> _pump(
+  WidgetTester tester,
+  FakeEnvoyApi api, {
+  Size size = const Size(390, 1600),
+}) async {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(_app(api));
   await tester.pumpAndSettle();
+}
+
+/// Load the embedded brand fonts so the true-320px layout asserts
+/// measure real glyph widths: the Ahem test font overstates text
+/// width and manufactures a false overflow (gate #27 finding).
+Future<void> _loadRealFonts() async {
+  for (final entry in const {
+    'assets/fonts/ClashDisplay-SemiBold.ttf': 'Clash Display',
+    'assets/fonts/ClashDisplay-Bold.ttf': 'Clash Display',
+    'assets/fonts/Satoshi-Regular.ttf': 'Satoshi',
+    'assets/fonts/Satoshi-Medium.ttf': 'Satoshi',
+    'assets/fonts/Satoshi-Bold.ttf': 'Satoshi',
+  }.entries) {
+    final loader = FontLoader(entry.value)..addFont(rootBundle.load(entry.key));
+    await loader.load();
+  }
 }
 
 const _inviteKey = ValueKey('invite-email');
@@ -51,6 +78,8 @@ ListFriendshipsResponseItem _active() => FakeEnvoyApi.friendship(
 );
 
 void main() {
+  setUpAll(_loadRealFonts);
+
   testWidgets('empty state shows illustration with invite in-card', (
     tester,
   ) async {
@@ -251,13 +280,100 @@ void main() {
     expect(find.text(AppStrings.pillBlocked), findsWidgets);
   });
 
-  testWidgets('fits 320px populated without overflow', (tester) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
-    final api = FakeEnvoyApi(friendships: [_pendingMine(), _active()]);
+  // #38 (gate #27): offline initial load must not stack the
+  // generic load-error card under the offline banner — exactly
+  // one recovery affordance, and no empty-state claim while the
+  // list is unknown.
+  testWidgets('offline initial load shows only the offline notice', (
+    tester,
+  ) async {
+    final api = FakeEnvoyApi(friendships: [_active()])
+      ..listFriendshipsPersistentError = const EnvoyOfflineException();
     await _pump(tester, api);
+
+    expect(find.text(AppStrings.friendsOfflineBanner), findsOneWidget);
+    expect(find.text(AppStrings.friendsLoadError), findsNothing);
+    expect(find.text(AppStrings.retryAction), findsOneWidget);
+    expect(find.text(AppStrings.friendsEmptyHeading), findsNothing);
+    expect(find.text('Maya Lin'), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    api.listFriendshipsPersistentError = null;
+    await tester.tap(find.text(AppStrings.retryAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.friendsOfflineBanner), findsNothing);
+    expect(find.text(AppStrings.friendsLoadError), findsNothing);
+    expect(find.text('Maya Lin'), findsWidgets);
+  });
+
+  // #38 regression: an online load failure keeps the single
+  // error-plus-retry state and no offline banner.
+  testWidgets('online load failure shows only the load error', (tester) async {
+    final api = FakeEnvoyApi(friendships: [_active()])
+      ..listFriendshipsPersistentError = const EnvoyApiException(
+        statusCode: 500,
+        code: 'internal',
+        message: 'boom',
+      );
+    await _pump(tester, api);
+
+    expect(find.text(AppStrings.friendsLoadError), findsOneWidget);
+    expect(find.text(AppStrings.friendsOfflineBanner), findsNothing);
+    expect(find.text(AppStrings.retryAction), findsOneWidget);
+    expect(find.text(AppStrings.friendsEmptyHeading), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    api.listFriendshipsPersistentError = null;
+    await tester.tap(find.text(AppStrings.retryAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.friendsLoadError), findsNothing);
+    expect(find.text('Maya Lin'), findsWidgets);
+  });
+
+  // #38: going offline after a successful load (here an invite
+  // that fails with EnvoyOfflineException, the screen's offline
+  // entry after load) keeps the cached friendships readable
+  // (screen 04 offline state) with invite/consent actions
+  // disabled, and no generic load-error card stacked with the
+  // banner. The invite card's own scoped error is separate.
+  testWidgets('offline after load keeps cached friends readable', (
+    tester,
+  ) async {
+    final api = FakeEnvoyApi(friendships: [_pendingMine(), _active()])
+      ..inviteFailures.add(const EnvoyOfflineException());
+    await _pump(tester, api);
+
+    expect(find.text(AppStrings.friendsOfflineBanner), findsNothing);
+    expect(find.text('Jordan Kim'), findsOneWidget);
+
+    await tester.enterText(find.byKey(_inviteKey), 'alex@example.com');
+    await tester.tap(find.text(AppStrings.inviteAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.friendsOfflineBanner), findsOneWidget);
+    expect(find.text(AppStrings.friendsLoadError), findsNothing);
+    // Cached rows stay readable.
+    expect(find.text('Jordan Kim'), findsOneWidget);
+    expect(find.text('Maya Lin'), findsWidgets);
+    // Invite and consent actions are paused while offline.
+    final invite = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, AppStrings.inviteAction),
+    );
+    expect(invite.onPressed, isNull);
+    final respond = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, AppStrings.respondAction),
+    );
+    expect(respond.onPressed, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('fits 320px populated without overflow', (tester) async {
+    final api = FakeEnvoyApi(friendships: [_pendingMine(), _active()]);
+    // True 320px width: the pumped surface is 320 wide, not the
+    // helper's 390 default (#38 correcting the mislabeled test).
+    await _pump(tester, api, size: const Size(320, 1600));
 
     expect(find.text(AppStrings.needsConsentHeading), findsOneWidget);
     expect(tester.takeException(), isNull);
