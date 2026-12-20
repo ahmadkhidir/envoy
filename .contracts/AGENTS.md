@@ -46,7 +46,7 @@ lint, breaking-change, and conformance tooling this product uses for that surfac
 
 | Surface | Folder | Format | Metadata | Lint | Breaking change | Conformance |
 |---|---|---|---|---|---|---|
-| HTTP / JSON | `api/` | OpenAPI 3.1 | `x-contract-*` keys | `npx --yes @redocly/cli lint .contracts/api/openapi.yaml` | `npx oasdiff` | Schemathesis or Prism |
+| HTTP / JSON | `api/` | OpenAPI 3.1 | `x-contract-*` keys | `pnpm --filter @envoy/server contracts:lint` | `npx oasdiff` | Schemathesis or Prism |
 
 ## Writing a contract
 

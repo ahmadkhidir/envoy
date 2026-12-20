@@ -378,7 +378,7 @@ one.
 | `pnpm --filter @envoy/eval run eval` | eval harness | Run the NFR-020, NFR-021, NFR-022 evaluation gate |
 | `pnpm --filter @envoy/server lint` and `pnpm --filter @envoy/server typecheck` | ESLint / tsc | Server lint and types |
 | `flutter analyze` (in `apps/mobile`) | Flutter | Mobile analysis |
-| `npx @redocly/cli lint .contracts/api/openapi.yaml` | Redocly | Lint the HTTP/JSON contract |
+| `pnpm --filter @envoy/server contracts:lint` | Redocly (pinned) | Lint the HTTP/JSON contract (bare `npx @redocly/cli` does not resolve inside the pnpm workspace) |
 
 Root scripts and CI wiring for these commands are created and verified in Phase 0; until then the
 per-area commands above are the canonical targets Phase 0 must wire.
