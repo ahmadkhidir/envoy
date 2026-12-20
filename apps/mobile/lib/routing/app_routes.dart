@@ -1,8 +1,9 @@
-// Declarative route table: exactly the nine routes the inventory in
-// docs/Envoy/screens.md declares, never an invented destination.
-// Sign-in is the entry gate (unauthenticated routes go there).
+// Declarative go_router table (ADR-004): exactly the nine routes
+// the inventory in docs/Envoy/screens.md declares, never an
+// invented destination. Sign-in is the entry gate (unauthenticated
+// routes start there); unknown paths render the gate as well.
 
-import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../features/action_log/action_log_screen.dart';
 import '../features/agent_controls/agent_controls_screen.dart';
@@ -33,33 +34,54 @@ abstract final class AppRoutes {
   static String sessionDetail(String id) => '/sessions/$id';
   static String threadDetail(String id) => '/threads/$id';
 
-  static Route<dynamic> onGenerateRoute(RouteSettings settings) {
-    final segments = Uri.parse(settings.name ?? signIn).pathSegments;
-    Widget screen;
-
-    if (segments.length == 1) {
-      screen = switch (segments.single) {
-        'sign-in' => const SignInScreen(),
-        'sessions' => const OwnerSessionsScreen(),
-        'friends' => const FriendConnectionsScreen(),
-        'agent-controls' => const AgentControlsScreen(),
-        'memory' => const MemoryScreen(),
-        'approvals' => const ApprovalsScreen(),
-        'action-log' => const ActionLogScreen(),
-        _ => const SignInScreen(),
-      };
-    } else if (segments.length == 2 && segments.first == 'sessions') {
-      screen = OwnerSessionScreen(sessionId: segments[1]);
-    } else if (segments.length == 2 && segments.first == 'threads') {
-      screen = FriendThreadScreen(threadId: segments[1]);
-    } else {
+  /// Builds the app router once (call from the root widget's state).
+  static GoRouter createRouter({String initialLocation = signIn}) {
+    return GoRouter(
+      initialLocation: initialLocation,
+      routes: [
+        GoRoute(
+          path: signIn,
+          builder: (context, state) => const SignInScreen(),
+        ),
+        GoRoute(
+          path: sessions,
+          builder: (context, state) => const OwnerSessionsScreen(),
+        ),
+        GoRoute(
+          path: '/sessions/:id',
+          builder: (context, state) => OwnerSessionScreen(
+            sessionId: state.pathParameters['id'] ?? newSegment,
+          ),
+        ),
+        GoRoute(
+          path: friends,
+          builder: (context, state) => const FriendConnectionsScreen(),
+        ),
+        GoRoute(
+          path: '/threads/:id',
+          builder: (context, state) => FriendThreadScreen(
+            threadId: state.pathParameters['id'] ?? newSegment,
+          ),
+        ),
+        GoRoute(
+          path: agentControls,
+          builder: (context, state) => const AgentControlsScreen(),
+        ),
+        GoRoute(
+          path: memory,
+          builder: (context, state) => const MemoryScreen(),
+        ),
+        GoRoute(
+          path: approvals,
+          builder: (context, state) => const ApprovalsScreen(),
+        ),
+        GoRoute(
+          path: actionLog,
+          builder: (context, state) => const ActionLogScreen(),
+        ),
+      ],
       // Unknown destinations fall back to the entry gate.
-      screen = const SignInScreen();
-    }
-
-    return MaterialPageRoute<dynamic>(
-      builder: (_) => screen,
-      settings: settings,
+      errorBuilder: (context, state) => const SignInScreen(),
     );
   }
 }

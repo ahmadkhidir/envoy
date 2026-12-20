@@ -1,9 +1,10 @@
-# Maestro launch flow (issue #8): the app starts on the sign-in shell
-# (screen 01, route /sign-in). Skeleton only — authentication itself is
-# FEAT-001, so the flow stops at the visible sign-in form.
+# Maestro launch flow (issues #8, #26): the app starts on the
+# sign-in screen (01, route /sign-in) with the first-personal-agent
+# route illustration above the form.
 appId: com.example.mobile
 ---
 - launchApp
-- assertVisible: "Welcome to Envoy"
-- assertVisible: "Email"
+- assertVisible: "Your personal agent, inside rules you set"
+- assertVisible: "Sign in to Envoy"
+- assertVisible: "Email address"
 - assertVisible: "Continue"

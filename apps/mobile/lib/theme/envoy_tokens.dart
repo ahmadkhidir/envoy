@@ -289,6 +289,19 @@ abstract final class EnvoySpacing {
   static const double iconLg = 36;
 }
 
+/// Fixed element sizes the Stitch screens declare (01/04 composition)
+/// that have no spacing-scale entry in `branding.md`: avatar discs,
+/// brandmark at header size is `iconLg`/`iconMd`, illustration frames
+/// at their declared asset sizes (280x140 sign-in route, 180x110 empty
+/// route), and the one-column content cap (`max-w-md` in Stitch).
+abstract final class EnvoySizes {
+  static const double avatar = 40;
+  static const double sheetHandleWidth = 40;
+  static const double signInIllustrationMaxWidth = 280;
+  static const double emptyIllustrationMaxWidth = 180;
+  static const double contentMaxWidth = 448;
+}
+
 /// Radius tokens from `branding.md` (Spacing & Sizing).
 abstract final class EnvoyRadii {
   static const double sm = 8;

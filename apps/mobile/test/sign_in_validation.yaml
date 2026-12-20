@@ -1,0 +1,11 @@
+# Maestro sign-in validation flow (issue #26, screen 01, FEAT-001):
+# an invalid email is rejected inline before any network call, so
+# this flow is deterministic without a backend.
+appId: com.example.mobile
+---
+- launchApp
+- tapOn: "Email address"
+- inputText: "not-an-email"
+- tapOn: "Continue"
+- assertVisible: "Enter a valid email address, like you@example.com."
+- assertVisible: "Continue"
