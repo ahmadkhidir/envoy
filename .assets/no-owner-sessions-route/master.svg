@@ -1,0 +1,15 @@
+<svg viewBox="0 0 180 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Dashed boundary loop around the starting node and the first part of the route -->
+  <rect x="14" y="27" width="86" height="56" rx="16" stroke="#68766F" stroke-width="2" stroke-dasharray="5 4"></rect>
+  <!-- Flowing route with bold dark outline, from the personal-agent node to the open destination -->
+  <path d="M38 55C72 30 108 80 142 55" stroke="#083344" stroke-width="6" stroke-linecap="round"></path>
+  <path d="M38 55C72 30 108 80 142 55" stroke="#0E7490" stroke-width="3" stroke-linecap="round"></path>
+  <!-- Secondary grounding forms supporting the nodes -->
+  <path d="M28 76H48" stroke="#3F4A48" stroke-width="2" stroke-linecap="round"></path>
+  <path d="M132 76H152" stroke="#B9C4BF" stroke-width="2" stroke-linecap="round"></path>
+  <!-- Personal-agent starting node -->
+  <circle cx="38" cy="55" r="14" fill="#0891B2" stroke="#083344" stroke-width="3"></circle>
+  <circle cx="38" cy="55" r="3.5" fill="#083344"></circle>
+  <!-- Open, empty destination node -->
+  <circle cx="142" cy="55" r="14" fill="#CFFAFE" stroke="#0E7490" stroke-width="3.5"></circle>
+</svg>
