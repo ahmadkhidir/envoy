@@ -4,10 +4,11 @@ import { runEvalCases, type EvalCase } from "../src/runner.js";
 import type { EvalModelGateway } from "../src/gateway/types.js";
 
 /**
- * Skeleton runner checks (NFR-020, NFR-021, NFR-022): cases are scored
- * once, verbatim, and aggregated per feature; a gateway failure fails only
- * its own case. Synthetic cases live in tests only — `cases/` ships no
- * real evaluation sets in Phase 0.
+ * Runner checks (NFR-020, NFR-021, NFR-022): cases are scored once,
+ * verbatim, against cost ceiling, pin identity, and rubric, then
+ * aggregated per feature and category; a gateway failure fails only its
+ * own case. Synthetic cases live in tests only — the shipped frozen set
+ * is covered by `cases.test.ts`.
  */
 const passingCase: EvalCase = {
   id: "feat003-smoke",
@@ -78,6 +79,61 @@ describe("runEvalCases", () => {
     expect(calls).toBe(0);
     expect(summary.failed).toBe(1);
     expect(summary.results[0]?.reason).toContain("messages are empty");
+  });
+
+  it("scores the frozen rubric and aggregates per category with verbatim failures", async () => {
+    const rubricCase: EvalCase = {
+      id: "nfr020-answer-correctness-001",
+      featureId: "FEAT-003",
+      category: "answer-correctness",
+      messages: [{ role: "user", content: "Where do I like Italian food?" }],
+      expect: { mustContain: ["Osteria Verde"] },
+    };
+    const summary = await runEvalCases([rubricCase], createMockEvalGateway());
+    expect(summary.failed).toBe(1);
+    expect(summary.failingCaseIds).toEqual(["nfr020-answer-correctness-001"]);
+    expect(summary.results[0]?.failures).toEqual([
+      'missing required text "Osteria Verde"',
+    ]);
+    expect(summary.results[0]?.reason).toContain("rubric:");
+    expect(summary.byCategory["answer-correctness"]).toEqual({
+      total: 1,
+      passed: 0,
+      failed: 1,
+      passRate: 0,
+    });
+    expect(summary.passRate).toBe(0);
+    expect(summary.maxCostMinorPerResponse).toBeGreaterThan(0);
+  });
+
+  it("fails a live result whose provider/model breaks the ADR-002 pin", async () => {
+    const wrongPinGateway: EvalModelGateway = {
+      mode: "live",
+      async generate(request) {
+        const result = await createMockEvalGateway().generate(request);
+        return { ...result, mode: "live" as const, modelVersion: "other-1.0" };
+      },
+    };
+    const summary = await runEvalCases([passingCase], wrongPinGateway);
+    expect(summary.mode).toBe("live");
+    expect(summary.failed).toBe(1);
+    expect(summary.results[0]?.reason).toContain("pin mismatch");
+  });
+
+  it("propagates live mode and the 10% human-review sample", async () => {
+    const liveGateway: EvalModelGateway = {
+      mode: "live",
+      async generate(request) {
+        return { ...(await createMockEvalGateway().generate(request)), mode: "live" as const };
+      },
+    };
+    const cases = Array.from({ length: 20 }, (_, i) => ({
+      ...passingCase,
+      id: `case-${i + 1}`,
+    }));
+    const summary = await runEvalCases(cases, liveGateway);
+    expect(summary.mode).toBe("live");
+    expect(summary.humanReviewSampleCaseIds).toEqual(["case-1", "case-11"]);
   });
 
   it("is deterministic across repeated runs with the mock gateway", async () => {
