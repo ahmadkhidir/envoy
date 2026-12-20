@@ -45,8 +45,10 @@ The issue's `Own` paths are binding; everything outside `Own` is read-only.
   here is derived from that document; never invent or rename owner-scoped fields.
 - `src/shared/` — cross-module primitives only: authenticated owner context, structured
   error types, logging, and queue submission. No domain logic here.
-- `.env.example` — every environment variable this area reads, with placeholder values
-  only. Real secrets stay server-side in the Secrets Store or deployment environment.
+- The workspace root `.env` (template: root `.env.example`) is the single environment
+  file; the server loads only that file. It lists every variable this area reads with
+  placeholder values only. Real secrets stay server-side in the Secrets Store or
+  deployment environment.
 - Tests: colocate unit tests as `<name>.test.ts` beside the unit under test so a test
   cannot outlive its branch. Put integration and contract tests that need Postgres, the
   queue, or provider doubles under `tests/` mirroring the module folder name.
