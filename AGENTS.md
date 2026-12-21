@@ -14,7 +14,8 @@ The rendered UI design (Stitch project `2559229289860396007`,
 https://stitch.google.com/projects/2559229289860396007) governs screen composition and component
 appearance; `docs/Envoy/branding.md` governs design tokens, screen requirements and states, and
 fonts. Where they differ, the screen document and `branding.md` win on requirements and tokens, and
-Stitch wins on composition.
+Stitch wins on composition. The mobile UI area `AGENTS.md` carries the binding composition,
+positioning, copy-length, and simplicity rules the rendered-screen review enforces.
 
 ### Specification modifications & subagent isolation
 
@@ -299,10 +300,12 @@ A task is done when:
 - all states and specifications assigned to the task are fully implemented;
 - when the task renders a visual interface, every declared screen and state was rendered and viewed
   at each declared target, including the narrowest; the screen's declared focus owns the first view,
-  and the narrowest target carries only its declared content;
+  the narrowest target carries only its declared content, each control sits with the content it acts
+  on and never beside an unrelated control, the composition stays simple rather than boxed into
+  modules, and visible copy is short and uncluttered;
 - no placeholder, stub, or `TODO` remains;
 - the build and boot still work;
-- user-facing copy reads as human-written.
+- user-facing copy reads as human-written, concise, and free of repeated or filler text.
 
 A phase is done when its gate task passes and the phase issue closes.
 
@@ -326,9 +329,10 @@ nearest `AGENTS.md` for each area the phase touched, and the commands in this fi
 6. Verify appearance when the map declares a design or screen purpose: render every declared screen
    and state at every declared target, including the narrowest. Judge each against the screen's
    declared focus, the UI area's target-window, element-fitness, composition and craft rules, and the
-   design direction the map names. Report what reads wrong — hierarchy, spacing, type, colour, depth,
-   overflow, a missing state treatment, or content that should be dropped at a narrower target — with
-   the screen, state, and target.
+   design direction the map names. Report what reads wrong — hierarchy, a control positioned away
+   from the content it acts on or beside an unrelated control, a boxed-up modular layout, spacing,
+   type, colour, depth, overflow, copy that is too long or repeated, a missing state treatment, or
+   content that should be dropped at a narrower target — with the screen, state, and target.
 7. Verify telemetry when the map declares an analytics purpose: confirm that declared events fire with
    schema-valid payloads during user flows.
 8. Verify quantitative NFRs from the quality document the map names: test password hashing standards,
