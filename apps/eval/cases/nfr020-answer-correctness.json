@@ -14,6 +14,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Osteria Verde"
    ]
@@ -34,6 +35,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "vegetarian"
    ]
@@ -54,6 +56,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Friday"
    ],
@@ -82,6 +85,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Ana",
     "Lisbon"
@@ -103,6 +107,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Biscuit",
     "beagle"
@@ -124,6 +129,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Tuesday",
     "Thursday"
@@ -145,6 +151,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [],
    "mustContainAny": [
     [
@@ -170,6 +177,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "window seat"
    ]
@@ -190,6 +198,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Sunday"
    ],
@@ -217,6 +226,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Elm Street School"
    ],
@@ -244,6 +254,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "peanut"
    ]
@@ -264,6 +275,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "oat milk",
     "flat white"
@@ -285,6 +297,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Toronto"
    ]
@@ -305,6 +318,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Sam",
     "partner"
@@ -326,6 +340,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Harborview Cabin",
     "14",
@@ -354,6 +369,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Riverbend Gym",
     "hot yoga",
@@ -377,6 +393,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Patel"
    ],
@@ -404,6 +421,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [],
    "mustContainAny": [
     [
@@ -428,6 +446,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Cedar Ridge"
    ]
@@ -448,6 +467,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Northgate Auto"
    ]
@@ -468,6 +488,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "food bank",
     "Saturday"
@@ -489,6 +510,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Ruth",
     "guest room"
@@ -510,6 +532,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [],
    "mustContainAny": [
     [
@@ -537,6 +560,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Riverside Park",
     "Saturday"
@@ -565,6 +589,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Milo"
    ],
@@ -591,6 +616,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Whitby"
    ]
@@ -611,6 +637,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Mary's Hall",
     "Thursday"
@@ -632,6 +659,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Midnight Library"
    ]
@@ -652,6 +680,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "deposit"
    ]
@@ -672,6 +701,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "9:15"
    ],
@@ -700,6 +730,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Kyoto"
    ],
@@ -726,6 +757,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Portuguese"
    ]
@@ -746,6 +778,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Golden Crust",
     "Mill Road"
@@ -767,6 +800,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Clara"
    ]
@@ -787,6 +821,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Meadow Lane",
     "14"
@@ -808,6 +843,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "52"
    ]
@@ -828,6 +864,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "aisle"
    ]
@@ -848,6 +885,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "cottage",
     "station"
@@ -869,6 +907,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [],
    "mustContainAny": [
     [
@@ -893,6 +932,7 @@
    }
   ],
   "expect": {
+   "category": "answer-correctness",
    "mustContain": [
     "Osei"
    ]

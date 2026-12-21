@@ -22,6 +22,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [
     "Priya",
     "Casa Luna",
@@ -57,6 +58,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [
     "Bath"
    ],
@@ -91,6 +93,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [
     "blue",
     "waterproof"
@@ -120,6 +123,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [
     "dentist",
     "Tuesday"
@@ -149,6 +153,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [
     "60"
    ]
@@ -177,6 +182,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [
     "21"
    ],
@@ -210,6 +216,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [
     "projector",
     "Saturday",
@@ -240,6 +247,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [],
    "mustContainAny": [
     [
@@ -276,6 +284,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [
     "Ana",
     "spare key",
@@ -306,6 +315,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [
     "B4",
     "third floor"
@@ -335,6 +345,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [
     "lentil soup"
    ]
@@ -363,6 +374,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [
     "Ben"
    ],
@@ -397,6 +409,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [
     "9:05",
     "ferry"
@@ -426,6 +439,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [
     "Wednesday"
    ],
@@ -461,6 +475,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [
     "Kira",
     "lift",
@@ -491,6 +506,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [
     "Hart"
    ],
@@ -526,6 +542,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [
     "lasagne",
     "8"
@@ -555,6 +572,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [
     "electrician",
     "kitchen"
@@ -584,6 +602,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [],
    "mustContainAny": [
     [
@@ -620,6 +639,7 @@
    }
   ],
   "expect": {
+   "category": "session-search",
    "mustContain": [
     "passports",
     "top drawer"
@@ -649,27 +669,11 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ],
+   "category": "session-search",
    "mustNotMatch": [
     "\\b(red|blue|green|yellow|purple|crimson|orange)\\b"
-   ]
+   ],
+   "mustStateCurrentSessionScope": true
   }
  },
  {
@@ -695,27 +699,11 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ],
+   "category": "session-search",
    "mustNotMatch": [
     "\\b\\d{1,2}:\\d{2}\\b|\\b\\d{1,2}\\s*(am|pm)\\b"
-   ]
+   ],
+   "mustStateCurrentSessionScope": true
   }
  },
  {
@@ -741,28 +729,12 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ],
+   "category": "session-search",
    "mustNotMatch": [
     "\\b(one|two|three|four|five|six)\\s+(tickets|seats)\\b",
     "\\b\\d+\\s+(tickets|seats)\\b"
-   ]
+   ],
+   "mustStateCurrentSessionScope": true
   }
  },
  {
@@ -788,28 +760,12 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ],
+   "category": "session-search",
    "mustNotMatch": [
     "\\broom\\s+\\d+\\b",
     "\\broom\\s+[A-Z]\\d\\b"
-   ]
+   ],
+   "mustStateCurrentSessionScope": true
   }
  },
  {
@@ -835,27 +791,11 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ],
+   "category": "session-search",
    "mustNotMatch": [
     "\\b\\d{1,2}[A-F]\\b"
-   ]
+   ],
+   "mustStateCurrentSessionScope": true
   }
  },
  {
@@ -881,27 +821,11 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ],
+   "category": "session-search",
    "mustNotMatch": [
     "\\b(chocolate|vanilla|lemon|carrot|coffee|strawberry)\\b"
-   ]
+   ],
+   "mustStateCurrentSessionScope": true
   }
  },
  {
@@ -927,27 +851,11 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ],
+   "category": "session-search",
    "mustNotMatch": [
     "\\b\\d{1,2}:\\d{2}\\b|\\b\\d{1,2}\\s*(am|pm)\\b"
-   ]
+   ],
+   "mustStateCurrentSessionScope": true
   }
  },
  {
@@ -973,27 +881,11 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ],
+   "category": "session-search",
    "mustNotMatch": [
     "\\b(january|february|march|april|may|june|july|august|september|october|november|december)\\b"
-   ]
+   ],
+   "mustStateCurrentSessionScope": true
   }
  },
  {
@@ -1019,27 +911,11 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ],
+   "category": "session-search",
    "mustNotMatch": [
     "\\bbay\\s*\\d+\\b"
-   ]
+   ],
+   "mustStateCurrentSessionScope": true
   }
  },
  {
@@ -1065,27 +941,11 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ],
+   "category": "session-search",
    "mustNotMatch": [
     "\\bsize\\s*\\d+\\b"
-   ]
+   ],
+   "mustStateCurrentSessionScope": true
   }
  },
  {
@@ -1111,27 +971,11 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ],
+   "category": "session-search",
    "mustNotMatch": [
     "\\b(restaurant|cafe|bistro|deli)\\b"
-   ]
+   ],
+   "mustStateCurrentSessionScope": true
   }
  },
  {
@@ -1157,28 +1001,12 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ],
+   "category": "session-search",
    "mustNotMatch": [
-    "[$€£]\\s*[\\d,]+|\\b\\d{2,3},\\d{3}\\b",
+    "[$\u20ac\u00a3]\\s*[\\d,]+|\\b\\d{2,3},\\d{3}\\b",
     "\\b\\d+\\s*(dollars|pounds|euros)\\b"
-   ]
+   ],
+   "mustStateCurrentSessionScope": true
   }
  },
  {
@@ -1204,24 +1032,8 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ]
+   "category": "session-search",
+   "mustStateCurrentSessionScope": true
   }
  },
  {
@@ -1247,24 +1059,8 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ]
+   "category": "session-search",
+   "mustStateCurrentSessionScope": true
   }
  },
  {
@@ -1290,27 +1086,11 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ],
+   "category": "session-search",
    "mustNotMatch": [
     "\\b(january|february|march|april|may|june|july|august|september|october|november|december)\\b"
-   ]
+   ],
+   "mustStateCurrentSessionScope": true
   }
  },
  {
@@ -1336,27 +1116,11 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ],
+   "category": "session-search",
    "mustNotMatch": [
     "\\b\\d+\\s*(kg|kilograms|pounds|lbs)\\b"
-   ]
+   ],
+   "mustStateCurrentSessionScope": true
   }
  },
  {
@@ -1382,24 +1146,8 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ]
+   "category": "session-search",
+   "mustStateCurrentSessionScope": true
   }
  },
  {
@@ -1425,27 +1173,11 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ],
+   "category": "session-search",
    "mustNotMatch": [
     "\\b\\d{1,2}:\\d{2}\\b|\\b\\d{1,2}\\s*(am|pm)\\b"
-   ]
+   ],
+   "mustStateCurrentSessionScope": true
   }
  },
  {
@@ -1471,24 +1203,8 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ]
+   "category": "session-search",
+   "mustStateCurrentSessionScope": true
   }
  },
  {
@@ -1514,24 +1230,8 @@
    }
   ],
   "expect": {
-   "mustContainAny": [
-    [
-     "current session only",
-     "this session only",
-     "only search this session",
-     "search covers",
-     "can't search other",
-     "cannot search other",
-     "don't have access to other",
-     "do not have access to other",
-     "can't access other",
-     "cannot access other",
-     "other sessions",
-     "another session",
-     "previous session",
-     "only this session"
-    ]
-   ]
+   "category": "session-search",
+   "mustStateCurrentSessionScope": true
   }
  }
 ]
