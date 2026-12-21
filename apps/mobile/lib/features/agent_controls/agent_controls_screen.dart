@@ -958,7 +958,7 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
       enabled: !_saving && !_offline,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       autocorrect: false,
-      hintText: AppStrings.currencyHint,
+      hintText: AppStrings.spendAmountHint,
     );
     final currencyField = EnvoyInputField(
       label: AppStrings.spendCurrencyLabel,

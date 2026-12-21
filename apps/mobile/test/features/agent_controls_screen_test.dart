@@ -80,6 +80,22 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('per-purchase limit hint is an amount, not the currency code', (
+    tester,
+  ) async {
+    await _pump(tester, _seeded());
+
+    final amount = tester.widget<TextField>(
+      find.byKey(const ValueKey('spend-limit-amount')),
+    );
+    final currency = tester.widget<TextField>(
+      find.byKey(const ValueKey('spend-limit-currency')),
+    );
+    expect(amount.decoration?.hintText, AppStrings.spendAmountHint);
+    expect(amount.decoration?.hintText, isNot(AppStrings.currencyHint));
+    expect(currency.decoration?.hintText, AppStrings.currencyHint);
+  });
+
   testWidgets('save persists spend limit and response design', (tester) async {
     final api = _seeded();
     await _pump(tester, api);
