@@ -12,6 +12,7 @@ import 'package:mobile/data/client/envoy_api.dart';
 import 'package:mobile/l10n/app_strings.dart';
 import 'package:mobile/routing/app_routes.dart';
 import 'package:mobile/shared/shell_scaffold.dart';
+import 'package:mobile/theme/envoy_tokens.dart';
 
 import '../support/fake_envoy_api.dart';
 
@@ -158,4 +159,62 @@ void main() {
     expect(find.text(AppStrings.memoryLoadError), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'disabled delete uses disabled border/label; enabled keeps danger (#78)',
+    (tester) async {
+      final api = _seeded()..memoryFailures.add(const EnvoyOfflineException());
+      await _pump(tester, api);
+
+      await tester.tap(find.text('Picnic day'));
+      await tester.pumpAndSettle();
+
+      OutlinedButton deleteButton() => tester.widget<OutlinedButton>(
+        find.widgetWithText(OutlinedButton, AppStrings.deleteMemoryAction),
+      );
+      final colors = tester
+          .element(
+            find.widgetWithText(OutlinedButton, AppStrings.deleteMemoryAction),
+          )
+          .envoyColors;
+
+      final enabled = deleteButton();
+      expect(enabled.onPressed, isNotNull);
+      expect(
+        enabled.style!.side!.resolve(const <WidgetState>{})!.color,
+        colors.danger.withValues(alpha: EnvoyOpacity.borderSubtle),
+      );
+      expect(
+        enabled.style!.foregroundColor!.resolve(const <WidgetState>{}),
+        colors.danger,
+      );
+
+      // A failed correction while offline keeps the cached detail and
+      // editor visible, with the destructive action disabled.
+      await tester.tap(find.text(AppStrings.saveCorrectionAction));
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.memoryOfflineBanner), findsOneWidget);
+
+      final disabled = deleteButton();
+      expect(disabled.onPressed, isNull);
+      const disabledStates = <WidgetState>{WidgetState.disabled};
+      expect(
+        disabled.style!.side!.resolve(disabledStates)!.color,
+        colors.outline.withValues(alpha: EnvoyOpacity.disabled),
+      );
+      expect(
+        disabled.style!.side!.resolve(disabledStates)!.color,
+        isNot(colors.danger.withValues(alpha: EnvoyOpacity.borderSubtle)),
+      );
+      expect(
+        disabled.style!.foregroundColor!.resolve(disabledStates),
+        colors.neutral500,
+      );
+      expect(
+        disabled.style!.backgroundColor!.resolve(disabledStates),
+        colors.surfaceVariant.withValues(alpha: EnvoyOpacity.disabled),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

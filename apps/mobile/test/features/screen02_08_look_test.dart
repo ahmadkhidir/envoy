@@ -654,6 +654,33 @@ void main() {
         await _capture(tester, '07-memory-offline-$label');
       });
 
+      testWidgets('07 offline cached $label', (tester) async {
+        _setSurface(tester, width, brightness);
+        final api = _memoryPopulated()
+          ..memoryFailures.add(const EnvoyOfflineException());
+        await tester.pumpWidget(_app(api, AppRoutes.memory));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Dietary preference'));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text(AppStrings.saveCorrectionAction));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(AppStrings.saveCorrectionAction));
+        await tester.pumpAndSettle();
+        expect(find.text(AppStrings.memoryOfflineBanner), findsOneWidget);
+        final scrollable = tester.state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(SingleChildScrollView).first,
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        scrollable.position.jumpTo(0);
+        await tester.pumpAndSettle();
+        await _fitHeight(tester, width);
+        await _capture(tester, '07-memory-offline-cached-$label');
+      });
+
       testWidgets('07 delete dialog $label', (tester) async {
         _setSurface(tester, width, brightness);
         await tester.pumpWidget(_app(_memoryPopulated(), AppRoutes.memory));
