@@ -408,27 +408,60 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
       loading: _saving,
       onPressed: (busy || _offline) ? null : _saveCorrection,
     );
-    final deleteButton = OutlinedButton(
-      onPressed: (busy || _offline) ? null : () => _delete(memory),
-      style: OutlinedButton.styleFrom(
-        backgroundColor: colors.surface,
-        foregroundColor: colors.danger,
-        side: BorderSide(
-          color: colors.danger.withValues(alpha: EnvoyOpacity.borderSubtle),
+    final deleteEnabled = !busy && !_offline;
+    final deleteForeground = deleteEnabled ? colors.danger : colors.neutral500;
+    // Destructive outlined action: enabled keeps the danger outline and
+    // label; disabled drops to the shared outlined-control treatment so no
+    // danger-red border reads as actionable while offline (#78).
+    Color deleteLabelColor(Set<WidgetState> states) =>
+        states.contains(WidgetState.disabled)
+        ? colors.neutral500
+        : colors.danger;
+    BorderSide deleteSide(Set<WidgetState> states) {
+      if (states.contains(WidgetState.disabled)) {
+        return BorderSide(
+          color: colors.outline.withValues(alpha: EnvoyOpacity.disabled),
           width: EnvoyStroke.hairline,
+        );
+      }
+      return BorderSide(
+        color: colors.danger.withValues(alpha: EnvoyOpacity.borderSubtle),
+        width: EnvoyStroke.hairline,
+      );
+    }
+
+    final deleteButton = OutlinedButton(
+      onPressed: deleteEnabled ? () => _delete(memory) : null,
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return colors.surfaceVariant.withValues(
+              alpha: EnvoyOpacity.disabled,
+            );
+          }
+          return colors.surface;
+        }),
+        foregroundColor: WidgetStateProperty.resolveWith(deleteLabelColor),
+        side: WidgetStateProperty.resolveWith(deleteSide),
+        minimumSize: const WidgetStatePropertyAll(
+          Size(EnvoySpacing.controlTouchMin, EnvoySpacing.controlPrimary),
         ),
-        minimumSize: const Size(
-          EnvoySpacing.controlTouchMin,
-          EnvoySpacing.controlPrimary,
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(
+            horizontal: EnvoySpacing.space4,
+            vertical: EnvoySpacing.space2,
+          ),
         ),
-        padding: const EdgeInsets.symmetric(
-          horizontal: EnvoySpacing.space4,
-          vertical: EnvoySpacing.space2,
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(EnvoyRadii.md),
+          ),
         ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(EnvoyRadii.md),
+        textStyle: WidgetStateProperty.resolveWith(
+          (states) =>
+              EnvoyTypography.label.copyWith(color: deleteLabelColor(states)),
         ),
-        textStyle: EnvoyTypography.label.copyWith(color: colors.danger),
+        animationDuration: EnvoyMotion.stateChange,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -439,7 +472,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
               height: EnvoySpacing.iconSm,
               child: CircularProgressIndicator(
                 strokeWidth: EnvoyFocus.ringWidth,
-                color: colors.danger,
+                color: deleteForeground,
               ),
             ),
             const SizedBox(width: EnvoySpacing.space2),
