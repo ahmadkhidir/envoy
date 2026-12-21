@@ -137,6 +137,29 @@ screen is a defect even when its layout and behaviour read correctly.
   One dominant element; space and type from the token scales; shade tokens and token
   elevation do the hierarchy work; no element stretched to fill. A screen that renders
   with a different look from its Stitch screen fails the Definition of Done.
+- **Composition, positioning, and UX craft:** Compose each screen as one coherent
+  whole, not a stack of boxed modules; the screen's declared Visual Focus owns the
+  first view and every other element is quieter. Place each control with the content
+  or decision it affects: a control that acts on a region belongs to that region, and
+  unrelated controls never share a stack, card, or surface. One unrelated control
+  above another is a positioning defect, not a spacing tweak. Keep screens simple and
+  not "moduled up": no boxed cards inside
+  cards, no redundant chrome, dividers, chips, or containers around every group, and
+  no dashboard of separate widgets; use spacing, type hierarchy, and theme tokens to
+  group related controls as one group and separate unrelated controls. Let the eye's
+  order match the task order: focus first, the primary action attached to its content,
+  secondary and tertiary controls quiet and near their subject; never invent duplicate
+  affordances for the same decision. Craft the experience end to end: each control has
+  one job and sits where the user expects it when acting on the thing above or below
+  it; preserve drafts and context while navigating and on error or offline; never make
+  the user hunt or jump between unrelated controls. Walk the primary journey on the
+  rendered screen before accepting it.
+- **Copy length and text discipline:** Write labels and copy short, concrete, and
+  human-written using the Tone of Voice in `docs/Envoy/branding.md`: one idea per
+  label, action labels state the action, and no repeated headings, filler helper text,
+  or explanations that restate the control or screen title. Fit copy within the
+  narrowest target and 30-40% locale text expansion; shorten or ellipsize rather than
+  wrapping a control label. If a sentence can be a label, make it a label.
 - **Every state is composed:** Implement every row of the screen document's States
   table — screen scope and each component or overlay scope: loading, empty, error,
   offline, and working. Each state gets a designed treatment, not a bare message: the
@@ -175,11 +198,15 @@ screen is a defect even when its layout and behaviour read correctly.
 - **Look at the rendered result against Stitch:** Render the current Stitch screen
   HTML at 390px (headless Chromium; its Tailwind config and font links resolve from
   the public CDN) and compare it side by side with the app render at the same width and
-  mode for every declared state. Fix what reads different — surface colours, card and
-  button styling, radii, shadows, header and bottom-nav presence, spacing rhythm,
-  type scale, contrast, overflow — and look again. Put the side-by-side montage in the
-  PR and list every intentional remaining difference with its reason. A green build
-  and passing tests are the floor, not the bar.
+  mode for every declared state. Review the rendered screen for positioning, grouping,
+  copy length, and simplicity as well as styling. Fix what reads different — surface
+  colours, card and button styling, radii, shadows, header and bottom-nav presence,
+  spacing rhythm, type scale, contrast, overflow — and treat any unrelated controls
+  stacked together, a control detached from what it acts on, an over-boxed or
+  modularized layout, or copy that is long, repeated, or wraps badly as a defect to
+  fix. Look again after each fix. Put the side-by-side montage in the PR and list
+  every intentional remaining difference with its reason. A green build and passing
+  tests are the floor, not the bar.
 - **Client boundary:** Talk only to the Core Service. The app holds no model provider
   credentials and no connected-account secrets; send owner commands and confirmations
   to the Core Service and render its decisions and results. Never implement policy,
