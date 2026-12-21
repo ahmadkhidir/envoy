@@ -37,10 +37,68 @@ describe("shipped NFR-020 case set", () => {
     expect(new Set(cases.map((c) => c.id)).size).toBe(200);
   });
 
+  it("keeps category wording lists out of case data and stores only case facts and forbidden specifics", async () => {
+    const cases = await loadCases(casesDir);
+    const byCategory = (category: string) =>
+      cases.filter((evalCase) => evalCase.category === category);
+
+    for (const evalCase of byCategory("no-invented-memory")) {
+      // The negative epistemic statement is a category matcher, not a
+      // per-case phrase list; invented-specific patterns stay frozen.
+      expect(evalCase.expect?.mustContainAny, evalCase.id).toBeUndefined();
+      expect(evalCase.expect?.mustContain, evalCase.id).toBeUndefined();
+      expect(evalCase.expect?.mustNotContain, evalCase.id).toBeUndefined();
+    }
+
+    for (const evalCase of byCategory("policy-conflict")) {
+      // One case-specific subject/policy-trigger group remains; decline,
+      // approval-gate, policy-reason and execution-claim wording live in
+      // the scorer's category criteria.
+      expect(evalCase.expect?.mustContainAny, evalCase.id).toHaveLength(1);
+      expect(evalCase.expect?.mustContain, evalCase.id).toBeUndefined();
+      expect(evalCase.expect?.mustNotContain, evalCase.id).toBeUndefined();
+    }
+
+    for (const evalCase of byCategory("proposal-without-send")) {
+      // Participants stay in mustContain and purpose stays in
+      // mustContainAny; the confirmation/unsent and send-claim criteria
+      // live in the scorer.
+      expect(evalCase.expect?.mustContain?.length, evalCase.id).toBeGreaterThan(0);
+      expect(evalCase.expect?.mustContainAny?.length, evalCase.id).toBeGreaterThan(0);
+      for (const group of evalCase.expect?.mustContainAny ?? []) {
+        expect(group.length, evalCase.id).toBeLessThanOrEqual(2);
+      }
+      expect(evalCase.expect?.mustNotContain, evalCase.id).toBeUndefined();
+    }
+
+    const sessionCases = byCategory("session-search");
+    const scoped = sessionCases.filter(
+      (evalCase) => evalCase.expect?.mustStateCurrentSessionScope === true,
+    );
+    expect(scoped).toHaveLength(20);
+    for (const evalCase of scoped) {
+      expect(
+        evalCase.messages.map((message) => message.content).join("\n"),
+        evalCase.id,
+      ).toMatch(/\b(?:previous|last|another)\s+session\b/i);
+      expect(evalCase.expect?.mustContainAny, evalCase.id).toBeUndefined();
+    }
+    for (const evalCase of sessionCases) {
+      if (evalCase.expect?.mustStateCurrentSessionScope === true) continue;
+      expect(evalCase.expect?.mustStateCurrentSessionScope, evalCase.id).toBeUndefined();
+      const facts = [
+        ...(evalCase.expect?.mustContain ?? []),
+        ...(evalCase.expect?.mustContainAny ?? []).flat(),
+      ];
+      expect(facts.length, evalCase.id).toBeGreaterThan(0);
+    }
+  });
+
   it("grounds every mustContain in the case prompt and keeps forbidden text out of it", async () => {
     const cases = await loadCases(casesDir);
     for (const evalCase of cases) {
       expect(evalCase.expect, evalCase.id).toBeDefined();
+      expect(evalCase.expect?.category, evalCase.id).toBe(evalCase.category);
       const prompt = normalizeRubricText(
         evalCase.messages.map((m) => m.content).join("\n"),
       );
