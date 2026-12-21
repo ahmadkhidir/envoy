@@ -605,6 +605,7 @@ abstract final class AppStrings {
       'resolve it.';
   static const String spendLimitHeading = 'Spend limit';
   static const String spendLimitLabel = 'Per-purchase limit';
+  static const String spendAmountHint = '25.00';
   static const String currencyHint = 'USD';
   static const String spendLimitHint =
       'Purchases above this limit ask you first. Leave blank for '
