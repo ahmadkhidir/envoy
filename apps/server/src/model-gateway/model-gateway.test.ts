@@ -423,6 +423,97 @@ describe("default live caller wiring (ADR-002 pin)", () => {
         cacheReadInputTokens: 0,
       },
     });
+    expect(liveMocks.generateText.mock.calls[0]?.[0]).not.toHaveProperty(
+      "instructions",
+    );
+  });
+
+  it("passes the system prompt as instructions and keeps it out of messages", async () => {
+    liveMocks.createOpenAI.mockReturnValue({
+      responses: liveMocks.responses,
+    });
+    liveMocks.responses.mockReturnValue({ id: "fake-model-object" });
+    liveMocks.generateText.mockResolvedValue({
+      text: "ok",
+      finishReason: "stop",
+      usage: {
+        inputTokens: 10,
+        outputTokens: 5,
+        inputTokenDetails: {
+          noCacheTokens: 10,
+          cacheReadTokens: 0,
+          cacheWriteTokens: 0,
+        },
+        outputTokenDetails: { textTokens: 5, reasoningTokens: 0 },
+        totalTokens: 15,
+      },
+    });
+
+    const caller = createLiveModelCaller("test-key-not-a-real-secret");
+    await caller({
+      messages: [
+        { role: "system", content: "confirmed context and policy" },
+        { role: "user", content: "hello" },
+        { role: "system", content: "response design" },
+        { role: "assistant", content: "hi" },
+        { role: "user", content: "how are you" },
+      ],
+      signal: new AbortController().signal,
+    });
+
+    const callOptions = liveMocks.generateText.mock.calls[0]?.[0] as {
+      instructions?: string;
+      messages?: Array<{ role: string; content: string }>;
+    };
+    expect(callOptions.instructions).toBe(
+      "confirmed context and policy\n\nresponse design",
+    );
+    expect(callOptions.messages).toEqual([
+      { role: "user", content: "hello" },
+      { role: "assistant", content: "hi" },
+      { role: "user", content: "how are you" },
+    ]);
+    expect(
+      callOptions.messages?.some((message) => message.role === "system"),
+    ).toBe(false);
+  });
+
+  it("works without a system message and sends none as instructions", async () => {
+    liveMocks.createOpenAI.mockReturnValue({
+      responses: liveMocks.responses,
+    });
+    liveMocks.responses.mockReturnValue({ id: "fake-model-object" });
+    liveMocks.generateText.mockResolvedValue({
+      text: "ok",
+      finishReason: "stop",
+      usage: {
+        inputTokens: 10,
+        outputTokens: 5,
+        inputTokenDetails: {
+          noCacheTokens: 10,
+          cacheReadTokens: 0,
+          cacheWriteTokens: 0,
+        },
+        outputTokenDetails: { textTokens: 5, reasoningTokens: 0 },
+        totalTokens: 15,
+      },
+    });
+
+    const caller = createLiveModelCaller("test-key-not-a-real-secret");
+    const result = await caller({
+      messages: [{ role: "user", content: "hello" }],
+      signal: new AbortController().signal,
+    });
+
+    expect(result.text).toBe("ok");
+    const callOptions = liveMocks.generateText.mock.calls[0]?.[0] as {
+      instructions?: string;
+      messages?: Array<{ role: string; content: string }>;
+    };
+    expect(callOptions).not.toHaveProperty("instructions");
+    expect(callOptions.messages).toEqual([
+      { role: "user", content: "hello" },
+    ]);
   });
 });
 

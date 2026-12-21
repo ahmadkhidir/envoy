@@ -348,6 +348,11 @@ function mapUsage(usage: LanguageModelUsage): LiveCallUsage {
  * ADR-002 endpoint, own user-agent, and the per-conversation session
  * correlation header. Retries stay at zero here; the queued orchestrator
  * owns bounded step retries so one usage record covers one model step.
+ *
+ * AI SDK 7 rejects `system` messages inside `messages` (AI_InvalidPromptError);
+ * the documented `instructions` option carries the assembled system prompt
+ * (FEAT-003 policy/confirmed context/response design) instead, and only
+ * conversation messages are passed in `messages`.
  */
 export function createLiveModelCaller(apiKey: string): LiveModelCaller {
   return async ({ messages, sessionId, signal }) => {
@@ -360,14 +365,26 @@ export function createLiveModelCaller(apiKey: string): LiveModelCaller {
         ...(sessionId ? { "x-opencode-session": sessionId } : {}),
       },
     });
-    const result = await generateText({
-      model: provider.responses(MODEL_GATEWAY_PIN.modelVersion),
-      messages: messages.map(
-        (message): ModelMessage => ({
+    const systemPromptParts: string[] = [];
+    const conversationMessages: ModelMessage[] = [];
+    for (const message of messages) {
+      if (message.role === "system") {
+        systemPromptParts.push(message.content);
+      } else {
+        conversationMessages.push({
           role: message.role,
           content: message.content,
-        }),
-      ),
+        });
+      }
+    }
+    const instructions =
+      systemPromptParts.length > 0
+        ? systemPromptParts.join("\n\n")
+        : undefined;
+    const result = await generateText({
+      model: provider.responses(MODEL_GATEWAY_PIN.modelVersion),
+      ...(instructions !== undefined ? { instructions } : {}),
+      messages: conversationMessages,
       abortSignal: signal,
       maxRetries: 0,
     });
