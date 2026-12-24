@@ -77,18 +77,12 @@ abstract final class AppStrings {
   // 03 Owner Session (/sessions/:id) — Visual Focus: Message
   // conversation with the personal agent
   static const String sessionTitle = 'Owner session';
-  static const String sessionHeaderSubtitle =
-      'Session-only search · Your personal agent';
+  static const String sessionHeaderSubtitle = 'Private session';
   static const String newSessionTitle = 'New session';
   static const String sessionEmptyHeading = 'State a goal';
-  static const String sessionScopeNotice =
-      'Private to this session. Agents only join a friend thread '
-      'after you confirm.';
-  static const String sessionComposerPlaceholder =
-      'State a goal or search this session…';
+  static const String sessionComposerPlaceholder = 'Write a message…';
   static const String sessionEmptyBody =
-      'State a goal to your personal agent to begin this session. '
-      'Search stays inside this session only.';
+      'Tell your personal agent what you want.';
 
   // 04 Friend Connections (/friends) — Visual Focus: Friendship and
   // consent list (FEAT-002, FEAT-011; copy follows Stitch screen 04).
@@ -445,7 +439,6 @@ abstract final class AppStrings {
   static const String sessionOfflineBanner =
       'You\'re offline. Messages stay readable and your draft is '
       'kept; sending is paused until you reconnect.';
-  static const String composerHint = 'State a goal to your personal agent…';
   static const String composerLabel = 'Message your personal agent';
   static const String sendAction = 'Send';
   static const String sendingAction = 'Sending…';
@@ -454,16 +447,12 @@ abstract final class AppStrings {
   static const String agentWorkingSemantics = 'Your personal agent is working';
   static const String sendError =
       'Your message didn\'t send. Your draft is kept — try again.';
-  static const String searchThisSessionLabel = 'Search this session';
-  static const String searchThisSessionHint =
-      'Search only this session\'s messages';
+  static const String searchThisSessionLabel = 'Search messages';
+  static const String searchHint = 'Search…';
   static const String searchAction = 'Search';
+  static const String searchingAction = 'Searching…';
   static const String searchResultsHeading = 'Search results';
-  static const String searchScopeNote =
-      'Search covers this session only — messages from other '
-      'sessions are never shown.';
-  static const String searchNoMatches =
-      'No message in this session matches that.';
+  static const String searchNoMatches = 'No message matches that.';
   static const String clearSearchAction = 'Show all messages';
   static const String searchError =
       'Search didn\'t run. Your messages are unchanged — try again.';

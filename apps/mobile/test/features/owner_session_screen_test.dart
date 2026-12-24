@@ -128,7 +128,11 @@ void main() {
     await tester.pump();
 
     expect(find.byType(AgentActivityMotion), findsOneWidget);
-    expect(find.textContaining(AppStrings.agentWorkingStatus), findsWidgets);
+    expect(find.text(AppStrings.agentWorkingStatus), findsOneWidget);
+    expect(
+      find.textContaining('— ${AppStrings.agentWorkingStatus}'),
+      findsNothing,
+    );
 
     api.releaseAgentReply('session-a', 'Noon works for the picnic.');
     await tester.pump(const Duration(seconds: 2));
@@ -164,7 +168,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.lastSearchQuery, 'picnic');
-    expect(find.text(AppStrings.searchScopeNote), findsOneWidget);
+    expect(find.text(AppStrings.sessionHeaderSubtitle), findsOneWidget);
+    expect(find.textContaining('Search this session'), findsNothing);
     expect(find.text(AppStrings.searchResultsHeading), findsOneWidget);
     // The matching owner goal stays; clear restores the conversation.
     expect(find.text('Plan a picnic with Maya Lin on Sunday.'), findsOneWidget);

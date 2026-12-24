@@ -779,7 +779,6 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
       );
     }
 
-    final textTheme = Theme.of(context).textTheme;
     final async = ref.watch(ownerSessionProvider(widget.sessionId));
     final data = async.value;
     final sessionExpired =
@@ -845,11 +844,7 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
                   ? _messageRegion(data, colors)
                   : const SizedBox.shrink(),
             ),
-            if (data != null && !sessionExpired) ...[
-              if (data.working) _workingPanel(colors, textTheme),
-              _searchBar(colors),
-              _composerBar(colors),
-            ],
+            if (data != null && !sessionExpired) _composerBar(colors),
           ],
         ),
       ),
@@ -967,47 +962,12 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
     );
   }
 
-  Widget _scopeNotice(EnvoyColors colors) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surfaceVariant,
-        borderRadius: BorderRadius.circular(EnvoyRadii.sm),
-        border: Border.all(
-          color: colors.outline.withValues(alpha: EnvoyOpacity.borderSubtle),
-          width: EnvoyStroke.hairline,
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: EnvoySpacing.space3,
-          vertical: EnvoySpacing.space2,
-        ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.lock_outline,
-              size: EnvoySizes.pillIcon,
-              color: colors.primary,
-            ),
-            const SizedBox(width: EnvoySpacing.space2),
-            Expanded(
-              child: Text(
-                AppStrings.sessionScopeNotice,
-                style: EnvoyTypography.caption.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _messageRegion(SessionDetailData data, EnvoyColors colors) {
     final textTheme = Theme.of(context).textTheme;
     final showingSearch = data.searchResults != null;
     final messages = showingSearch ? data.searchResults! : data.messages;
+    final working = data.working;
+    final itemCount = messages.length + (working ? 1 : 0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1019,9 +979,9 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
             EnvoySpacing.space4,
             0,
           ),
-          child: _scopeNotice(colors),
+          child: _searchRow(colors),
         ),
-        if (showingSearch) ...[
+        if (showingSearch)
           Padding(
             padding: const EdgeInsets.fromLTRB(
               EnvoySpacing.space4,
@@ -1029,53 +989,38 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
               EnvoySpacing.space4,
               0,
             ),
-            child: Text(
-              AppStrings.searchResultsHeading,
-              style: textTheme.headlineSmall,
+            child: Wrap(
+              spacing: EnvoySpacing.space2,
+              runSpacing: EnvoySpacing.space1,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  AppStrings.searchResultsHeading,
+                  style: textTheme.headlineSmall,
+                ),
+                EnvoyButton(
+                  variant: EnvoyButtonVariant.tertiary,
+                  label: AppStrings.clearSearchAction,
+                  onPressed: _clearSearch,
+                ),
+              ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              EnvoySpacing.space4,
-              EnvoySpacing.space1,
-              EnvoySpacing.space4,
-              0,
-            ),
-            child: Text(
-              AppStrings.searchScopeNote,
-              style: EnvoyTypography.caption.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              EnvoySpacing.space4,
-              EnvoySpacing.space1,
-              EnvoySpacing.space4,
-              EnvoySpacing.space1,
-            ),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: _clearSearch,
-                child: const Text(AppStrings.clearSearchAction),
-              ),
-            ),
-          ),
-        ],
         Expanded(
-          child: messages.isEmpty
+          child: messages.isEmpty && !working
               ? SingleChildScrollView(
                   padding: const EdgeInsets.all(EnvoySpacing.space4),
                   child: _emptyConversationCard(showingSearch, colors),
                 )
               : ListView.separated(
                   padding: const EdgeInsets.all(EnvoySpacing.space4),
-                  itemCount: messages.length,
+                  itemCount: itemCount,
                   separatorBuilder: (_, _) =>
                       const SizedBox(height: EnvoySpacing.space4),
                   itemBuilder: (context, index) {
+                    if (index >= messages.length) {
+                      return _workingPanel(colors);
+                    }
                     final message = messages[index];
                     final isAgent =
                         message.senderKind ==
@@ -1105,23 +1050,22 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
 
   Widget _emptyConversationCard(bool showingSearch, EnvoyColors colors) {
     final textTheme = Theme.of(context).textTheme;
+    if (showingSearch) {
+      return Text(
+        AppStrings.searchNoMatches,
+        style: EnvoyTypography.body.copyWith(color: colors.onSurfaceVariant),
+      );
+    }
     return EnvoyCard(
       borderColor: colors.outline,
       borderOpacity: EnvoyOpacity.borderStrong,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            showingSearch
-                ? AppStrings.searchResultsHeading
-                : AppStrings.sessionEmptyHeading,
-            style: textTheme.headlineSmall,
-          ),
+          Text(AppStrings.sessionEmptyHeading, style: textTheme.headlineSmall),
           const SizedBox(height: EnvoySpacing.space2),
           Text(
-            showingSearch
-                ? AppStrings.searchNoMatches
-                : AppStrings.sessionEmptyBody,
+            AppStrings.sessionEmptyBody,
             style: EnvoyTypography.body.copyWith(
               color: colors.onSurfaceVariant,
             ),
@@ -1585,12 +1529,9 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
     );
   }
 
-  Widget _workingPanel(EnvoyColors colors, TextTheme textTheme) {
+  Widget _workingPanel(EnvoyColors colors) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: EnvoySpacing.space4,
-        vertical: EnvoySpacing.space2,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: EnvoySpacing.space2),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1601,7 +1542,7 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
           Semantics(
             liveRegion: true,
             child: Text(
-              '${AppStrings.yourPersonalAgent} — ${AppStrings.agentWorkingStatus}',
+              AppStrings.agentWorkingStatus,
               textAlign: TextAlign.center,
               style: EnvoyTypography.caption.copyWith(
                 color: colors.onSurfaceVariant,
@@ -1613,67 +1554,57 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
     );
   }
 
-  Widget _searchBar(EnvoyColors colors) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        EnvoySpacing.space4,
-        0,
-        EnvoySpacing.space4,
-        EnvoySpacing.space3,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  label: AppStrings.searchThisSessionLabel,
-                  child: TextField(
-                    key: const ValueKey('session-search'),
-                    controller: _search,
-                    enabled: !_searching && !_offline,
-                    autocorrect: false,
-                    textInputAction: TextInputAction.search,
-                    onSubmitted: (_) => _runSearch(),
-                    style: EnvoyTypography.body.copyWith(
-                      color: colors.onSurface,
+  Widget _searchRow(EnvoyColors colors) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                label: AppStrings.searchThisSessionLabel,
+                child: TextField(
+                  key: const ValueKey('session-search'),
+                  controller: _search,
+                  enabled: !_searching && !_offline,
+                  autocorrect: false,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (_) => _runSearch(),
+                  style: EnvoyTypography.body.copyWith(color: colors.onSurface),
+                  decoration: InputDecoration(
+                    hintText: AppStrings.searchHint,
+                    prefixIcon: const Icon(
+                      Icons.search,
+                      size: EnvoySpacing.iconSm,
                     ),
-                    decoration: InputDecoration(
-                      hintText: AppStrings.searchThisSessionLabel,
-                      prefixIcon: const Icon(
-                        Icons.search,
-                        size: EnvoySpacing.iconSm,
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: EnvoySpacing.space4,
-                        vertical: EnvoySpacing.space3,
-                      ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: EnvoySpacing.space4,
+                      vertical: EnvoySpacing.space3,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: EnvoySpacing.space2),
-              EnvoyButton(
-                variant: EnvoyButtonVariant.secondary,
-                label: _searching
-                    ? AppStrings.sendingAction
-                    : AppStrings.searchAction,
-                loading: _searching,
-                onPressed: (_searching || _offline) ? null : _runSearch,
-              ),
-            ],
-          ),
-          if (_searchError != null) ...[
-            const SizedBox(height: EnvoySpacing.space2),
-            EnvoyFeedbackStrip(
-              kind: EnvoyFeedbackKind.error,
-              message: _searchError!,
-              onRetry: _searching ? null : _runSearch,
+            ),
+            const SizedBox(width: EnvoySpacing.space2),
+            EnvoyButton(
+              variant: EnvoyButtonVariant.secondary,
+              label: _searching
+                  ? AppStrings.searchingAction
+                  : AppStrings.searchAction,
+              loading: _searching,
+              onPressed: (_searching || _offline) ? null : _runSearch,
             ),
           ],
+        ),
+        if (_searchError != null) ...[
+          const SizedBox(height: EnvoySpacing.space2),
+          EnvoyFeedbackStrip(
+            kind: EnvoyFeedbackKind.error,
+            message: _searchError!,
+            onRetry: _searching ? null : _runSearch,
+          ),
         ],
-      ),
+      ],
     );
   }
 
