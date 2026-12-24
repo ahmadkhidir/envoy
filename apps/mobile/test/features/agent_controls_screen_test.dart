@@ -61,23 +61,76 @@ Future<void> _loadRealFonts() async {
 void main() {
   setUpAll(_loadRealFonts);
 
-  testWidgets('deny-by-default stated beside rule-less categories', (
+  testWidgets('deny-by-default stated once, short labels beside rule-less', (
     tester,
   ) async {
     await _pump(tester, _seeded());
 
+    expect(find.text(AppStrings.controlsDefaultDenyNotice), findsOneWidget);
     for (final category in [
       AppStrings.categoryMessaging,
       AppStrings.categoryScheduling,
       AppStrings.categoryDataSharing,
       AppStrings.categoryPurchases,
     ]) {
-      expect(
-        find.textContaining(AppStrings.noRuleForCategory(category)),
-        findsOneWidget,
-      );
+      expect(find.text(AppStrings.noRuleForCategory(category)), findsOneWidget);
     }
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('saved rules show Add rule; editor opens only on demand', (
+    tester,
+  ) async {
+    await _pump(tester, _seeded());
+
+    expect(find.text(AppStrings.addRuleAction), findsOneWidget);
+    expect(find.text(AppStrings.policyEditorHeading), findsNothing);
+    expect(find.text(AppStrings.policyCategoryLegend), findsNothing);
+
+    await tester.tap(find.text(AppStrings.addRuleAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.policyEditorHeading), findsOneWidget);
+    expect(find.text(AppStrings.addRuleAction), findsNothing);
+    expect(find.text(AppStrings.policyCategoryLegend), findsOneWidget);
+    expect(find.textContaining('Editing:'), findsNothing);
+
+    await tester.tap(find.text(AppStrings.cancelRuleEditAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.policyEditorHeading), findsNothing);
+    expect(find.text(AppStrings.addRuleAction), findsOneWidget);
+  });
+
+  testWidgets('editing a saved rule opens the editor in place and updates it', (
+    tester,
+  ) async {
+    final api = _seeded()
+      ..policyRules = [
+        FakeEnvoyApi.policyRule(
+          id: 'rule-1',
+          category: 'scheduling',
+          effect: 'allow',
+        ),
+      ];
+    await _pump(tester, api);
+
+    await tester.tap(find.text(AppStrings.categoryScheduling));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.policyEditorEditHeading), findsOneWidget);
+    expect(find.text(AppStrings.addRuleAction), findsNothing);
+    expect(find.textContaining('Editing:'), findsNothing);
+
+    await tester.tap(find.text(AppStrings.effectDeny));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.saveControlsAction));
+    await tester.pumpAndSettle();
+
+    expect(api.updatedRules, hasLength(1));
+    expect(api.updatedRules.single.$1, 'rule-1');
+    expect(api.updatedRules.single.$2.effect, PolicyRuleEffect.deny);
+    expect(find.text(AppStrings.policyEditorEditHeading), findsNothing);
   });
 
   testWidgets('per-purchase limit hint is an amount, not the currency code', (
@@ -125,6 +178,8 @@ void main() {
     final api = _seeded();
     await _pump(tester, api);
 
+    await tester.tap(find.text(AppStrings.addRuleAction));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.scopeFriend));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('policy-scope-friend')));
@@ -158,6 +213,8 @@ void main() {
       find.byKey(const ValueKey('response-design')),
       'Plain and direct',
     );
+    await tester.tap(find.text(AppStrings.addRuleAction));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.effectAllow));
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.saveControlsAction));
@@ -168,6 +225,7 @@ void main() {
       find.byKey(const ValueKey('response-design')),
     );
     expect(design.controller!.text, 'Plain and direct');
+    expect(find.text(AppStrings.policyEditorHeading), findsOneWidget);
     expect(api.policyRules, isEmpty);
   });
 
@@ -245,6 +303,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.policyRulesHeading), findsOneWidget);
+    expect(find.text(AppStrings.addRuleAction), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

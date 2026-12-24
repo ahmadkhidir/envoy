@@ -519,11 +519,17 @@ void main() {
         // with the rule editor presented as a form (radio groups,
         // spend-limit and response-design text fields, save action).
         expect(find.text(AppStrings.noPolicyRulesHeading), findsWidgets);
+        expect(find.text(AppStrings.addRuleAction), findsOneWidget);
+        expect(find.text(AppStrings.policyEditorHeading), findsNothing);
+        expect(find.text(AppStrings.spendLimitHeading), findsWidgets);
+        expect(find.text(AppStrings.responseDesignLabel), findsWidgets);
+        expect(find.text(AppStrings.noConnectedAccounts), findsWidgets);
+        _expectNoException(tester, at);
+
+        await tester.tap(find.text(AppStrings.addRuleAction));
+        await tester.pumpAndSettle();
         expect(find.text(AppStrings.policyEditorHeading), findsOneWidget);
         expect(find.text(AppStrings.policyCategoryLegend), findsWidgets);
-        expect(find.text(AppStrings.spendLimitHeading), findsWidgets);
-        expect(find.text(AppStrings.responseDesignHeading), findsWidgets);
-        expect(find.text(AppStrings.noConnectedAccounts), findsWidgets);
         _expectNoException(tester, at);
       });
 

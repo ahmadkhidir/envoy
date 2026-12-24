@@ -39,7 +39,10 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
   String? _fieldError;
   String? _screenMessage;
 
-  // Policy editor draft.
+  // Policy editor draft. The editor stays closed until the owner adds
+  // or edits a rule, so saved rules are never presented as an in-progress
+  // edit (FEAT-006, screen 06 hero form).
+  bool _editorOpen = false;
   PolicyRuleActionCategory _category = PolicyRuleActionCategory.messaging;
   PolicyRuleScopeType _scopeType = PolicyRuleScopeType.allFriends;
   PolicyRuleEffect _effect = PolicyRuleEffect.approvalRequired;
@@ -97,14 +100,16 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
     setState(() => _offlineOverride = error is EnvoyOfflineException);
   }
 
-  void _startEditingRule(PolicyRule rule) {
+  void _startAddingRule() {
     setState(() {
-      _editingRuleId = rule.id;
-      _category = rule.actionCategory;
-      _scopeType = rule.scopeType;
-      _scopeAccountId = rule.scopeAccountId;
-      _scopeFriendGroupId = rule.scopeFriendGroupId;
-      _effect = rule.effect;
+      _editorOpen = true;
+      _editingRuleId = null;
+      _category = PolicyRuleActionCategory.messaging;
+      _scopeType = PolicyRuleScopeType.allFriends;
+      _effect = PolicyRuleEffect.approvalRequired;
+      _scopeAccountId = null;
+      _scopeFriendGroupId = null;
+      // Opening a new rule is an explicit draft to save.
       _editorDirty = true;
       _saveError = null;
       _fieldError = null;
@@ -112,15 +117,38 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
     });
   }
 
+  void _startEditingRule(PolicyRule rule) {
+    setState(() {
+      _editorOpen = true;
+      _editingRuleId = rule.id;
+      _category = rule.actionCategory;
+      _scopeType = rule.scopeType;
+      _scopeAccountId = rule.scopeAccountId;
+      _scopeFriendGroupId = rule.scopeFriendGroupId;
+      _effect = rule.effect;
+      _editorDirty = false;
+      _saveError = null;
+      _fieldError = null;
+      _screenMessage = null;
+    });
+  }
+
+  void _clearEditorDraft() {
+    _editorOpen = false;
+    _editingRuleId = null;
+    _category = PolicyRuleActionCategory.messaging;
+    _scopeType = PolicyRuleScopeType.allFriends;
+    _effect = PolicyRuleEffect.approvalRequired;
+    _scopeAccountId = null;
+    _scopeFriendGroupId = null;
+    _editorDirty = false;
+  }
+
   void _resetEditor() {
     setState(() {
-      _editingRuleId = null;
-      _category = PolicyRuleActionCategory.messaging;
-      _scopeType = PolicyRuleScopeType.allFriends;
-      _effect = PolicyRuleEffect.approvalRequired;
-      _scopeAccountId = null;
-      _scopeFriendGroupId = null;
-      _editorDirty = false;
+      _clearEditorDraft();
+      _fieldError = null;
+      _saveError = null;
     });
   }
 
@@ -134,17 +162,16 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
     if (_saving || _offline) return;
 
     // Validation first: scope picker and spend fields.
-    if (_scopeType == PolicyRuleScopeType.friend &&
-        (_scopeAccountId == null || _editorDirty)) {
-      if (_scopeAccountId == null) {
+    if (_editorOpen) {
+      if (_scopeType == PolicyRuleScopeType.friend && _scopeAccountId == null) {
         setState(() => _fieldError = AppStrings.policyScopeRequired);
         return;
       }
-    }
-    if (_scopeType == PolicyRuleScopeType.friendGroup &&
-        _scopeFriendGroupId == null) {
-      setState(() => _fieldError = AppStrings.policyScopeRequired);
-      return;
+      if (_scopeType == PolicyRuleScopeType.friendGroup &&
+          _scopeFriendGroupId == null) {
+        setState(() => _fieldError = AppStrings.policyScopeRequired);
+        return;
+      }
     }
 
     final spendRaw = _spendAmount.text.trim();
@@ -167,7 +194,7 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
     final designText = _responseDesign.text.trim();
     final designDirty =
         designText != (data.responseDesign?.instructionText ?? '');
-    final ruleDirty = _editorDirty;
+    final ruleDirty = _editorOpen && _editorDirty;
 
     if (!ruleDirty && !spendDirty && !designDirty) {
       setState(() => _screenMessage = AppStrings.controlsSaved);
@@ -224,8 +251,7 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
       setState(() {
         _saving = false;
         _offlineOverride = false;
-        _editorDirty = false;
-        _editingRuleId = null;
+        _clearEditorDraft();
         _screenMessage = AppStrings.controlsSaved;
       });
     } on EnvoyOfflineException {
@@ -574,28 +600,149 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
     );
   }
 
-  Widget _sectionHeader(String title, {String? trailing}) {
-    final colors = context.envoyColors;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
-        ),
-        if (trailing != null) ...[
-          const SizedBox(width: EnvoySpacing.space2),
-          Text(
-            trailing,
-            style: EnvoyTypography.caption.copyWith(
-              color: colors.onSurfaceVariant,
+  Widget _policySection(AgentControlsData data, EnvoyColors colors) {
+    final categoriesWithRules = {for (final r in data.rules) r.actionCategory};
+    final missingCategories = PolicyRuleActionCategory.values
+        .where((category) => !categoriesWithRules.contains(category))
+        .toList();
+    final addingRule = _editorOpen && _editingRuleId == null;
+    final children = <Widget>[
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              AppStrings.policyRulesHeading,
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
           ),
+          if (!_editorOpen) ...[
+            const SizedBox(width: EnvoySpacing.space2),
+            EnvoyButton(
+              variant: EnvoyButtonVariant.secondary,
+              label: AppStrings.addRuleAction,
+              icon: Icons.add,
+              onPressed: (_saving || _offline) ? null : _startAddingRule,
+            ),
+          ],
+        ],
+      ),
+      const SizedBox(height: EnvoySpacing.space3),
+    ];
+    if (addingRule) {
+      children.add(_policyEditor(colors));
+      children.add(const SizedBox(height: EnvoySpacing.space4));
+    }
+    if (data.rules.isEmpty && !addingRule) {
+      children.add(
+        Text(
+          AppStrings.noPolicyRulesHeading,
+          style: EnvoyTypography.label.copyWith(color: colors.onSurfaceVariant),
+        ),
+      );
+      children.add(const SizedBox(height: EnvoySpacing.space3));
+    }
+    for (final rule in data.rules) {
+      if (_editorOpen && _editingRuleId == rule.id) {
+        children.add(_policyEditor(colors));
+      } else {
+        children.add(_ruleCard(rule, data, colors));
+      }
+      children.add(const SizedBox(height: EnvoySpacing.space3));
+    }
+    if (missingCategories.isNotEmpty) {
+      children.add(_missingRuleRows(missingCategories, colors));
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
+  }
+
+  Widget _ruleCard(
+    PolicyRule rule,
+    AgentControlsData data,
+    EnvoyColors colors,
+  ) {
+    final canEdit = !_saving && !_offline && !_editorOpen;
+    return EnvoyCard(
+      variant: EnvoyCardVariant.interactive,
+      semanticLabel: AppStrings.editRuleAction,
+      borderColor: colors.outline,
+      borderOpacity: EnvoyOpacity.borderStrong,
+      onTap: canEdit ? () => _startEditingRule(rule) : null,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _categoryLabel(rule.actionCategory),
+                  style: EnvoyTypography.label.copyWith(
+                    color: colors.onSurface,
+                  ),
+                ),
+                const SizedBox(height: EnvoySpacing.space1),
+                Text(
+                  AppStrings.policyScopeCaption(_scopeLabel(rule, data)),
+                  style: EnvoyTypography.caption.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: EnvoySpacing.space3),
+          EnvoyPill(
+            label: _effectLabel(rule.effect),
+            tone: switch (rule.effect) {
+              PolicyRuleEffect.allow => EnvoyPillTone.success,
+              PolicyRuleEffect.deny => EnvoyPillTone.danger,
+              PolicyRuleEffect.approvalRequired => EnvoyPillTone.warning,
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Deny-by-default stated once concisely beside each category with no
+  /// saved rule (docs/Envoy/screens/06-agent-controls.md Design note).
+  Widget _missingRuleRows(
+    List<PolicyRuleActionCategory> missing,
+    EnvoyColors colors,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < missing.length; i++) ...[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.shield_outlined,
+                size: EnvoySpacing.iconSm,
+                color: colors.warning700,
+              ),
+              const SizedBox(width: EnvoySpacing.space2),
+              Expanded(
+                child: Text(
+                  AppStrings.noRuleForCategory(_categoryLabel(missing[i])),
+                  style: EnvoyTypography.caption.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (i < missing.length - 1)
+            const SizedBox(height: EnvoySpacing.space2),
         ],
       ],
     );
   }
 
-  Widget _policySection(AgentControlsData data, EnvoyColors colors) {
+  Widget _policyEditor(EnvoyColors colors) {
     final textTheme = Theme.of(context).textTheme;
     final friendships = ref.watch(friendshipsProvider).value;
     final groups = ref.watch(friendGroupsProvider).value ?? const [];
@@ -606,347 +753,216 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
     String friendIdOf(ListFriendshipsResponseItem f) =>
         f.accountAId == myId ? f.accountBId : f.accountAId;
 
-    final categoriesWithRules = {for (final r in data.rules) r.actionCategory};
-    final missingCategories = PolicyRuleActionCategory.values
-        .where((category) => !categoriesWithRules.contains(category))
-        .toList();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _sectionHeader(
-          AppStrings.policyRulesHeading,
-          trailing: AppStrings.policyRulesTapHint,
-        ),
-        const SizedBox(height: EnvoySpacing.space3),
-        if (data.rules.isEmpty) ...[
-          EnvoyCard(
-            borderColor: colors.outline,
-            borderOpacity: EnvoyOpacity.borderStrong,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppStrings.noPolicyRulesHeading,
-                  style: EnvoyTypography.label.copyWith(
-                    color: colors.onSurface,
-                  ),
-                ),
-                const SizedBox(height: EnvoySpacing.space2),
-                Text(
-                  AppStrings.noPolicyRulesBody,
-                  style: EnvoyTypography.body.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: EnvoySpacing.space3),
-        ],
-        for (final rule in data.rules) ...[
-          EnvoyCard(
-            variant: EnvoyCardVariant.interactive,
-            semanticLabel: AppStrings.editRuleAction,
-            borderColor: colors.outline,
-            borderOpacity: EnvoyOpacity.borderStrong,
-            onTap: (_saving || _offline) ? null : () => _startEditingRule(rule),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _categoryLabel(rule.actionCategory),
-                        style: EnvoyTypography.label.copyWith(
-                          color: colors.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: EnvoySpacing.space1),
-                      Text(
-                        AppStrings.policyScopeCaption(_scopeLabel(rule, data)),
-                        style: EnvoyTypography.caption.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: EnvoySpacing.space3),
-                EnvoyPill(
-                  label: _effectLabel(rule.effect),
-                  tone: switch (rule.effect) {
-                    PolicyRuleEffect.allow => EnvoyPillTone.success,
-                    PolicyRuleEffect.deny => EnvoyPillTone.danger,
-                    PolicyRuleEffect.approvalRequired => EnvoyPillTone.warning,
-                  },
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: EnvoySpacing.space3),
-        ],
-        // Deny-by-default stated beside every category with no rule.
-        if (missingCategories.isNotEmpty) ...[
-          EnvoyCard(
-            borderColor: colors.outline,
-            borderOpacity: EnvoyOpacity.borderStrong,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < missingCategories.length; i++) ...[
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        Icons.shield_outlined,
-                        size: EnvoySpacing.iconSm,
-                        color: colors.warning700,
-                      ),
-                      const SizedBox(width: EnvoySpacing.space2),
-                      Expanded(
-                        child: Text(
-                          AppStrings.noRuleForCategory(
-                            _categoryLabel(missingCategories[i]),
-                          ),
-                          style: EnvoyTypography.caption.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (i < missingCategories.length - 1)
-                    const SizedBox(height: EnvoySpacing.space2),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: EnvoySpacing.space3),
-        ],
-        EnvoyCard(
-          borderColor: colors.outline,
-          borderOpacity: EnvoyOpacity.borderStrong,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    return EnvoyCard(
+      borderColor: colors.lagoon500,
+      borderOpacity: 1,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _editingRuleId == null
-                          ? AppStrings.policyEditorHeading
-                          : AppStrings.policyEditorEditHeading,
-                      style: textTheme.headlineSmall,
-                    ),
-                  ),
-                  const SizedBox(width: EnvoySpacing.space2),
-                  EnvoyPill(
-                    label: AppStrings.policyEditingPill(
-                      _categoryLabel(_category),
-                    ),
-                    tone: EnvoyPillTone.primary,
-                  ),
-                ],
-              ),
-              const SizedBox(height: EnvoySpacing.space3),
-              Text(
-                AppStrings.policyCategoryLegend,
-                style: EnvoyTypography.label.copyWith(color: colors.onSurface),
-              ),
-              RadioGroup<PolicyRuleActionCategory>(
-                groupValue: _category,
-                onChanged: (value) {
-                  if (value == null || _saving || _offline) return;
-                  setState(() {
-                    _category = value;
-                    _editorDirty = true;
-                  });
-                },
-                child: Wrap(
-                  spacing: EnvoySpacing.space2,
-                  runSpacing: EnvoySpacing.space2,
-                  children: [
-                    for (final category in PolicyRuleActionCategory.values)
-                      _OptionPill<PolicyRuleActionCategory>(
-                        value: category,
-                        label: _categoryLabel(category),
-                        selected: _category == category,
-                        enabled: !_saving && !_offline,
-                        onTap: () => setState(() {
-                          _category = category;
-                          _editorDirty = true;
-                        }),
-                      ),
-                  ],
+              Expanded(
+                child: Text(
+                  _editingRuleId == null
+                      ? AppStrings.policyEditorHeading
+                      : AppStrings.policyEditorEditHeading,
+                  style: textTheme.headlineSmall,
                 ),
               ),
-              const SizedBox(height: EnvoySpacing.space2),
-              Text(
-                AppStrings.policyScopeLegend,
-                style: EnvoyTypography.label.copyWith(color: colors.onSurface),
+              const SizedBox(width: EnvoySpacing.space2),
+              EnvoyButton(
+                variant: EnvoyButtonVariant.tertiary,
+                label: AppStrings.cancelRuleEditAction,
+                onPressed: _saving ? null : _resetEditor,
               ),
-              RadioGroup<PolicyRuleScopeType>(
-                groupValue: _scopeType,
-                onChanged: (value) {
-                  if (value == null || _saving || _offline) return;
-                  setState(() {
-                    _scopeType = value;
-                    _editorDirty = true;
-                    if (value != PolicyRuleScopeType.friend) {
-                      _scopeAccountId = null;
-                    }
-                    if (value != PolicyRuleScopeType.friendGroup) {
-                      _scopeFriendGroupId = null;
-                    }
-                  });
-                },
-                child: Wrap(
-                  spacing: EnvoySpacing.space2,
-                  runSpacing: EnvoySpacing.space2,
-                  children: [
-                    for (final scope in PolicyRuleScopeType.values)
-                      _OptionPill<PolicyRuleScopeType>(
-                        value: scope,
-                        label: switch (scope) {
-                          PolicyRuleScopeType.friend => AppStrings.scopeFriend,
-                          PolicyRuleScopeType.friendGroup =>
-                            AppStrings.scopeFriendGroup,
-                          PolicyRuleScopeType.allFriends =>
-                            AppStrings.scopeAllFriends,
-                        },
-                        selected: _scopeType == scope,
-                        enabled: !_saving && !_offline,
-                        onTap: () => setState(() {
-                          _scopeType = scope;
-                          _editorDirty = true;
-                          if (scope != PolicyRuleScopeType.friend) {
-                            _scopeAccountId = null;
-                          }
-                          if (scope != PolicyRuleScopeType.friendGroup) {
-                            _scopeFriendGroupId = null;
-                          }
-                        }),
-                      ),
-                  ],
-                ),
-              ),
-              if (_scopeType == PolicyRuleScopeType.friend) ...[
-                const SizedBox(height: EnvoySpacing.space2),
-                if (activeFriends.isEmpty)
-                  Text(
-                    AppStrings.noActiveFriendsForPolicy,
-                    style: EnvoyTypography.body.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  )
-                else
-                  DropdownButtonFormField<String>(
-                    key: const ValueKey('policy-scope-friend'),
-                    initialValue: _scopeAccountId,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: AppStrings.policyScopeFriendHint,
-                    ),
-                    items: [
-                      for (final f in activeFriends)
-                        DropdownMenuItem(
-                          value: friendIdOf(f),
-                          child: Text(f.counterpartDisplayName),
-                        ),
-                    ],
-                    onChanged: (_saving || _offline)
-                        ? null
-                        : (value) => setState(() {
-                            _scopeAccountId = value;
-                            _editorDirty = true;
-                            _fieldError = null;
-                          }),
-                  ),
-              ],
-              if (_scopeType == PolicyRuleScopeType.friendGroup) ...[
-                const SizedBox(height: EnvoySpacing.space2),
-                if (groups.isEmpty)
-                  Text(
-                    AppStrings.noFriendGroupsForPolicy,
-                    style: EnvoyTypography.body.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  )
-                else
-                  DropdownButtonFormField<String>(
-                    key: const ValueKey('policy-scope-group'),
-                    initialValue: _scopeFriendGroupId,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: AppStrings.policyScopeGroupHint,
-                    ),
-                    items: [
-                      for (final g in groups)
-                        DropdownMenuItem(value: g.id, child: Text(g.name)),
-                    ],
-                    onChanged: (_saving || _offline)
-                        ? null
-                        : (value) => setState(() {
-                            _scopeFriendGroupId = value;
-                            _editorDirty = true;
-                            _fieldError = null;
-                          }),
-                  ),
-              ],
-              const SizedBox(height: EnvoySpacing.space3),
-              Text(
-                AppStrings.policyEffectLegend,
-                style: EnvoyTypography.label.copyWith(color: colors.onSurface),
-              ),
-              RadioGroup<PolicyRuleEffect>(
-                groupValue: _effect,
-                onChanged: (value) {
-                  if (value == null || _saving || _offline) return;
-                  setState(() {
-                    _effect = value;
-                    _editorDirty = true;
-                  });
-                },
-                child: Wrap(
-                  spacing: EnvoySpacing.space2,
-                  runSpacing: EnvoySpacing.space2,
-                  children: [
-                    for (final effect in PolicyRuleEffect.values)
-                      _OptionPill<PolicyRuleEffect>(
-                        value: effect,
-                        label: _effectLabel(effect),
-                        selected: _effect == effect,
-                        enabled: !_saving && !_offline,
-                        onTap: () => setState(() {
-                          _effect = effect;
-                          _editorDirty = true;
-                        }),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: EnvoySpacing.space2),
-              Text(
-                AppStrings.narrowerScopeWinsNote,
-                style: EnvoyTypography.caption.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-              if (_editingRuleId != null)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: EnvoyButton(
-                    variant: EnvoyButtonVariant.tertiary,
-                    label: AppStrings.cancelEditGroup,
-                    onPressed: (_saving || _offline) ? null : _resetEditor,
-                  ),
-                ),
             ],
           ),
-        ),
-      ],
+          const SizedBox(height: EnvoySpacing.space3),
+          Text(
+            AppStrings.policyCategoryLegend,
+            style: EnvoyTypography.label.copyWith(color: colors.onSurface),
+          ),
+          RadioGroup<PolicyRuleActionCategory>(
+            groupValue: _category,
+            onChanged: (value) {
+              if (value == null || _saving || _offline) return;
+              setState(() {
+                _category = value;
+                _editorDirty = true;
+              });
+            },
+            child: Wrap(
+              spacing: EnvoySpacing.space2,
+              runSpacing: EnvoySpacing.space2,
+              children: [
+                for (final category in PolicyRuleActionCategory.values)
+                  _OptionPill<PolicyRuleActionCategory>(
+                    value: category,
+                    label: _categoryLabel(category),
+                    selected: _category == category,
+                    enabled: !_saving && !_offline,
+                    onTap: () => setState(() {
+                      _category = category;
+                      _editorDirty = true;
+                    }),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: EnvoySpacing.space2),
+          Text(
+            AppStrings.policyScopeLegend,
+            style: EnvoyTypography.label.copyWith(color: colors.onSurface),
+          ),
+          RadioGroup<PolicyRuleScopeType>(
+            groupValue: _scopeType,
+            onChanged: (value) {
+              if (value == null || _saving || _offline) return;
+              setState(() {
+                _scopeType = value;
+                _editorDirty = true;
+                if (value != PolicyRuleScopeType.friend) {
+                  _scopeAccountId = null;
+                }
+                if (value != PolicyRuleScopeType.friendGroup) {
+                  _scopeFriendGroupId = null;
+                }
+              });
+            },
+            child: Wrap(
+              spacing: EnvoySpacing.space2,
+              runSpacing: EnvoySpacing.space2,
+              children: [
+                for (final scope in PolicyRuleScopeType.values)
+                  _OptionPill<PolicyRuleScopeType>(
+                    value: scope,
+                    label: switch (scope) {
+                      PolicyRuleScopeType.friend => AppStrings.scopeFriend,
+                      PolicyRuleScopeType.friendGroup =>
+                        AppStrings.scopeFriendGroup,
+                      PolicyRuleScopeType.allFriends =>
+                        AppStrings.scopeAllFriends,
+                    },
+                    selected: _scopeType == scope,
+                    enabled: !_saving && !_offline,
+                    onTap: () => setState(() {
+                      _scopeType = scope;
+                      _editorDirty = true;
+                      if (scope != PolicyRuleScopeType.friend) {
+                        _scopeAccountId = null;
+                      }
+                      if (scope != PolicyRuleScopeType.friendGroup) {
+                        _scopeFriendGroupId = null;
+                      }
+                    }),
+                  ),
+              ],
+            ),
+          ),
+          if (_scopeType == PolicyRuleScopeType.friend) ...[
+            const SizedBox(height: EnvoySpacing.space2),
+            if (activeFriends.isEmpty)
+              Text(
+                AppStrings.noActiveFriendsForPolicy,
+                style: EnvoyTypography.body.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              )
+            else
+              DropdownButtonFormField<String>(
+                key: const ValueKey('policy-scope-friend'),
+                initialValue: _scopeAccountId,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: AppStrings.policyScopeFriendHint,
+                ),
+                items: [
+                  for (final f in activeFriends)
+                    DropdownMenuItem(
+                      value: friendIdOf(f),
+                      child: Text(f.counterpartDisplayName),
+                    ),
+                ],
+                onChanged: (_saving || _offline)
+                    ? null
+                    : (value) => setState(() {
+                        _scopeAccountId = value;
+                        _editorDirty = true;
+                        _fieldError = null;
+                      }),
+              ),
+          ],
+          if (_scopeType == PolicyRuleScopeType.friendGroup) ...[
+            const SizedBox(height: EnvoySpacing.space2),
+            if (groups.isEmpty)
+              Text(
+                AppStrings.noFriendGroupsForPolicy,
+                style: EnvoyTypography.body.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              )
+            else
+              DropdownButtonFormField<String>(
+                key: const ValueKey('policy-scope-group'),
+                initialValue: _scopeFriendGroupId,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: AppStrings.policyScopeGroupHint,
+                ),
+                items: [
+                  for (final g in groups)
+                    DropdownMenuItem(value: g.id, child: Text(g.name)),
+                ],
+                onChanged: (_saving || _offline)
+                    ? null
+                    : (value) => setState(() {
+                        _scopeFriendGroupId = value;
+                        _editorDirty = true;
+                        _fieldError = null;
+                      }),
+              ),
+          ],
+          const SizedBox(height: EnvoySpacing.space3),
+          Text(
+            AppStrings.policyEffectLegend,
+            style: EnvoyTypography.label.copyWith(color: colors.onSurface),
+          ),
+          RadioGroup<PolicyRuleEffect>(
+            groupValue: _effect,
+            onChanged: (value) {
+              if (value == null || _saving || _offline) return;
+              setState(() {
+                _effect = value;
+                _editorDirty = true;
+              });
+            },
+            child: Wrap(
+              spacing: EnvoySpacing.space2,
+              runSpacing: EnvoySpacing.space2,
+              children: [
+                for (final effect in PolicyRuleEffect.values)
+                  _OptionPill<PolicyRuleEffect>(
+                    value: effect,
+                    label: _effectLabel(effect),
+                    selected: _effect == effect,
+                    enabled: !_saving && !_offline,
+                    onTap: () => setState(() {
+                      _effect = effect;
+                      _editorDirty = true;
+                    }),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: EnvoySpacing.space2),
+          Text(
+            AppStrings.narrowerScopeWinsNote,
+            style: EnvoyTypography.caption.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -968,75 +984,66 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
       autocorrect: false,
       hintText: AppStrings.currencyHint,
     );
-    return EnvoyCard(
-      borderColor: colors.outline,
-      borderOpacity: EnvoyOpacity.borderStrong,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            AppStrings.limitsAndResponseHeading,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: EnvoySpacing.space4),
-          Text(
-            AppStrings.spendLimitHeading,
-            style: EnvoyTypography.label.copyWith(color: colors.onSurface),
-          ),
-          const SizedBox(height: EnvoySpacing.space2),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth < EnvoySizes.motionPanelMaxWidth) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    amountField,
-                    const SizedBox(height: EnvoySpacing.space3),
-                    currencyField,
-                  ],
-                );
-              }
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          AppStrings.limitsAndResponseHeading,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: EnvoySpacing.space4),
+        Text(
+          AppStrings.spendLimitHeading,
+          style: EnvoyTypography.label.copyWith(color: colors.onSurface),
+        ),
+        const SizedBox(height: EnvoySpacing.space2),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth < EnvoySizes.motionPanelMaxWidth) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(flex: 2, child: amountField),
-                  const SizedBox(width: EnvoySpacing.space3),
-                  Expanded(child: currencyField),
+                  amountField,
+                  const SizedBox(height: EnvoySpacing.space3),
+                  currencyField,
                 ],
               );
-            },
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 2, child: amountField),
+                const SizedBox(width: EnvoySpacing.space3),
+                Expanded(child: currencyField),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: EnvoySpacing.space2),
+        Text(
+          AppStrings.spendLimitHint,
+          style: EnvoyTypography.caption.copyWith(
+            color: colors.onSurfaceVariant,
           ),
-          const SizedBox(height: EnvoySpacing.space2),
-          Text(
-            AppStrings.spendLimitHint,
-            style: EnvoyTypography.caption.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
+        ),
+        const SizedBox(height: EnvoySpacing.space4),
+        EnvoyInputField(
+          label: AppStrings.responseDesignLabel,
+          fieldKey: const ValueKey('response-design'),
+          controller: _responseDesign,
+          enabled: !_saving && !_offline,
+          autocorrect: false,
+          hintText: AppStrings.responseDesignHint,
+          maxLines: 3,
+        ),
+        const SizedBox(height: EnvoySpacing.space2),
+        Text(
+          AppStrings.responseDesignNote,
+          style: EnvoyTypography.caption.copyWith(
+            color: colors.onSurfaceVariant,
           ),
-          const SizedBox(height: EnvoySpacing.space4),
-          Text(
-            AppStrings.responseDesignHeading,
-            style: EnvoyTypography.label.copyWith(color: colors.onSurface),
-          ),
-          const SizedBox(height: EnvoySpacing.space2),
-          EnvoyInputField(
-            label: AppStrings.responseDesignLabel,
-            fieldKey: const ValueKey('response-design'),
-            controller: _responseDesign,
-            enabled: !_saving && !_offline,
-            autocorrect: false,
-            hintText: AppStrings.responseDesignHint,
-            maxLines: 3,
-          ),
-          const SizedBox(height: EnvoySpacing.space2),
-          Text(
-            AppStrings.responseDesignNote,
-            style: EnvoyTypography.caption.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -1061,196 +1068,190 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
           ),
         };
 
-    return EnvoyCard(
-      borderColor: colors.outline,
-      borderOpacity: EnvoyOpacity.borderStrong,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Text(
-                  AppStrings.connectedAccountsHeading,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-              ),
-              const SizedBox(width: EnvoySpacing.space2),
-              Text(
-                AppStrings.connectedAccountsCaption,
-                style: EnvoyTypography.caption.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          AppStrings.connectedAccountsHeading,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: EnvoySpacing.space2),
+        Text(
+          AppStrings.connectedAccountsBody,
+          style: EnvoyTypography.caption.copyWith(
+            color: colors.onSurfaceVariant,
           ),
-          const SizedBox(height: EnvoySpacing.space3),
+        ),
+        const SizedBox(height: EnvoySpacing.space4),
+        if (data.connectedAccounts.isEmpty) ...[
           Text(
-            AppStrings.connectedAccountsBody,
-            style: EnvoyTypography.caption.copyWith(
+            AppStrings.noConnectedAccounts,
+            style: EnvoyTypography.body.copyWith(
               color: colors.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: EnvoySpacing.space4),
-          if (data.connectedAccounts.isEmpty)
-            Text(
-              AppStrings.noConnectedAccounts,
-              style: EnvoyTypography.body.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            )
-          else
-            for (final account in data.connectedAccounts) ...[
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(EnvoyRadii.sm),
-                  border: Border.all(
-                    color: colors.outline.withValues(
-                      alpha: EnvoyOpacity.borderStrong,
-                    ),
-                    width: EnvoyStroke.hairline,
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(EnvoySpacing.space3),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              providerLabel(account.provider),
-                              style: EnvoyTypography.label.copyWith(
-                                color: colors.onSurface,
-                              ),
-                            ),
-                            const SizedBox(height: EnvoySpacing.space1),
-                            Text(
-                              AppStrings.connectedAccountCaption(
-                                account.providerAccountLabel,
-                                statusPill(account.status).$1,
-                              ),
-                              style: EnvoyTypography.caption.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (account.status ==
-                          ConnectedAccountStatus.connected) ...[
-                        const SizedBox(width: EnvoySpacing.space2),
-                        OutlinedButton(
-                          onPressed:
-                              (_disconnectBusyId == account.id || _offline)
-                              ? null
-                              : () => _disconnect(account),
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: colors.surfaceVariant,
-                            foregroundColor: colors.danger,
-                            side: BorderSide(
-                              color: colors.outline,
-                              width: EnvoyStroke.hairline,
-                            ),
-                            minimumSize: const Size(
-                              EnvoySpacing.controlTouchMin,
-                              EnvoySpacing.controlTouchMin,
-                            ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: EnvoySpacing.space3,
-                              vertical: EnvoySpacing.space1,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                EnvoyRadii.sm,
-                              ),
-                            ),
-                            textStyle: EnvoyTypography.caption,
-                          ),
-                          child: Text(
-                            _disconnectBusyId == account.id
-                                ? AppStrings.sheetBusy
-                                : AppStrings.disconnectAccountAction,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: EnvoySpacing.space2),
-            ],
-          if (_disconnectError != null) ...[
-            EnvoyFeedbackStrip(
-              kind: EnvoyFeedbackKind.error,
-              message: _disconnectError!,
+        ] else ...[
+          for (var i = 0; i < data.connectedAccounts.length; i++) ...[
+            _connectedAccountRow(
+              data.connectedAccounts[i],
+              colors,
+              providerLabel,
+              statusPill,
             ),
-            const SizedBox(height: EnvoySpacing.space3),
+            if (i < data.connectedAccounts.length - 1)
+              const SizedBox(height: EnvoySpacing.space2),
           ],
-          Text(
-            AppStrings.providerChoiceLegend,
-            style: EnvoyTypography.label.copyWith(color: colors.onSurface),
+          const SizedBox(height: EnvoySpacing.space4),
+        ],
+        if (_disconnectError != null) ...[
+          EnvoyFeedbackStrip(
+            kind: EnvoyFeedbackKind.error,
+            message: _disconnectError!,
           ),
-          const SizedBox(height: EnvoySpacing.space2),
-          RadioGroup<ConnectedAccountProvider>(
-            groupValue: _provider,
-            onChanged: (value) {
-              if (value == null || _connecting || _offline) return;
-              setState(() => _provider = value);
-            },
-            child: Row(
-              children: [
-                for (final provider in ConnectedAccountProvider.values) ...[
-                  if (provider != ConnectedAccountProvider.values.first)
-                    const SizedBox(width: EnvoySpacing.space2),
-                  Expanded(
-                    child: _OptionPill<ConnectedAccountProvider>(
-                      value: provider,
-                      label: providerLabel(provider),
-                      selected: _provider == provider,
-                      enabled: !_connecting && !_offline,
-                      onTap: () => setState(() => _provider = provider),
+          const SizedBox(height: EnvoySpacing.space3),
+        ],
+        Text(
+          AppStrings.providerChoiceLegend,
+          style: EnvoyTypography.label.copyWith(color: colors.onSurface),
+        ),
+        const SizedBox(height: EnvoySpacing.space2),
+        RadioGroup<ConnectedAccountProvider>(
+          groupValue: _provider,
+          onChanged: (value) {
+            if (value == null || _connecting || _offline) return;
+            setState(() => _provider = value);
+          },
+          child: Row(
+            children: [
+              for (final provider in ConnectedAccountProvider.values) ...[
+                if (provider != ConnectedAccountProvider.values.first)
+                  const SizedBox(width: EnvoySpacing.space2),
+                Expanded(
+                  child: _OptionPill<ConnectedAccountProvider>(
+                    value: provider,
+                    label: providerLabel(provider),
+                    selected: _provider == provider,
+                    enabled: !_connecting && !_offline,
+                    onTap: () => setState(() => _provider = provider),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: EnvoySpacing.space3),
+        EnvoyInputField(
+          label: AppStrings.authCodeLabel,
+          fieldKey: const ValueKey('connected-auth-code'),
+          controller: _authCode,
+          enabled: !_connecting && !_offline,
+          autocorrect: false,
+          hintText: AppStrings.authCodeHint,
+          errorText: _connectFieldError,
+          maxLines: 2,
+        ),
+        const SizedBox(height: EnvoySpacing.space3),
+        EnvoyButton(
+          variant: EnvoyButtonVariant.secondary,
+          label: _connecting
+              ? AppStrings.connectingAccount
+              : AppStrings.connectAccountAction,
+          expand: true,
+          loading: _connecting,
+          onPressed: (_connecting || _offline) ? null : _connect,
+        ),
+        if (_connectError != null) ...[
+          const SizedBox(height: EnvoySpacing.space3),
+          EnvoyFeedbackStrip(
+            kind: EnvoyFeedbackKind.error,
+            message: _connectError!,
+            onRetry: _connecting ? null : _connect,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _connectedAccountRow(
+    ListConnectedAccountsResponseItem account,
+    EnvoyColors colors,
+    String Function(ConnectedAccountProvider) providerLabel,
+    (String, EnvoyPillTone) Function(ConnectedAccountStatus) statusPill,
+  ) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(EnvoyRadii.sm),
+        border: Border.all(
+          color: colors.outline.withValues(alpha: EnvoyOpacity.borderStrong),
+          width: EnvoyStroke.hairline,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(EnvoySpacing.space3),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    providerLabel(account.provider),
+                    style: EnvoyTypography.label.copyWith(
+                      color: colors.onSurface,
                     ),
+                  ),
+                  const SizedBox(height: EnvoySpacing.space1),
+                  Text(
+                    AppStrings.connectedAccountCaption(
+                      account.providerAccountLabel,
+                      statusPill(account.status).$1,
+                    ),
+                    style: EnvoyTypography.caption.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: EnvoySpacing.space3),
-          EnvoyInputField(
-            label: AppStrings.authCodeLabel,
-            fieldKey: const ValueKey('connected-auth-code'),
-            controller: _authCode,
-            enabled: !_connecting && !_offline,
-            autocorrect: false,
-            hintText: AppStrings.authCodeHint,
-            errorText: _connectFieldError,
-            maxLines: 2,
-          ),
-          const SizedBox(height: EnvoySpacing.space3),
-          EnvoyButton(
-            variant: EnvoyButtonVariant.secondary,
-            label: _connecting
-                ? AppStrings.connectingAccount
-                : AppStrings.connectAccountAction,
-            expand: true,
-            loading: _connecting,
-            onPressed: (_connecting || _offline) ? null : _connect,
-          ),
-          if (_connectError != null) ...[
-            const SizedBox(height: EnvoySpacing.space3),
-            EnvoyFeedbackStrip(
-              kind: EnvoyFeedbackKind.error,
-              message: _connectError!,
-              onRetry: _connecting ? null : _connect,
-            ),
+            if (account.status == ConnectedAccountStatus.connected) ...[
+              const SizedBox(width: EnvoySpacing.space2),
+              OutlinedButton(
+                onPressed: (_disconnectBusyId == account.id || _offline)
+                    ? null
+                    : () => _disconnect(account),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: colors.surfaceVariant,
+                  foregroundColor: colors.danger,
+                  side: BorderSide(
+                    color: colors.outline,
+                    width: EnvoyStroke.hairline,
+                  ),
+                  minimumSize: const Size(
+                    EnvoySpacing.controlTouchMin,
+                    EnvoySpacing.controlTouchMin,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: EnvoySpacing.space3,
+                    vertical: EnvoySpacing.space1,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(EnvoyRadii.sm),
+                  ),
+                  textStyle: EnvoyTypography.caption,
+                ),
+                child: Text(
+                  _disconnectBusyId == account.id
+                      ? AppStrings.sheetBusy
+                      : AppStrings.disconnectAccountAction,
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
