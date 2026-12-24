@@ -366,14 +366,10 @@ abstract final class AppStrings {
   static const String approvalRequestedLabel = 'Requested';
   static String pendingCount(int count) =>
       count == 1 ? '1 pending' : '$count pending';
-  static String approvalCounterpartyLine(String counterparty) =>
-      'Counterparty: $counterparty';
-  static String approvalRequestedByLine(String date) =>
-      'Requested by $yourPersonalAgent · $date';
+  static String approvalRequestedLine(String date) => 'Requested $date';
   static const String approvalsEmptyHeading = 'No pending approvals';
   static const String approvalsEmptyBody =
-      'High-risk actions appear here before they proceed, so you '
-      'can approve or deny the exact action first.';
+      'New requests will wait here for your decision.';
 
   // 09 Action Log (/action-log) — Visual Focus: Action log entries
   // with outcome and undo state
@@ -718,8 +714,7 @@ abstract final class AppStrings {
   static const String denyAction = 'Deny';
   static const String approvalSheetHeading = 'Approval request';
   static const String approvalSheetBody =
-      'Approving allows only this exact action. Denying stops '
-      'it. Pending never turns into approval on its own.';
+      'Your decision applies to this exact action.';
   static const String decidingAction = 'Recording…';
   static const String decisionSavedApproved =
       'Approved. Only this exact action may proceed.';

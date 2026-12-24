@@ -68,6 +68,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('each request card has one open affordance', (tester) async {
+    final api = _seeded();
+    await _pump(tester, api);
+
+    // The list already states pending at header level, so cards do not
+    // repeat a status pill and do not add a second open button beside the
+    // tappable card.
+    expect(find.text(AppStrings.pendingApprovalPill), findsNothing);
+    expect(
+      find.widgetWithText(EnvoyButton, AppStrings.openApprovalRequestAction),
+      findsNothing,
+    );
+    expect(find.text('Counterparty: Riverside Hall'), findsNothing);
+    expect(find.textContaining('Requested by'), findsNothing);
+
+    await tester.tap(find.text('Book Riverside Hall for Saturday'));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.approvalSheetHeading), findsOneWidget);
+    expect(find.text(AppStrings.approvalSheetBody), findsOneWidget);
+  });
+
   testWidgets('sheet shows the exact action; deny records C-043', (
     tester,
   ) async {

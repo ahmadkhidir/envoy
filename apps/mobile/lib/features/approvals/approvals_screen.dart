@@ -661,91 +661,75 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
     final amount = request.amountMinor == null
         ? null
         : AppStrings.formatAmount(request.amountMinor!, request.amountCurrency);
+    // One affordance per card: the whole card opens the request, with a
+    // trailing chevron as the indicator (no duplicate action button).
     return EnvoyCard(
       variant: EnvoyCardVariant.interactive,
       onTap: _offline ? null : () => _openRequest(request),
       semanticLabel: AppStrings.openApprovalRequestAction,
       borderColor: colors.outline,
       borderOpacity: EnvoyOpacity.borderStrong,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final pill = const EnvoyPill(
-                label: AppStrings.pendingApprovalPill,
-                tone: EnvoyPillTone.warning,
-                icon: Icons.hourglass_top,
-              );
-              final title = Text(
-                request.actionSummary,
-                style: EnvoyTypography.heading.copyWith(
-                  color: colors.onSurface,
-                ),
-              );
-              final amountText = amount == null
-                  ? null
-                  : Text(
-                      amount,
-                      style: EnvoyTypography.heading.copyWith(
-                        color: colors.onSurface,
-                      ),
-                    );
-              if (constraints.maxWidth < EnvoySizes.motionPanelMaxWidth) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(children: [pill, const Spacer(), ?amountText]),
-                    const SizedBox(height: EnvoySpacing.space2),
-                    title,
-                  ],
-                );
-              }
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Align(alignment: Alignment.centerLeft, child: pill),
-                        const SizedBox(height: EnvoySpacing.space2),
-                        title,
-                      ],
-                    ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  request.actionSummary,
+                  style: EnvoyTypography.heading.copyWith(
+                    color: colors.onSurface,
                   ),
-                  const SizedBox(width: EnvoySpacing.space2),
-                  ?amountText,
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: EnvoySpacing.space2),
-          Text(
-            AppStrings.approvalCounterpartyLine(request.counterpartyLabel),
-            style: EnvoyTypography.body.copyWith(
-              color: colors.onSurfaceVariant,
+                ),
+                const SizedBox(height: EnvoySpacing.space2),
+                Text(
+                  request.counterpartyLabel,
+                  style: EnvoyTypography.body.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: EnvoySpacing.space1),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _requestKind(request),
+                        style: EnvoyTypography.caption.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    if (amount != null) ...[
+                      const SizedBox(width: EnvoySpacing.space2),
+                      Flexible(
+                        child: Text(
+                          amount,
+                          textAlign: TextAlign.end,
+                          style: EnvoyTypography.label.copyWith(
+                            color: colors.onSurface,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: EnvoySpacing.space1),
+                Text(
+                  AppStrings.approvalRequestedLine(date),
+                  style: EnvoyTypography.caption.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: EnvoySpacing.space1),
-          Text(
-            _requestKind(request),
-            style: EnvoyTypography.caption.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: EnvoySpacing.space1),
-          Text(
-            AppStrings.approvalRequestedByLine(date),
-            style: EnvoyTypography.caption.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: EnvoySpacing.space3),
-          EnvoyButton(
-            label: AppStrings.openApprovalRequestAction,
-            expand: true,
-            onPressed: _offline ? null : () => _openRequest(request),
+          const SizedBox(width: EnvoySpacing.space2),
+          Icon(
+            Icons.chevron_right,
+            size: EnvoySpacing.iconSm,
+            color: colors.onSurfaceVariant,
           ),
         ],
       ),
