@@ -9,6 +9,10 @@ import {
 } from "./auth-service.js";
 import { createConfirmedMemoryService } from "./confirmed-memory-service.js";
 import { createFriendGroupService } from "./friend-group-service.js";
+import {
+  createFriendThreadService,
+  type FriendThreadNegotiationSubmitter,
+} from "./friend-thread-service.js";
 import { createFriendshipService } from "./friendship-service.js";
 import {
   createOwnerSessionService,
@@ -34,6 +38,7 @@ export interface CoreService {
   accounts: ReturnType<typeof createAccountService>;
   friendships: ReturnType<typeof createFriendshipService>;
   friendGroups: ReturnType<typeof createFriendGroupService>;
+  friendThreads: ReturnType<typeof createFriendThreadService>;
   safety: ReturnType<typeof createSafetyService>;
   ownerSessions: ReturnType<typeof createOwnerSessionService>;
   policyControls: ReturnType<typeof createPolicyControlsService>;
@@ -50,6 +55,8 @@ export interface CreateCoreServiceOptions {
   createId?: () => string;
   /** Queued owner-session turn submission (C-021 async path). */
   submitSessionTurn?: SessionTurnSubmitter;
+  /** Queued friend-thread negotiation step submission (FEAT-005). */
+  submitFriendThreadNegotiation?: FriendThreadNegotiationSubmitter;
   /** Session-scoped retrieval; defaults to the store-backed retrieval. */
   retrieval?: Retrieval;
 }
@@ -77,6 +84,9 @@ export function createCoreService(
     accounts: createAccountService(deps),
     friendships: createFriendshipService(deps),
     friendGroups: createFriendGroupService(deps),
+    friendThreads: createFriendThreadService(deps, {
+      submitNegotiation: options.submitFriendThreadNegotiation,
+    }),
     safety: createSafetyService(deps),
     ownerSessions: createOwnerSessionService(deps, {
       submitSessionTurn: options.submitSessionTurn,

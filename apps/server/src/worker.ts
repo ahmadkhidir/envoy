@@ -7,6 +7,7 @@ import {
   type ModelGateway,
 } from "./model-gateway/model-gateway.js";
 import { createDrizzleModelUsageRecorder } from "./model-gateway/usage-recorder.js";
+import { createFriendThreadNegotiationProcessor } from "./modules/orchestrator/friend-thread-negotiation.js";
 import { createSessionTurnProcessor } from "./modules/orchestrator/session-turn.js";
 import { createRetrieval } from "./modules/retrieval/retrieval.js";
 import {
@@ -18,12 +19,15 @@ import {
 } from "./shared/env.js";
 import { createLogger, type Logger } from "./shared/logger.js";
 import {
+  registerFriendThreadNegotiationHandler,
   registerOwnerSessionTurnHandler,
   registerPingHandler,
   startPingBoss,
   stopPingBoss,
+  FRIEND_THREAD_NEGOTIATION_QUEUE,
   OWNER_SESSION_TURN_QUEUE,
   PING_QUEUE,
+  type FriendThreadNegotiationHandler,
   type OwnerSessionTurnHandler,
   type PingHandlerHook,
 } from "./shared/queue.js";
@@ -46,6 +50,7 @@ export async function startWorker(options: {
   logger: Logger;
   onPing?: PingHandlerHook;
   onOwnerSessionTurn?: OwnerSessionTurnHandler;
+  onFriendThreadNegotiation?: FriendThreadNegotiationHandler;
 }): Promise<StartedWorker> {
   const boss = await startPingBoss(options.databaseUrl);
   await registerPingHandler(boss, options.logger, options.onPing);
@@ -56,8 +61,19 @@ export async function startWorker(options: {
       options.onOwnerSessionTurn,
     );
   }
+  if (options.onFriendThreadNegotiation) {
+    await registerFriendThreadNegotiationHandler(
+      boss,
+      options.logger,
+      options.onFriendThreadNegotiation,
+    );
+  }
   options.logger.info(
-    { queue: PING_QUEUE, sessionTurnQueue: OWNER_SESSION_TURN_QUEUE },
+    {
+      queue: PING_QUEUE,
+      sessionTurnQueue: OWNER_SESSION_TURN_QUEUE,
+      negotiationQueue: FRIEND_THREAD_NEGOTIATION_QUEUE,
+    },
     "worker ready",
   );
   return {
@@ -99,11 +115,19 @@ export async function main(): Promise<void> {
     telemetryLogger: logger,
     logger,
   });
+  const negotiationProcessor = createFriendThreadNegotiationProcessor({
+    store,
+    gateway,
+    telemetryLogger: logger,
+    logger,
+  });
   const worker = await startWorker({
     databaseUrl,
     logger,
     onOwnerSessionTurn: async (data) =>
       processor.processOwnerSessionTurn(data),
+    onFriendThreadNegotiation: async (data) =>
+      negotiationProcessor.processFriendThreadNegotiation(data),
   });
 
   const shutdown = async (signal: string): Promise<void> => {

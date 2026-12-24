@@ -127,6 +127,62 @@ const approvalDecisionBody = {
   },
 } as const;
 
+const friendThreadCreateBody = {
+  type: "object",
+  additionalProperties: false,
+  required: ["ownerSessionId", "purpose", "participantAccountIds"],
+  properties: {
+    ownerSessionId: { type: "string" },
+    purpose: { type: "string", maxLength: 500 },
+    participantAccountIds: {
+      type: "array",
+      items: { type: "string" },
+    },
+  },
+} as const;
+
+const joiningDecisionBody = {
+  type: "object",
+  additionalProperties: false,
+  required: ["joiningStatus"],
+  properties: {
+    joiningStatus: {
+      type: "string",
+      enum: ["invited", "confirmed", "declined", "left", "blocked"],
+    },
+  },
+} as const;
+
+const threadMessageBody = {
+  type: "object",
+  additionalProperties: false,
+  required: ["body"],
+  properties: {
+    body: { type: "string", maxLength: 10000 },
+  },
+} as const;
+
+const threadControlModeBody = {
+  type: "object",
+  additionalProperties: false,
+  required: ["controlMode"],
+  properties: {
+    controlMode: {
+      type: "string",
+      enum: ["agentActive", "ownerTakeover"],
+    },
+  },
+} as const;
+
+const addThreadParticipantBody = {
+  type: "object",
+  additionalProperties: false,
+  required: ["accountId"],
+  properties: {
+    accountId: { type: "string" },
+  },
+} as const;
+
 /**
  * Core Service HTTP routes for the frozen friendship/account surface
  * (C-001..C-016, C-052) and the Phase 2 owner-control surface
@@ -237,6 +293,28 @@ interface ApprovalListQuery {
 
 interface ApprovalDecisionBody {
   status: string;
+}
+
+interface CreateFriendThreadBody {
+  ownerSessionId: string;
+  purpose: string;
+  participantAccountIds: string[];
+}
+
+interface JoiningDecisionBody {
+  joiningStatus: string;
+}
+
+interface ThreadMessageBody {
+  body: string;
+}
+
+interface ThreadControlModeBody {
+  controlMode: string;
+}
+
+interface AddThreadParticipantBody {
+  accountId: string;
 }
 
 export function registerCoreRoutes<
@@ -633,5 +711,116 @@ export function registerCoreRoutes<
         request.params.approvalRequestId,
         request.body.status,
       ),
+  );
+
+  // Friend threads, joining confirmation, takeover, and participants
+  // (C-023..C-031, FEAT-004, FEAT-005).
+  app.post<{ Body: CreateFriendThreadBody }>(
+    "/friend-threads",
+    { preHandler: requireActor, schema: { body: friendThreadCreateBody } },
+    async (request, reply) => {
+      const created = await core.friendThreads.createFriendThread(
+        request.actor,
+        request.body,
+      );
+      return reply.status(201).send(created);
+    },
+  );
+
+  app.get(
+    "/friend-threads",
+    { preHandler: requireActor },
+    async (request: FastifyRequest) =>
+      core.friendThreads.listFriendThreads(request.actor),
+  );
+
+  app.get<{ Params: { friendThreadId: string } }>(
+    "/friend-threads/:friendThreadId",
+    { preHandler: requireActor },
+    async (request) =>
+      core.friendThreads.getFriendThread(
+        request.actor,
+        request.params.friendThreadId,
+      ),
+  );
+
+  app.get<{ Params: { friendThreadId: string } }>(
+    "/friend-threads/:friendThreadId/participants",
+    { preHandler: requireActor },
+    async (request) =>
+      core.friendThreads.listThreadParticipants(
+        request.actor,
+        request.params.friendThreadId,
+      ),
+  );
+
+  app.get<{ Params: { friendThreadId: string } }>(
+    "/friend-threads/:friendThreadId/messages",
+    { preHandler: requireActor },
+    async (request) =>
+      core.friendThreads.listThreadMessages(
+        request.actor,
+        request.params.friendThreadId,
+      ),
+  );
+
+  app.post<{
+    Params: { friendThreadId: string };
+    Body: JoiningDecisionBody;
+  }>(
+    "/friend-threads/:friendThreadId/joining-decision",
+    { preHandler: requireActor, schema: { body: joiningDecisionBody } },
+    async (request) =>
+      core.friendThreads.recordJoiningDecision(
+        request.actor,
+        request.params.friendThreadId,
+        request.body.joiningStatus,
+      ),
+  );
+
+  app.post<{
+    Params: { friendThreadId: string };
+    Body: ThreadMessageBody;
+  }>(
+    "/friend-threads/:friendThreadId/messages",
+    { preHandler: requireActor, schema: { body: threadMessageBody } },
+    async (request, reply) => {
+      const created = await core.friendThreads.sendThreadMessage(
+        request.actor,
+        request.params.friendThreadId,
+        request.body.body,
+      );
+      return reply.status(201).send(created);
+    },
+  );
+
+  app.patch<{
+    Params: { friendThreadId: string };
+    Body: ThreadControlModeBody;
+  }>(
+    "/friend-threads/:friendThreadId/participants/me/control-mode",
+    { preHandler: requireActor, schema: { body: threadControlModeBody } },
+    async (request) =>
+      core.friendThreads.setControlMode(
+        request.actor,
+        request.params.friendThreadId,
+        request.body.controlMode,
+      ),
+  );
+
+  app.post<{
+    Params: { friendThreadId: string };
+    Body: AddThreadParticipantBody;
+  }>(
+    "/friend-threads/:friendThreadId/participants",
+    { preHandler: requireActor, schema: { body: addThreadParticipantBody } },
+    async (request, reply) => {
+      const created = await core.friendThreads.addThreadParticipant(
+        request.actor,
+        request.params.friendThreadId,
+        request.body.accountId,
+      );
+      return reply.status(201).send(created);
+    },
   );
 }

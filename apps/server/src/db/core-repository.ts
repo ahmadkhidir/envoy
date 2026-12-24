@@ -1,4 +1,14 @@
-import { and, asc, desc, eq, ilike, isNull, or } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  ilike,
+  inArray,
+  isNull,
+  or,
+} from "drizzle-orm";
 import type { Database } from "./client.js";
 import {
   accounts,
@@ -24,6 +34,10 @@ import {
   type CoreStore,
   type FriendshipPatch,
   type RotateSessionResult,
+} from "../modules/core/repository.js";
+import type {
+  ThreadMessageRecord,
+  ThreadParticipantRecord,
 } from "../modules/core/repository.js";
 
 /**
@@ -260,7 +274,7 @@ export function createDrizzleCoreStore(database: Database): CoreStore {
 
     async findFriendThreadById(friendThreadId) {
       const [row] = await db
-        .select({ id: friendThreads.id })
+        .select()
         .from(friendThreads)
         .where(eq(friendThreads.id, friendThreadId))
         .limit(1);
@@ -269,10 +283,7 @@ export function createDrizzleCoreStore(database: Database): CoreStore {
 
     async findThreadMessageById(threadMessageId) {
       const [row] = await db
-        .select({
-          id: threadMessages.id,
-          friendThreadId: threadMessages.friendThreadId,
-        })
+        .select()
         .from(threadMessages)
         .where(eq(threadMessages.id, threadMessageId))
         .limit(1);
@@ -293,6 +304,304 @@ export function createDrizzleCoreStore(database: Database): CoreStore {
       return row !== undefined;
     },
 
+    async insertFriendThreadWithParticipants(thread, participants, audit) {
+      return db.transaction(async (tx) => {
+        await tx.insert(friendThreads).values(thread);
+        if (participants.length > 0) {
+          await tx.insert(threadParticipants).values(participants);
+        }
+        if (audit) await tx.insert(actionLogEntries).values(audit);
+        return thread;
+      });
+    },
+
+    async updateFriendThread(friendThreadId, patch) {
+      const [row] = await db
+        .update(friendThreads)
+        .set({
+          ...(patch.status !== undefined ? { status: patch.status } : {}),
+          ...(patch.negotiationStatus !== undefined
+            ? { negotiationStatus: patch.negotiationStatus }
+            : {}),
+          updatedAt: patch.updatedAt,
+        })
+        .where(eq(friendThreads.id, friendThreadId))
+        .returning();
+      return row ?? null;
+    },
+
+    async updateFriendThreadForParticipant(
+      friendThreadId,
+      accountId,
+      patch,
+    ) {
+      return db.transaction(async (tx) => {
+        const [participant] = await tx
+          .select({ id: threadParticipants.id })
+          .from(threadParticipants)
+          .where(
+            and(
+              eq(threadParticipants.friendThreadId, friendThreadId),
+              eq(threadParticipants.accountId, accountId),
+            ),
+          )
+          .limit(1);
+        if (!participant) return null;
+        const [row] = await tx
+          .update(friendThreads)
+          .set({
+            ...(patch.status !== undefined ? { status: patch.status } : {}),
+            ...(patch.negotiationStatus !== undefined
+              ? { negotiationStatus: patch.negotiationStatus }
+              : {}),
+            updatedAt: patch.updatedAt,
+          })
+          .where(eq(friendThreads.id, friendThreadId))
+          .returning();
+        return row ?? null;
+      });
+    },
+
+    async listFriendThreadsForAccount(accountId) {
+      const rows = await db
+        .select()
+        .from(friendThreads)
+        .innerJoin(
+          threadParticipants,
+          and(
+            eq(threadParticipants.friendThreadId, friendThreads.id),
+            eq(threadParticipants.accountId, accountId),
+            inArray(threadParticipants.joiningStatus, [
+              "invited",
+              "confirmed",
+            ]),
+          ),
+        )
+        .orderBy(asc(friendThreads.createdAt), asc(friendThreads.id));
+      return rows.map((row) => row.friend_threads);
+    },
+
+    async findFriendThreadForAccount(friendThreadId, accountId) {
+      const [row] = await db
+        .select()
+        .from(friendThreads)
+        .innerJoin(
+          threadParticipants,
+          and(
+            eq(threadParticipants.friendThreadId, friendThreads.id),
+            eq(threadParticipants.accountId, accountId),
+          ),
+        )
+        .where(eq(friendThreads.id, friendThreadId))
+        .limit(1);
+      return row?.friend_threads ?? null;
+    },
+
+    async listThreadParticipants(friendThreadId) {
+      return db
+        .select()
+        .from(threadParticipants)
+        .where(eq(threadParticipants.friendThreadId, friendThreadId))
+        .orderBy(
+          asc(threadParticipants.createdAt),
+          asc(threadParticipants.id),
+        );
+    },
+
+    async listThreadParticipantsForAccount(friendThreadId, accountId) {
+      const [actor] = await db
+        .select({ id: threadParticipants.id })
+        .from(threadParticipants)
+        .where(
+          and(
+            eq(threadParticipants.friendThreadId, friendThreadId),
+            eq(threadParticipants.accountId, accountId),
+          ),
+        )
+        .limit(1);
+      if (!actor) return null;
+      return db
+        .select()
+        .from(threadParticipants)
+        .where(eq(threadParticipants.friendThreadId, friendThreadId))
+        .orderBy(
+          asc(threadParticipants.createdAt),
+          asc(threadParticipants.id),
+        );
+    },
+
+    async findThreadParticipantForAccount(friendThreadId, accountId) {
+      const [row] = await db
+        .select()
+        .from(threadParticipants)
+        .where(
+          and(
+            eq(threadParticipants.friendThreadId, friendThreadId),
+            eq(threadParticipants.accountId, accountId),
+          ),
+        )
+        .limit(1);
+      return row ?? null;
+    },
+
+    async insertThreadParticipant(record) {
+      const [row] = await db
+        .insert(threadParticipants)
+        .values(record)
+        .returning();
+      return row as ThreadParticipantRecord;
+    },
+
+    async insertThreadParticipantWithAudit(record, audit, threadPatch) {
+      return db.transaction(async (tx) => {
+        await tx.insert(threadParticipants).values(record);
+        if (threadPatch) {
+          await tx
+            .update(friendThreads)
+            .set({
+              ...(threadPatch.status !== undefined
+                ? { status: threadPatch.status }
+                : {}),
+              ...(threadPatch.negotiationStatus !== undefined
+                ? { negotiationStatus: threadPatch.negotiationStatus }
+                : {}),
+              updatedAt: threadPatch.updatedAt,
+            })
+            .where(eq(friendThreads.id, record.friendThreadId));
+        }
+        await tx.insert(actionLogEntries).values(audit);
+        return record;
+      });
+    },
+
+    async updateThreadParticipantForAccount(
+      friendThreadId,
+      accountId,
+      patch,
+    ) {
+      const [row] = await db
+        .update(threadParticipants)
+        .set({
+          ...(patch.joiningStatus !== undefined
+            ? { joiningStatus: patch.joiningStatus }
+            : {}),
+          ...(patch.controlMode !== undefined
+            ? { controlMode: patch.controlMode }
+            : {}),
+          ...(patch.confirmedAt !== undefined
+            ? { confirmedAt: patch.confirmedAt }
+            : {}),
+          updatedAt: patch.updatedAt,
+        })
+        .where(
+          and(
+            eq(threadParticipants.friendThreadId, friendThreadId),
+            eq(threadParticipants.accountId, accountId),
+          ),
+        )
+        .returning();
+      return row ?? null;
+    },
+
+    async updateThreadParticipantForAccountWithAudit(
+      friendThreadId,
+      accountId,
+      patch,
+      audit,
+      threadPatch,
+    ) {
+      return db.transaction(async (tx) => {
+        const [row] = await tx
+          .update(threadParticipants)
+          .set({
+            ...(patch.joiningStatus !== undefined
+              ? { joiningStatus: patch.joiningStatus }
+              : {}),
+            ...(patch.controlMode !== undefined
+              ? { controlMode: patch.controlMode }
+              : {}),
+            ...(patch.confirmedAt !== undefined
+              ? { confirmedAt: patch.confirmedAt }
+              : {}),
+            updatedAt: patch.updatedAt,
+          })
+          .where(
+            and(
+              eq(threadParticipants.friendThreadId, friendThreadId),
+              eq(threadParticipants.accountId, accountId),
+            ),
+          )
+          .returning();
+        if (!row) return null;
+        if (threadPatch) {
+          await tx
+            .update(friendThreads)
+            .set({
+              ...(threadPatch.status !== undefined
+                ? { status: threadPatch.status }
+                : {}),
+              ...(threadPatch.negotiationStatus !== undefined
+                ? { negotiationStatus: threadPatch.negotiationStatus }
+                : {}),
+              updatedAt: threadPatch.updatedAt,
+            })
+            .where(eq(friendThreads.id, friendThreadId));
+        }
+        if (audit) await tx.insert(actionLogEntries).values(audit);
+        return row as ThreadParticipantRecord;
+      });
+    },
+
+    async listThreadMessages(friendThreadId) {
+      return db
+        .select()
+        .from(threadMessages)
+        .where(eq(threadMessages.friendThreadId, friendThreadId))
+        .orderBy(asc(threadMessages.createdAt), asc(threadMessages.id));
+    },
+
+    async listThreadMessagesForAccount(friendThreadId, accountId) {
+      const [actor] = await db
+        .select()
+        .from(threadParticipants)
+        .where(
+          and(
+            eq(threadParticipants.friendThreadId, friendThreadId),
+            eq(threadParticipants.accountId, accountId),
+          ),
+        )
+        .limit(1);
+      if (!actor) return null;
+      if (actor.confirmedAt === null) return [];
+      return db
+        .select()
+        .from(threadMessages)
+        .where(
+          and(
+            eq(threadMessages.friendThreadId, friendThreadId),
+            gt(threadMessages.createdAt, actor.confirmedAt),
+          ),
+        )
+        .orderBy(asc(threadMessages.createdAt), asc(threadMessages.id));
+    },
+
+    async insertThreadMessage(record) {
+      const [row] = await db
+        .insert(threadMessages)
+        .values(record)
+        .returning();
+      return row as ThreadMessageRecord;
+    },
+
+    async findApprovalRequestById(approvalRequestId) {
+      const [row] = await db
+        .select()
+        .from(approvalRequests)
+        .where(eq(approvalRequests.id, approvalRequestId))
+        .limit(1);
+      return row ?? null;
+    },
+
     async insertSafetyReportWithAudit(report, audit) {
       return db.transaction(async (tx) => {
         await tx.insert(safetyReports).values(report);
@@ -307,6 +616,15 @@ export function createDrizzleCoreStore(database: Database): CoreStore {
         .values(entry)
         .returning();
       return row as typeof entry;
+    },
+
+    async findActionLogEntryById(entryId) {
+      const [row] = await db
+        .select()
+        .from(actionLogEntries)
+        .where(eq(actionLogEntries.id, entryId))
+        .limit(1);
+      return row ?? null;
     },
 
     async insertAuthSession(record) {

@@ -200,6 +200,65 @@ export interface ApprovalRequestRecord {
   createdAt: Date;
 }
 
+export type FriendThreadStatus = "pending" | "active" | "closed";
+export type NegotiationStatus =
+  | "proposed"
+  | "confirmed"
+  | "needsApproval"
+  | "blocked";
+export type JoiningStatus =
+  | "invited"
+  | "confirmed"
+  | "declined"
+  | "left"
+  | "blocked";
+export type ControlMode = "agentActive" | "ownerTakeover";
+export type ThreadMessageSenderKind = "owner" | "personalAgent";
+
+export interface FriendThreadRecord {
+  id: string;
+  purpose: string;
+  status: FriendThreadStatus;
+  negotiationStatus: NegotiationStatus;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ThreadParticipantRecord {
+  id: string;
+  friendThreadId: string;
+  accountId: string;
+  personalAgentId: string;
+  joiningStatus: JoiningStatus;
+  controlMode: ControlMode;
+  confirmedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ThreadMessageRecord {
+  id: string;
+  friendThreadId: string;
+  senderKind: ThreadMessageSenderKind;
+  senderAccountId: string;
+  senderPersonalAgentId: string | null;
+  body: string;
+  createdAt: Date;
+}
+
+export interface FriendThreadPatch {
+  status?: FriendThreadStatus;
+  negotiationStatus?: NegotiationStatus;
+  updatedAt: Date;
+}
+
+export interface ThreadParticipantPatch {
+  joiningStatus?: JoiningStatus;
+  controlMode?: ControlMode;
+  confirmedAt?: Date | null;
+  updatedAt: Date;
+}
+
 export interface AuthSessionRecord {
   id: string;
   accountId: string;
@@ -337,14 +396,77 @@ export interface CoreStore {
 
   findFriendThreadById(
     friendThreadId: string,
-  ): Promise<{ id: string } | null>;
+  ): Promise<FriendThreadRecord | null>;
   findThreadMessageById(
     threadMessageId: string,
-  ): Promise<{ id: string; friendThreadId: string } | null>;
+  ): Promise<ThreadMessageRecord | null>;
   isThreadParticipant(
     friendThreadId: string,
     accountId: string,
   ): Promise<boolean>;
+
+  // Friend threads, joining, and negotiation state (FEAT-004/FEAT-005,
+  // C-023..C-031). Owner routes read through participant-scoped predicates;
+  // the worker reads one thread for its queued negotiation step.
+  insertFriendThreadWithParticipants(
+    thread: FriendThreadRecord,
+    participants: ThreadParticipantRecord[],
+    audit?: ActionLogRecord,
+  ): Promise<FriendThreadRecord>;
+  updateFriendThread(
+    friendThreadId: string,
+    patch: FriendThreadPatch,
+  ): Promise<FriendThreadRecord | null>;
+  updateFriendThreadForParticipant(
+    friendThreadId: string,
+    accountId: string,
+    patch: FriendThreadPatch,
+  ): Promise<FriendThreadRecord | null>;
+  listFriendThreadsForAccount(
+    accountId: string,
+  ): Promise<FriendThreadRecord[]>;
+  findFriendThreadForAccount(
+    friendThreadId: string,
+    accountId: string,
+  ): Promise<FriendThreadRecord | null>;
+  listThreadParticipants(friendThreadId: string): Promise<ThreadParticipantRecord[]>;
+  listThreadParticipantsForAccount(
+    friendThreadId: string,
+    accountId: string,
+  ): Promise<ThreadParticipantRecord[] | null>;
+  findThreadParticipantForAccount(
+    friendThreadId: string,
+    accountId: string,
+  ): Promise<ThreadParticipantRecord | null>;
+  insertThreadParticipant(
+    record: ThreadParticipantRecord,
+  ): Promise<ThreadParticipantRecord>;
+  insertThreadParticipantWithAudit(
+    record: ThreadParticipantRecord,
+    audit: ActionLogRecord,
+    threadPatch?: FriendThreadPatch,
+  ): Promise<ThreadParticipantRecord>;
+  updateThreadParticipantForAccount(
+    friendThreadId: string,
+    accountId: string,
+    patch: ThreadParticipantPatch,
+  ): Promise<ThreadParticipantRecord | null>;
+  updateThreadParticipantForAccountWithAudit(
+    friendThreadId: string,
+    accountId: string,
+    patch: ThreadParticipantPatch,
+    audit: ActionLogRecord | null,
+    threadPatch?: FriendThreadPatch,
+  ): Promise<ThreadParticipantRecord | null>;
+  listThreadMessages(friendThreadId: string): Promise<ThreadMessageRecord[]>;
+  listThreadMessagesForAccount(
+    friendThreadId: string,
+    accountId: string,
+  ): Promise<ThreadMessageRecord[] | null>;
+  insertThreadMessage(
+    record: ThreadMessageRecord,
+  ): Promise<ThreadMessageRecord>;
+  findApprovalRequestById(approvalRequestId: string): Promise<ApprovalRequestRecord | null>;
 
   /** Report and its append-only audit entry land in one transaction. */
   insertSafetyReportWithAudit(
@@ -353,6 +475,8 @@ export interface CoreStore {
   ): Promise<SafetyReportRecord>;
   /** Append-only (NFR-019): this seam exposes no update or delete path. */
   appendActionLogEntry(entry: ActionLogRecord): Promise<ActionLogRecord>;
+  /** Worker idempotency lookup by deterministic step entry id. */
+  findActionLogEntryById(entryId: string): Promise<ActionLogRecord | null>;
 
   insertAuthSession(record: AuthSessionRecord): Promise<AuthSessionRecord>;
   findAuthSessionByAccessTokenHash(

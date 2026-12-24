@@ -10,6 +10,7 @@ import { createFirebaseProviderVerifier } from "./modules/core/firebase-verifier
 import { registerCoreRoutes } from "./modules/core/routes.js";
 import { ApiError } from "./shared/errors.js";
 import {
+  enqueueFriendThreadNegotiation,
   enqueueOwnerSessionTurn,
   startPingBoss,
   stopPingBoss,
@@ -152,6 +153,9 @@ export async function main(): Promise<void> {
     logger,
     submitSessionTurn: async (job) => {
       await enqueueOwnerSessionTurn(boss, job, logger);
+    },
+    submitFriendThreadNegotiation: async (job) => {
+      await enqueueFriendThreadNegotiation(boss, job, logger);
     },
   });
   const app = buildApp({ logger, dbPing: () => database.ping(), core });
