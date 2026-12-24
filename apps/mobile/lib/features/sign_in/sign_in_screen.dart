@@ -1,20 +1,21 @@
 // Screen 01: Sign In — route `/sign-in` (docs/Envoy/screens/01-sign-in.md).
 // Visual Focus: Sign-in form. Composition translates Stitch screen 01
-// look-first on the #66 DS primitives: brandmark + heading + "1 agent
-// per owner" header pill, the first-personal-agent-route illustration
-// centred above the heading and lead, a surface-variant card
-// (neutral-100, outline/80 border, shadow-sm) carrying the title,
-// provisioning status pill, DS input fields, helper caption, primary
-// Continue button with trailing arrow, error feedback strip, and the
-// Stitch footer disclosure with the two declared exit links. Real
-// Firebase Auth (email/password and Google via firebase_auth +
-// google_sign_in, ADR-005): the Firebase ID token is exchanged on
-// C-001, then C-006 provisions exactly one agent (FEAT-001). When
-// this build has no Firebase project configuration, the form shows
-// the setup-error state and both actions stay disabled — never a
-// fake success. Auth state lives in `authSessionProvider` (ADR-004);
-// this widget owns only the credential drafts and the device-offline
-// probe.
+// look-first on the #66 DS primitives: brandmark + short provisioning
+// status pill header, the first-personal-agent-route illustration
+// centred above one concise heading/lead, a surface-variant card
+// (neutral-100, outline/80 border, shadow-sm) carrying the DS input
+// fields, primary Continue button with trailing arrow, Google
+// sign-in, error feedback strip, and the single-line footer
+// disclosure. The signed-out screen has no route shortcuts: Owner
+// Sessions and Agent Controls are reached only through the
+// authenticated success actions. Real Firebase Auth (email/password
+// and Google via firebase_auth + google_sign_in, ADR-005): the
+// Firebase ID token is exchanged on C-001, then C-006 provisions
+// exactly one agent (FEAT-001). When this build has no Firebase
+// project configuration, the form shows the setup-error state and
+// both actions stay disabled — never a fake success. Auth state
+// lives in `authSessionProvider` (ADR-004); this widget owns only the
+// credential drafts and the device-offline probe.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -159,16 +160,16 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: EnvoySpacing.space4,
-                        vertical: EnvoySpacing.space6,
+                        vertical: EnvoySpacing.space5,
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _header(colors, textTheme),
+                          _header(textTheme, pill),
                           Padding(
                             padding: const EdgeInsets.symmetric(
-                              vertical: EnvoySpacing.space5,
+                              vertical: EnvoySpacing.space4,
                             ),
                             child: _mainContent(
                               colors,
@@ -183,10 +184,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                   authState.status == AuthStatus.offline
                                   ? authState.message
                                   : null,
-                              pill: pill,
                             ),
                           ),
-                          _footer(colors, showLinks: !succeeded),
+                          _footer(colors),
                         ],
                       ),
                     ),
@@ -200,7 +200,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     );
   }
 
-  Widget _header(EnvoyColors colors, TextTheme textTheme) {
+  Widget _header(
+    TextTheme textTheme,
+    (EnvoyPillTone, IconData, String) pill,
+  ) {
     return Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -215,10 +218,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             Text(AppStrings.appTitle, style: textTheme.headlineSmall),
           ],
         ),
-        const EnvoyPill(
-          label: AppStrings.oneAgentPerOwner,
-          tone: EnvoyPillTone.neutral,
-        ),
+        EnvoyPill(label: pill.$3, tone: pill.$1, icon: pill.$2),
       ],
     );
   }
@@ -233,7 +233,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     required String? errorMessage,
     required String? authMessage,
     required String? offlineMessage,
-    required (EnvoyPillTone, IconData, String) pill,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -258,7 +257,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               textAlign: TextAlign.center,
               style: textTheme.headlineLarge,
             ),
-            const SizedBox(height: EnvoySpacing.space3),
+            const SizedBox(height: EnvoySpacing.space2),
             Text(
               AppStrings.signInLead,
               textAlign: TextAlign.center,
@@ -276,20 +275,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: EnvoySpacing.space2,
-                runSpacing: EnvoySpacing.space2,
-                children: [
-                  Text(
-                    AppStrings.signInCardTitle,
-                    style: textTheme.headlineSmall,
-                  ),
-                  EnvoyPill(label: pill.$3, tone: pill.$1, icon: pill.$2),
-                ],
-              ),
-              const SizedBox(height: EnvoySpacing.space4),
               if (setupError) ...[
                 EnvoyFeedbackStrip(
                   kind: EnvoyFeedbackKind.error,
@@ -309,7 +294,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 label: AppStrings.emailLabel,
                 controller: _emailController,
                 hintText: AppStrings.emailPlaceholder,
-                supportingText: AppStrings.emailHint,
                 errorText: _validationError,
                 leadingIcon: Icons.mail_outline,
                 enabled: !submitting && !succeeded && !setupError,
@@ -397,51 +381,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     );
   }
 
-  Widget _footer(EnvoyColors colors, {required bool showLinks}) {
-    return Column(
-      children: [
-        Text(
-          AppStrings.signInFooterDisclosure,
-          textAlign: TextAlign.center,
-          style: EnvoyTypography.caption.copyWith(
-            color: colors.onSurfaceVariant,
-          ),
-        ),
-        if (showLinks) ...[
-          const SizedBox(height: EnvoySpacing.space3),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final showSeparator =
-                  constraints.maxWidth >= EnvoySpacing.space8 * 7;
-              return Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: EnvoySpacing.space2,
-                runSpacing: 0,
-                children: [
-                  _FooterLink(
-                    label: AppStrings.enterOwnerSessions,
-                    onPressed: () => context.go(AppRoutes.sessions),
-                  ),
-                  if (showSeparator)
-                    ExcludeSemantics(
-                      child: Text(
-                        '·',
-                        style: EnvoyTypography.caption.copyWith(
-                          color: colors.outline,
-                        ),
-                      ),
-                    ),
-                  _FooterLink(
-                    label: AppStrings.previewAgentControls,
-                    onPressed: () => context.push(AppRoutes.agentControls),
-                  ),
-                ],
-              );
-            },
-          ),
-        ],
-      ],
+  Widget _footer(EnvoyColors colors) {
+    return Text(
+      AppStrings.signInFooterDisclosure,
+      textAlign: TextAlign.center,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: EnvoyTypography.caption.copyWith(color: colors.onSurfaceVariant),
     );
   }
 
@@ -480,27 +426,3 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   }
 }
 
-class _FooterLink extends StatelessWidget {
-  const _FooterLink({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.envoyColors;
-    return TextButton(
-      onPressed: onPressed,
-      style: TextButton.styleFrom(
-        foregroundColor: colors.primary,
-        minimumSize: const Size(
-          EnvoySpacing.controlTouchMin,
-          EnvoySpacing.controlTouchMin,
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: EnvoySpacing.space2),
-        textStyle: EnvoyTypography.label.copyWith(color: colors.primary),
-      ),
-      child: Text(label),
-    );
-  }
-}

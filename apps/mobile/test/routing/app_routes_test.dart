@@ -16,8 +16,8 @@ import '../support/fake_envoy_api.dart';
 /// Route -> screen title expected in the AppBar.
 const _routes = <String, String>{
   // Screen 01 carries no AppBar title (Stitch 01 header instead);
-  // its sign-in card heading is the rendered marker.
-  AppRoutes.signIn: AppStrings.signInCardTitle,
+  // its sign-in heading is the rendered marker.
+  AppRoutes.signIn: AppStrings.signInHeading,
   AppRoutes.sessions: AppStrings.sessionsTitle,
   '/sessions/goal-1': AppStrings.sessionTitle,
   AppRoutes.friends: AppStrings.friendsTitle,
