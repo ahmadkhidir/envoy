@@ -305,18 +305,10 @@ abstract final class AppStrings {
   // controls form
   static const String agentControlsTitle = 'Agent controls';
   static const String agentControlsHeading = 'Your controls';
-  static const String controlsIntro =
-      'Set what your personal agent can do, spend, and say on your '
-      'behalf.';
+  static const String controlsIntro = 'Set what your agent can do.';
   static const String controlsDefaultDenyNotice =
-      'Missing permission defaults to deny. Any action category or '
-      'friend scope without an explicit Allow rule is blocked until '
-      'you approve it.';
-  static const String policyRulesTapHint = 'Tap a rule to edit';
-  static const String policyDeniedByDefaultPill = 'Denied by default';
+      'Anything without a rule is denied.';
   static const String limitsAndResponseHeading = 'Limits & response design';
-  static const String connectedAccountsCaption = 'Email & calendar';
-  static String policyEditingPill(String category) => 'Editing: $category';
   static String policyScopeCaption(String scope) => 'Scope: $scope';
 
   // 07 Memory (/memory) — Visual Focus: Confirmed memory list
@@ -529,15 +521,11 @@ abstract final class AppStrings {
   static const String controlsOfflineBanner =
       'You\'re offline. Your saved controls stay readable; saving '
       'is paused until you reconnect.';
-  static const String denyByDefaultNote =
-      'Missing permission denies the action.';
   static const String policyRulesHeading = 'Policy rules';
+  static const String addRuleAction = 'Add rule';
   static const String noPolicyRulesHeading = 'No rules saved yet';
-  static const String noPolicyRulesBody =
-      'With no rule for a category, missing permission denies the '
-      'action and your personal agent waits for you instead.';
   static String noRuleForCategory(String category) =>
-      '$category — no rule saved. Missing permission denies the action.';
+      '$category — no rule · Denied';
   static const String editRuleAction = 'Edit rule';
   static const String categoryMessaging = 'Messaging';
   static const String categoryScheduling = 'Scheduling';
@@ -549,8 +537,9 @@ abstract final class AppStrings {
   static const String effectAllow = 'Allow';
   static const String effectDeny = 'Deny';
   static const String effectApprovalRequired = 'Ask me first';
-  static const String policyEditorHeading = 'Add a policy rule';
-  static const String policyEditorEditHeading = 'Edit policy rule';
+  static const String policyEditorHeading = 'New rule';
+  static const String policyEditorEditHeading = 'Edit rule';
+  static const String cancelRuleEditAction = 'Cancel';
   static const String policyCategoryLegend = 'Action category';
   static const String policyScopeLegend = 'Applies to';
   static const String policyEffectLegend = 'Your personal agent may';
@@ -562,56 +551,41 @@ abstract final class AppStrings {
   static const String noActiveFriendsForPolicy =
       'No consenting mutual friends yet.';
   static const String narrowerScopeWinsNote =
-      'Where rules conflict, the narrower scope wins until you '
-      'resolve it.';
+      'If rules overlap, the narrower scope wins.';
   static const String spendLimitHeading = 'Spend limit';
   static const String spendLimitLabel = 'Per-purchase limit';
   static const String spendAmountHint = '25.00';
   static const String currencyHint = 'USD';
   static const String spendLimitHint =
-      'Purchases above this limit ask you first. Leave blank for '
-      'no limit set.';
+      'Optional. Purchases over this ask you first.';
   static const String spendCurrencyLabel = 'Currency';
   static const String spendInvalid =
       'Enter an amount like 25.00, or leave it blank.';
   static const String spendCurrencyRequired =
       'Enter a three-letter currency code, like USD.';
-  static const String responseDesignHeading = 'Response design';
-  static const String responseDesignLabel = 'How your personal agent responds';
-  static const String responseDesignHint =
-      'For example: warm and brief, plain and direct.';
+  static const String responseDesignLabel = 'Response design';
+  static const String responseDesignHint = 'e.g. Warm and brief.';
   static const String responseDesignNote =
-      'Disclosure always wins: every agent message still names '
-      'your personal agent, whatever design you set.';
+      'Your personal agent is always named on messages.';
   static const String saveControlsAction = 'Save controls';
   static const String savingControls = 'Saving…';
-  static const String controlsSaved =
-      'Your controls are saved. Missing permission still denies '
-      'anything no rule allows.';
+  static const String controlsSaved = 'Controls saved.';
   static const String controlsSaveError =
       'Your controls didn\'t save. Your edits stay in the form — '
       'try again.';
-  static const String controlsConflict =
-      'That conflicts with an existing rule. The narrower scope '
-      'wins until you resolve it.';
+  static const String controlsConflict = 'Conflicts with an existing rule.';
   static const String controlsForbidden =
       'You don\'t have permission to save that change.';
   static const String connectedAccountsHeading = 'Connected accounts';
   static const String connectedAccountsBody =
-      'Email and calendar accounts your personal agent may act in '
-      'for confirmed plans. Envoy never stores provider passwords '
-      'on this device.';
-  static const String noConnectedAccounts =
-      'No accounts connected yet. Choose a provider and connect one.';
+      'Email and calendar accounts for plans.';
+  static const String noConnectedAccounts = 'No accounts connected yet.';
   static const String providerGoogle = 'Google';
   static const String providerMicrosoft = 'Microsoft';
   static const String providerChoiceLegend = 'Provider';
-  static const String authCodeLabel = 'Provider authorization code';
-  static const String authCodeHint =
-      'Authorize the provider, then paste the authorization code '
-      'it returns here.';
-  static const String authCodeRequired =
-      'Paste the authorization code from your provider first.';
+  static const String authCodeLabel = 'Authorization code';
+  static const String authCodeHint = 'Paste your provider code.';
+  static const String authCodeRequired = 'Paste the authorization code first.';
   static const String connectAccountAction = 'Connect account';
   static const String connectingAccount = 'Connecting…';
   static const String disconnectAccountAction = 'Disconnect';
@@ -620,9 +594,7 @@ abstract final class AppStrings {
       'Your personal agent will immediately lose access to this '
       'account.';
   static const String keepConnectedAction = 'Keep connected';
-  static const String connectDone =
-      'Connected. Your personal agent may act in this account '
-      'inside your rules.';
+  static const String connectDone = 'Account connected.';
   static const String connectError =
       'That account didn\'t connect. Nothing was connected — try again.';
   static const String disconnectDone = 'Account disconnected.';
