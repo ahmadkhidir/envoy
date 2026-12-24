@@ -1,0 +1,33 @@
+# Maestro friend-thread coordination flow (issue #91, screen 05,
+# FEAT-004/FEAT-005). Preconditions: Firebase project configuration
+# is present in this build with an email/password account for the
+# owner; the Core Service is running with a seeded joined friend
+# thread ("Friday dinner") and a consented mutual friend. Owner
+# takeover routes the owner message through C-030 then C-029.
+appId: com.example.mobile
+---
+- launchApp
+- tapOn: "Email address"
+- inputText: "elena@vance.studio"
+- tapOn: "Password"
+- inputText: "correct horse battery"
+- tapOn: "Continue"
+- assertVisible: "Your personal agent is ready."
+- tapOn: "Enter Owner Sessions"
+- assertVisible: "Your sessions"
+- tapOn: "Friends"
+- assertVisible: "Friend threads"
+- scrollUntilVisible:
+    element:
+      text: "Open friend thread"
+    direction: DOWN
+- tapOn: "Open friend thread"
+- assertVisible: "Friday dinner"
+- tapOn: "Take over"
+- assertVisible: "Return control"
+- tapOn: "Send as yourself"
+- inputText: "Holding the 7:30 table for three."
+- tapOn: "Send message"
+- assertVisible: "Holding the 7:30 table for three."
+- tapOn: "Return control"
+- assertVisible: "Take over"

@@ -8,8 +8,9 @@ import 'package:mobile/data/connectivity.dart';
 import 'package:mobile/data/client/envoy_api.dart';
 import 'package:mobile/data/client/session_store.dart';
 import 'package:mobile/data/envoy_models.dart';
+import 'package:mobile/features/friend_thread/thread_api.dart';
 
-class FakeEnvoyApi implements EnvoyApi {
+class FakeEnvoyApi implements EnvoyApi, FriendThreadApi {
   FakeEnvoyApi({
     this.accountId = 'me-1',
     List<ListFriendshipsResponseItem>? friendships,
@@ -66,6 +67,8 @@ class FakeEnvoyApi implements EnvoyApi {
   List<OwnerSession> ownerSessions = [];
   final Map<String, List<SessionMessage>> sessionMessages = {};
   List<FriendThread> friendThreads = [];
+  final Map<String, List<ThreadParticipant>> threadParticipants = {};
+  final Map<String, List<ThreadMessage>> threadMessages = {};
   List<PolicyRule> policyRules = [];
   String? responseDesignText;
   List<ConfirmedMemory> memories = [];
@@ -86,6 +89,11 @@ class FakeEnvoyApi implements EnvoyApi {
   final List<Object> connectFailures = [];
   final List<Object> disconnectFailures = [];
   final List<Object> threadFailures = [];
+  final List<Object> sendThreadFailures = [];
+  final List<Object> controlFailures = [];
+  final List<Object> safetyReportFailures = [];
+  Object? threadDetailPersistentError;
+  Completer<void>? threadDetailGate;
 
   Object? ownerSessionsPersistentError;
   Object? controlsPersistentError;
@@ -123,6 +131,9 @@ class FakeEnvoyApi implements EnvoyApi {
   final List<CreateFriendThreadRequest> threadRequests = [];
   final List<(String, ThreadParticipantJoiningStatus)> joiningDecisions = [];
   final List<(String, String)> addedParticipants = [];
+  final List<(String, String)> sentThreadBodies = [];
+  final List<(String, ThreadParticipantControlMode)> controlModeChanges = [];
+  final List<CreateSafetyReportRequest> safetyReports = [];
   final List<CreatePolicyRuleRequest> createdRules = [];
   final List<(String, UpdatePolicyRuleRequest)> updatedRules = [];
   final List<CreateConfirmedMemoryRequest> createdMemories = [];
@@ -223,6 +234,61 @@ class FakeEnvoyApi implements EnvoyApi {
     amountCurrency: amountCurrency,
     status: ApprovalRequestStatus.fromWire(status),
     createdAt: _now,
+  );
+
+  static FriendThread friendThread({
+    required String id,
+    String purpose = 'Plan Friday dinner',
+    String status = 'active',
+    String negotiationStatus = 'proposed',
+  }) => FriendThread(
+    id: id,
+    purpose: purpose,
+    status: FriendThreadStatus.fromWire(status),
+    negotiationStatus: FriendThreadNegotiationStatus.fromWire(
+      negotiationStatus,
+    ),
+    createdAt: _now,
+    updatedAt: _now,
+  );
+
+  static ThreadParticipant threadParticipant({
+    required String threadId,
+    required String accountId,
+    String personalAgentId = 'agent-1',
+    String joiningStatus = 'confirmed',
+    String controlMode = 'agentActive',
+    String? id,
+  }) => ThreadParticipant(
+    id: id ?? '$threadId-$accountId',
+    friendThreadId: threadId,
+    accountId: accountId,
+    personalAgentId: personalAgentId,
+    joiningStatus: ThreadParticipantJoiningStatus.fromWire(joiningStatus),
+    controlMode: ThreadParticipantControlMode.fromWire(controlMode),
+    confirmedAt: joiningStatus == 'confirmed' ? _now : null,
+    createdAt: _now,
+    updatedAt: _now,
+  );
+
+  static ThreadMessage threadMessage({
+    required String id,
+    required String threadId,
+    String senderKind = 'personalAgent',
+    String senderAccountId = 'me-1',
+    String? senderPersonalAgentId,
+    required String body,
+    DateTime? createdAt,
+  }) => ThreadMessage(
+    id: id,
+    friendThreadId: threadId,
+    senderKind: ThreadMessageSenderKind.fromWire(senderKind),
+    senderAccountId: senderAccountId,
+    senderPersonalAgentId: senderKind == 'personalAgent'
+        ? (senderPersonalAgentId ?? 'agent-1')
+        : null,
+    body: body,
+    createdAt: createdAt ?? _now,
   );
 
   static ListConnectedAccountsResponseItem connectedAccount({
@@ -747,6 +813,60 @@ class FakeEnvoyApi implements EnvoyApi {
   }
 
   @override
+  Future<FriendThread> getFriendThread(String friendThreadId) async {
+    calls.add('getFriendThread:$friendThreadId');
+    if (threadDetailGate != null) await threadDetailGate!.future;
+    if (threadDetailPersistentError != null) {
+      throw threadDetailPersistentError!;
+    }
+    final match = friendThreads.where((t) => t.id == friendThreadId);
+    if (match.isEmpty) {
+      throw const EnvoyApiException(
+        statusCode: 404,
+        code: 'not_found',
+        message: 'Friend thread not found.',
+      );
+    }
+    return match.first;
+  }
+
+  @override
+  Future<List<ThreadParticipant>> listThreadParticipants(
+    String friendThreadId,
+  ) async {
+    calls.add('listThreadParticipants:$friendThreadId');
+    if (threadDetailGate != null) await threadDetailGate!.future;
+    if (threadDetailPersistentError != null) {
+      throw threadDetailPersistentError!;
+    }
+    final existing = threadParticipants[friendThreadId];
+    if (existing != null) return List.of(existing);
+    final thread = friendThreads
+        .where((t) => t.id == friendThreadId)
+        .firstOrNull;
+    final status = thread != null && thread.status == FriendThreadStatus.active
+        ? 'confirmed'
+        : 'invited';
+    return [
+      threadParticipant(
+        threadId: friendThreadId,
+        accountId: accountId,
+        joiningStatus: status,
+      ),
+    ];
+  }
+
+  @override
+  Future<List<ThreadMessage>> listThreadMessages(String friendThreadId) async {
+    calls.add('listThreadMessages:$friendThreadId');
+    if (threadDetailGate != null) await threadDetailGate!.future;
+    if (threadDetailPersistentError != null) {
+      throw threadDetailPersistentError!;
+    }
+    return List.of(threadMessages[friendThreadId] ?? const []);
+  }
+
+  @override
   Future<ThreadParticipant> recordJoiningDecision(
     String friendThreadId,
     ThreadParticipantJoiningStatus joiningStatus,
@@ -754,19 +874,83 @@ class FakeEnvoyApi implements EnvoyApi {
     calls.add('recordJoiningDecision:$friendThreadId');
     joiningDecisions.add((friendThreadId, joiningStatus));
     if (threadFailures.isNotEmpty) throw threadFailures.removeAt(0);
-    return ThreadParticipant(
-      id: 'participant-me',
-      friendThreadId: friendThreadId,
-      accountId: accountId,
-      personalAgentId: 'agent-1',
-      joiningStatus: joiningStatus,
-      controlMode: ThreadParticipantControlMode.agentActive,
-      confirmedAt: joiningStatus == ThreadParticipantJoiningStatus.confirmed
-          ? _now
-          : null,
-      createdAt: _now,
-      updatedAt: _now,
+    final current = (await listThreadParticipants(friendThreadId)).firstWhere(
+      (p) => p.accountId == accountId,
+      orElse: () => threadParticipant(
+        threadId: friendThreadId,
+        accountId: accountId,
+        joiningStatus: joiningStatus.wireValue,
+      ),
     );
+    final updated = threadParticipant(
+      id: current.id,
+      threadId: friendThreadId,
+      accountId: current.accountId,
+      personalAgentId: current.personalAgentId,
+      joiningStatus: joiningStatus.wireValue,
+      controlMode: current.controlMode.wireValue,
+    );
+    final list = List.of(threadParticipants[friendThreadId] ?? [current]);
+    final index = list.indexWhere((p) => p.accountId == accountId);
+    if (index >= 0) {
+      list[index] = updated;
+    } else {
+      list.add(updated);
+    }
+    threadParticipants[friendThreadId] = list;
+    return updated;
+  }
+
+  @override
+  Future<ThreadMessage> sendThreadMessage(
+    String friendThreadId,
+    String body,
+  ) async {
+    calls.add('sendThreadMessage:$friendThreadId');
+    sentThreadBodies.add((friendThreadId, body));
+    if (sendThreadFailures.isNotEmpty) throw sendThreadFailures.removeAt(0);
+    final message = threadMessage(
+      id: 'thread-message-${_messageSeq++}',
+      threadId: friendThreadId,
+      senderKind: 'owner',
+      senderAccountId: accountId,
+      body: body,
+    );
+    threadMessages.putIfAbsent(friendThreadId, () => []).add(message);
+    return message;
+  }
+
+  @override
+  Future<ThreadParticipant> setThreadControlMode(
+    String friendThreadId,
+    ThreadParticipantControlMode controlMode,
+  ) async {
+    calls.add('setThreadControlMode:$friendThreadId:${controlMode.wireValue}');
+    controlModeChanges.add((friendThreadId, controlMode));
+    if (controlFailures.isNotEmpty) throw controlFailures.removeAt(0);
+    final participants = await listThreadParticipants(friendThreadId);
+    final current = participants.firstWhere(
+      (p) => p.accountId == accountId,
+      orElse: () =>
+          threadParticipant(threadId: friendThreadId, accountId: accountId),
+    );
+    final updated = threadParticipant(
+      id: current.id,
+      threadId: friendThreadId,
+      accountId: current.accountId,
+      personalAgentId: current.personalAgentId,
+      joiningStatus: current.joiningStatus.wireValue,
+      controlMode: controlMode.wireValue,
+    );
+    final list = List.of(threadParticipants[friendThreadId] ?? [current]);
+    final index = list.indexWhere((p) => p.accountId == accountId);
+    if (index >= 0) {
+      list[index] = updated;
+    } else {
+      list.add(updated);
+    }
+    threadParticipants[friendThreadId] = list;
+    return updated;
   }
 
   @override
@@ -1081,12 +1265,19 @@ class FakeEnvoyApi implements EnvoyApi {
   Future<SafetyReport> createSafetyReport(
     CreateSafetyReportRequest request,
   ) async {
-    calls.add('report:${request.reportedAccountId}');
+    calls.add(
+      'report:${request.reportedAccountId ?? request.reportedFriendThreadId}',
+    );
+    safetyReports.add(request);
     reportedAccountIds.add(request.reportedAccountId ?? '');
+    if (safetyReportFailures.isNotEmpty) {
+      throw safetyReportFailures.removeAt(0);
+    }
     return SafetyReport(
       id: 'report-1',
       reporterAccountId: accountId,
       reportedAccountId: request.reportedAccountId,
+      reportedFriendThreadId: request.reportedFriendThreadId,
       status: SafetyReportStatus.open,
       createdAt: _now,
     );

@@ -48,8 +48,7 @@ abstract final class AppStrings {
   // 02 Owner Sessions (/sessions) — Visual Focus: Owner session list
   static const String sessionsTitle = 'Owner sessions';
   static const String sessionsHeading = 'Your sessions';
-  static const String sessionsIntro =
-      'Resume a session or start a fresh goal.';
+  static const String sessionsIntro = 'Resume a session or start a fresh goal.';
   static const String sessionsScopeNotice =
       'Only confirmed memory, profile, and policy cross sessions.';
   static const String sessionsEmptyHeading = 'No sessions yet';
@@ -273,6 +272,111 @@ abstract final class AppStrings {
       'Your personal agent and your friend\'s personal agent will '
       'negotiate here once both have joined. Every agent message '
       'names the personal agent speaking.';
+  static const String threadBackLabel = 'Back to Friend Connections';
+  static String threadAgentCount(int count) =>
+      count == 1 ? '1 personal agent' : '$count personal agents';
+  static const String threadTakeOverAction = 'Take over';
+  static const String threadReturnControlAction = 'Return control';
+  static const String threadTakeOverBusy = 'Taking over…';
+  static const String threadReturningControlBusy = 'Returning…';
+  static const String threadReportBlockLabel = 'Report and block';
+  static const String threadAddParticipantAction = 'Add participant';
+  static const String threadLoading = 'Loading thread…';
+  static const String threadLoadError =
+      'This thread couldn\'t load. Nothing changed — try again.';
+  static const String threadOfflineBanner =
+      'You\'re offline. Messages stay readable; sending, takeover, '
+      'joining, and safety actions are paused.';
+  static const String threadMutationError =
+      'That change didn\'t save. Nothing changed — try again.';
+  static const String threadComposerDraftHint = 'Draft a message';
+  static const String threadComposerSendHint = 'Send as yourself';
+  static const String threadComposerLabel = 'Thread message';
+  static const String threadSendAction = 'Send message';
+  static const String threadSendingAction = 'Sending…';
+  static const String threadSendError =
+      'Your message didn\'t send. Your draft is kept — try again.';
+  static const String threadOwnAgentLabel = 'Your personal agent';
+  static const String threadAudienceSeparator = ', ';
+  static const String threadAudienceAnd = ' and ';
+  static String friendAgentName(String counterpartDisplayName) =>
+      '${firstName(counterpartDisplayName)}\'s personal agent';
+  static String friendAgentShortName(String counterpartDisplayName) =>
+      '${firstName(counterpartDisplayName)}\'s agent';
+  static String personalAgentFallbackLabel(String personalAgentId) {
+    final short = personalAgentId.length > 4
+        ? personalAgentId.substring(personalAgentId.length - 4)
+        : personalAgentId;
+    return 'Personal agent $short';
+  }
+
+  /// First word of a display name for compact agent labels. Full
+  /// names stay in title/body rows; pills and headers use this.
+  static String firstName(String displayName) {
+    final trimmed = displayName.trim();
+    if (trimmed.isEmpty) return displayName;
+    return trimmed.split(RegExp(r'\s+')).first;
+  }
+
+  static String threadEmptyPrompt(List<String> agentNames) {
+    if (agentNames.isEmpty) {
+      return 'No personal agent has joined yet.';
+    }
+    if (agentNames.length == 1) {
+      return '${agentNames.single} can start negotiating.';
+    }
+    if (agentNames.length == 2) {
+      return '${agentNames[0]} and ${agentNames[1]} can start negotiating.';
+    }
+    final head = agentNames
+        .sublist(0, agentNames.length - 1)
+        .join(threadAudienceSeparator);
+    return '$head$threadAudienceAnd${agentNames.last} can start negotiating.';
+  }
+
+  static String threadWorkingStatus(String agentName) =>
+      '$agentName is negotiating…';
+  static String threadWorkingSemantics(String agentName) =>
+      '$agentName is negotiating this thread';
+  static const String threadJoinWaiting =
+      'Your personal agent hasn\'t joined this thread yet.';
+  static const String threadDeclinedBanner =
+      'You declined joining. Your personal agent won\'t join or send here.';
+  static const String threadStatusConfirmed = 'Plan confirmed';
+  static const String threadStatusNeedsApproval = 'Plan needs your approval';
+  static const String threadStatusBlocked =
+      'Plan blocked — a constraint couldn\'t be settled';
+  static const String threadReviewApprovalsAction = 'Review';
+  static const String threadOwnAgentActiveState = 'Your agent · Active';
+  static const String threadOwnAgentPausedState = 'Your agent · Paused (You)';
+  static String friendAgentActiveState(String counterpartDisplayName) =>
+      '${friendAgentShortName(counterpartDisplayName)} · Active';
+  static String friendAgentTakeoverState(String counterpartDisplayName) =>
+      '${friendAgentShortName(counterpartDisplayName)} · Paused (owner)';
+  static const String threadAgentActiveFallback = 'Personal agent · Active';
+  static const String threadAgentPausedFallback =
+      'Personal agent · Paused (owner)';
+  static const String threadOwnerRole = 'Owner';
+  static const String threadOwnerSelfPill = 'You · Owner';
+  static String threadOwnerPill(String counterpartDisplayName) =>
+      '${firstName(counterpartDisplayName)} · Owner';
+  static const String threadJoinGroupPill = 'Group thread consent';
+  static String threadJoinAgentsCount(int count) =>
+      'Invited personal agents ($count)';
+  static const String reportSheetTitle = 'Report or block';
+  static const String reportSheetSubtitle =
+      'Stop unwanted personal agent contact in this thread.';
+  static const String reportSheetSubmit = 'Submit safety report';
+  static const String reportSheetBlock = 'Block & withdraw consent';
+  static const String reportSheetOffline =
+      'You\'re offline. Reporting and blocking are paused until you '
+      'reconnect.';
+  static const String reportSheetError =
+      'That didn\'t save. Nothing changed — try again.';
+  static const String reportSheetNoFriendToBlock =
+      'No connected friend to block in this thread.';
+  static const String threadReportFiled =
+      'Report filed. We\'ll review this thread.';
 
   // 06 Agent Controls (/agent-controls) — Visual Focus: Owner
   // controls form
