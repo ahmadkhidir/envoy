@@ -62,11 +62,11 @@ Future<void> _loadRealFonts() async {
 }
 
 const _inviteKey = ValueKey('invite-email');
-const _inviteHeaderKey = ValueKey('invite-friend-header');
+const _inviteActionKey = ValueKey('invite-friend');
 const _inviteSubmitKey = ValueKey('invite-submit');
 
 Future<void> _openInviteSheet(WidgetTester tester) async {
-  await tester.tap(find.byKey(_inviteHeaderKey));
+  await tester.tap(find.byKey(_inviteActionKey));
   await tester.pumpAndSettle();
 }
 
@@ -77,12 +77,12 @@ Future<void> _submitInvite(WidgetTester tester, String email) async {
 }
 
 Future<void> _closeInviteSheet(WidgetTester tester) async {
-  await tester.tap(find.text(AppStrings.cancelAction));
+  await tester.tap(find.byTooltip(AppStrings.closeAction));
   await tester.pumpAndSettle();
 }
 
 bool _inviteEnabled(WidgetTester tester) =>
-    tester.widget<EnvoyButton>(find.byKey(_inviteHeaderKey)).onPressed != null;
+    tester.widget<EnvoyButton>(find.byKey(_inviteActionKey)).onPressed != null;
 
 ListFriendshipsResponseItem _pendingMine() => FakeEnvoyApi.friendship(
   id: 'fs-jordan',
@@ -119,7 +119,7 @@ FriendThread _thread({
 void main() {
   setUpAll(_loadRealFonts);
 
-  testWidgets('empty state shows illustration and invite action opens sheet', (
+  testWidgets('empty state shows illustration and one invite action', (
     tester,
   ) async {
     final api = FakeEnvoyApi();
@@ -127,15 +127,32 @@ void main() {
 
     expect(find.byType(EnvoyAssetImage), findsOneWidget);
     expect(find.text(AppStrings.friendsEmptyHeading), findsOneWidget);
-    expect(find.byKey(_inviteHeaderKey), findsOneWidget);
+    expect(find.byKey(_inviteActionKey), findsOneWidget);
+    expect(find.text(AppStrings.inviteAction), findsOneWidget);
     expect(find.text(AppStrings.friendThreadsEmptyHeading), findsOneWidget);
     expect(find.text(AppStrings.groupsEmptyHeading), findsOneWidget);
+    expect(find.text(AppStrings.noEligibleMembers), findsOneWidget);
+    // No consenting mutual friends: the create-group form and entry stay out.
+    expect(find.byKey(const ValueKey('create-group')), findsNothing);
+    expect(find.byKey(const ValueKey('group-name')), findsNothing);
+    expect(find.byType(CheckboxListTile), findsNothing);
 
     await _openInviteSheet(tester);
     expect(find.byKey(_inviteKey), findsOneWidget);
     expect(find.text(AppStrings.inviteHeading), findsOneWidget);
     await _closeInviteSheet(tester);
     expect(find.byKey(_inviteKey), findsNothing);
+  });
+
+  testWidgets('no consenting mutual friends hides the group form', (
+    tester,
+  ) async {
+    final api = FakeEnvoyApi(friendships: [_pendingMine()]);
+    await _pump(tester, api);
+
+    expect(find.text(AppStrings.noEligibleMembers), findsOneWidget);
+    expect(find.byKey(const ValueKey('create-group')), findsNothing);
+    expect(find.byKey(const ValueKey('group-name')), findsNothing);
   });
 
   testWidgets('populated rows render counterpart display names (#34)', (
@@ -255,6 +272,12 @@ void main() {
     await _pump(tester, api);
 
     expect(find.text(AppStrings.groupsEmptyHeading), findsOneWidget);
+    expect(find.byKey(const ValueKey('group-name')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('create-group')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('group-name')), findsOneWidget);
+
     await tester.enterText(
       find.byKey(const ValueKey('group-name')),
       'Weekend Crew',
@@ -268,6 +291,42 @@ void main() {
     expect(api.lastCreateGroup?.memberAccountIds, ['acct-maya']);
     expect(find.text('Weekend Crew'), findsWidgets);
     expect(find.text(AppStrings.groupSaved), findsOneWidget);
+    expect(find.byKey(const ValueKey('group-name')), findsNothing);
+  });
+
+  testWidgets('existing group opens edit form and saves changes', (
+    tester,
+  ) async {
+    final api = FakeEnvoyApi(
+      friendships: [_active()],
+      groups: [
+        ListFriendGroupsResponseItem(
+          id: 'group-1',
+          ownerAccountId: 'me-1',
+          name: 'Close Friends',
+          createdAt: DateTime.utc(2026, 12, 20),
+          updatedAt: DateTime.utc(2026, 12, 20),
+          memberAccountIds: const ['acct-maya'],
+        ),
+      ],
+    );
+    await _pump(tester, api);
+
+    expect(find.byKey(const ValueKey('group-name')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('group-group-1')));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.editGroupHeading), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('group-name')),
+      'Weekend Crew',
+    );
+    await tester.tap(find.text(AppStrings.saveGroupAction));
+    await tester.pumpAndSettle();
+
+    expect(api.lastUpdateGroup?.$1, 'group-1');
+    expect(api.lastUpdateGroup?.$2.name, 'Weekend Crew');
+    expect(find.byKey(const ValueKey('group-name')), findsNothing);
   });
 
   testWidgets('block sheet: confirm sends C-012 and shows blocked', (
@@ -725,6 +784,14 @@ void main() {
     await _pump(tester, api, size: const Size(320, 1600));
 
     expect(find.text(AppStrings.needsConsentHeading), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final createGroup = find.byKey(const ValueKey('create-group'));
+    await tester.ensureVisible(createGroup);
+    await tester.pumpAndSettle();
+    await tester.tap(createGroup);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('group-name')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
