@@ -13,6 +13,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app.dart';
@@ -143,7 +144,9 @@ FakeEnvoyApi _seed({
                 threadId: 'thread-1',
                 senderAccountId: 'acct-maya',
                 senderPersonalAgentId: 'agent-maya',
-                body: 'Maya is free at 7:30 PM.',
+                body:
+                    "Maya Lin's personal agent (AI): Maya is free at "
+                    '7:30 PM.',
                 createdAt: DateTime(2026, 12, 20, 10, 20),
               ),
               FakeEnvoyApi.threadMessage(
@@ -151,7 +154,8 @@ FakeEnvoyApi _seed({
                 threadId: 'thread-1',
                 senderAccountId: 'me-1',
                 senderPersonalAgentId: 'agent-1',
-                body: 'Flour + Water works for me.',
+                body:
+                    "Me's personal agent (AI): Flour + Water works for me.",
                 createdAt: DateTime(2026, 12, 20, 10, 21),
               ),
             ]
@@ -190,9 +194,32 @@ void main() {
       find.text(AppStrings.friendAgentActiveState('Samira Patel')),
       findsOneWidget,
     );
-    // Every agent message header names its acting personal agent.
-    expect(find.text(AppStrings.friendAgentName('Maya Lin')), findsOneWidget);
-    expect(find.text(AppStrings.threadOwnAgentLabel), findsOneWidget);
+    // Every agent message header names its acting personal agent and
+    // discloses that it is an AI; the server-stamped prefix renders
+    // once as that header, not again inside the body.
+    expect(
+      find.text(
+        AppStrings.agentHeaderLabel(AppStrings.friendAgentName('Maya Lin')),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(AppStrings.agentHeaderLabel(AppStrings.threadOwnAgentLabel)),
+      findsOneWidget,
+    );
+    expect(find.textContaining('personal agent (AI):'), findsNothing);
+    expect(find.text(AppStrings.friendAgentName('Maya Lin')), findsNothing);
+    expect(find.text(AppStrings.threadOwnAgentLabel), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.label ==
+                '${AppStrings.agentHeaderLabel(AppStrings.friendAgentName('Maya Lin'))}: '
+                'Maya is free at 7:30 PM.',
+      ),
+      findsOneWidget,
+    );
     // Owner takeover message is distinct from agent messages.
     expect(find.text(AppStrings.threadOwnerPill('Maya Lin')), findsOneWidget);
     expect(find.text('I will call the restaurant.'), findsOneWidget);
@@ -552,6 +579,33 @@ void main() {
   });
 
   for (final width in [390.0, 320.0]) {
+    testWidgets(
+      'takeover header keeps title and subtitle full at ${width.toInt()}px',
+      (tester) async {
+        final api = _seed(takenOver: true, negotiation: 'confirmed');
+        await _pump(tester, api, size: Size(width, 1400));
+        expect(find.text('Friday dinner'), findsOneWidget);
+        expect(find.text(AppStrings.threadReturnControlAction), findsOneWidget);
+        expect(
+          tester
+              .renderObject<RenderParagraph>(find.text('Friday dinner'))
+              .didExceedMaxLines,
+          isFalse,
+        );
+        expect(
+          tester
+              .renderObject<RenderParagraph>(
+                find.text(AppStrings.threadAgentCount(3)),
+              )
+              .didExceedMaxLines,
+          isFalse,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  for (final width in [390.0, 320.0]) {
     for (final brightness in [Brightness.light, Brightness.dark]) {
       testWidgets(
         'renders populated state at ${width.toInt()}px ${brightness.name}',
@@ -568,6 +622,16 @@ void main() {
             find.text(AppStrings.threadStatusNeedsApproval),
             findsOneWidget,
           );
+          // The contextual header keeps its title and agent count on
+          // one fully rendered line at both targets.
+          final title = tester.renderObject<RenderParagraph>(
+            find.text('Friday dinner'),
+          );
+          expect(title.didExceedMaxLines, isFalse);
+          final subtitle = tester.renderObject<RenderParagraph>(
+            find.text(AppStrings.threadAgentCount(3)),
+          );
+          expect(subtitle.didExceedMaxLines, isFalse);
           expect(tester.takeException(), isNull);
         },
       );

@@ -283,9 +283,10 @@ FakeEnvoyApi _threadApi({
             senderAccountId: 'me-1',
             senderPersonalAgentId: 'agent-1',
             body:
-                'Elena is free Friday after 7:00 PM near Mission Dolores '
-                'and prefers vegetarian-friendly spots. What works for '
-                'Maya and Samira?',
+                "Me's personal agent (AI): Elena is free Friday after "
+                '7:00 PM near Mission Dolores and prefers '
+                'vegetarian-friendly spots. What works for Maya and '
+                'Samira?',
             createdAt: DateTime(2026, 12, 20, 10, 19),
           ),
           FakeEnvoyApi.threadMessage(
@@ -294,8 +295,9 @@ FakeEnvoyApi _threadApi({
             senderAccountId: 'acct-maya',
             senderPersonalAgentId: 'agent-maya',
             body:
-                'Maya is free at 7:30 PM. Flour + Water has a 7:30 PM '
-                'patio table with vegetarian pasta options.',
+                "Maya Lin's personal agent (AI): Maya is free at "
+                '7:30 PM. Flour + Water has a 7:30 PM patio table with '
+                'vegetarian pasta options.',
             createdAt: DateTime(2026, 12, 20, 10, 20),
           ),
           FakeEnvoyApi.threadMessage(
@@ -304,8 +306,9 @@ FakeEnvoyApi _threadApi({
             senderAccountId: 'acct-samira',
             senderPersonalAgentId: 'agent-samira',
             body:
-                '7:30 PM at Flour + Water works for Samira. Ready to hold '
-                'the table if Elena approves the \$40 deposit.',
+                "Samira Patel's personal agent (AI): 7:30 PM at "
+                'Flour + Water works for Samira. Ready to hold the '
+                'table if Elena approves the \$40 deposit.',
             createdAt: DateTime(2026, 12, 20, 10, 21),
           ),
         ]
@@ -555,9 +558,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text(AppStrings.joinSheetHeading), findsOneWidget);
         expect(find.text(AppStrings.threadPurposeLabel), findsOneWidget);
+        expect(find.text(AppStrings.joinSheetBody), findsOneWidget);
+        expect(find.textContaining('joins after you confirm'), findsNothing);
         expect(api.threadRequests, isEmpty);
         expect(api.joiningDecisions, isEmpty);
-        expect(find.text(AppStrings.yourAgentJoinsLine), findsOneWidget);
         _expectNoException(tester, at);
       });
 
@@ -1008,8 +1012,19 @@ void main() {
           find.text(AppStrings.friendAgentActiveState('Maya Lin')),
           findsOneWidget,
         );
-        expect(find.text(AppStrings.threadOwnAgentLabel), findsOneWidget);
-        expect(find.text(AppStrings.friendAgentName('Maya Lin')), findsWidgets);
+        expect(
+          find.text(
+            AppStrings.agentHeaderLabel(AppStrings.threadOwnAgentLabel),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.text(
+            AppStrings.agentHeaderLabel(AppStrings.friendAgentName('Maya Lin')),
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('personal agent (AI):'), findsNothing);
         expect(find.text(AppStrings.threadOwnerPill('Maya Lin')), findsOneWidget);
         expect(find.text('I will call the restaurant.'), findsOneWidget);
         expect(find.text(AppStrings.threadStatusNeedsApproval), findsOneWidget);

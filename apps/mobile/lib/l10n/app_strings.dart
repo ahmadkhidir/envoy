@@ -299,6 +299,9 @@ abstract final class AppStrings {
   static const String threadOwnAgentLabel = 'Your personal agent';
   static const String threadAudienceSeparator = ', ';
   static const String threadAudienceAnd = ' and ';
+
+  /// Visible AI disclosure on agent message headers (NFR-025).
+  static String agentHeaderLabel(String agentLabel) => '$agentLabel (AI)';
   static String friendAgentName(String counterpartDisplayName) =>
       '${firstName(counterpartDisplayName)}\'s personal agent';
   static String friendAgentShortName(String counterpartDisplayName) =>
@@ -563,8 +566,6 @@ abstract final class AppStrings {
   static const String noActiveFriendsForThread =
       'No consenting mutual friends yet. Invite a friend and wait '
       'for mutual consent first.';
-  static const String yourAgentJoinsLine =
-      'Your personal agent · joins after you confirm';
 
   // Add-participant proposal card (C-031, FEAT-004)
   static const String addParticipantHeading = 'Add a participant?';

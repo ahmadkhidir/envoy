@@ -452,13 +452,6 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
                                   color: colors.onSurfaceVariant,
                                 ),
                               ),
-                              const SizedBox(height: EnvoySpacing.space2),
-                              Text(
-                                AppStrings.yourAgentJoinsLine,
-                                style: EnvoyTypography.caption.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ),
                             ],
                           ),
                         ),

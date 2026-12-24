@@ -27,6 +27,17 @@ import 'thread_providers.dart';
 
 const _bubbleMaxWidthFactor = 0.9;
 
+/// Server-stamped personal-agent header prefix (C-027, FEAT-005,
+/// NFR-025): `<Owner display name>'s personal agent (AI): `.
+/// The message header pill renders the disclosure, so the body shows
+/// the payload after this one header without repeating the name.
+final _stampedAgentHeader = RegExp(r"^.+?'s personal agent \(AI\): ");
+
+/// Narrowest-target header control cap: keeps the takeover control
+/// compact so the thread title and agent count stay fully legible;
+/// longer labels such as "Return control" wrap inside the button.
+const _compactControlMaxWidth = EnvoySpacing.space8 + EnvoySpacing.space5;
+
 class FriendThreadScreen extends ConsumerStatefulWidget {
   const FriendThreadScreen({super.key, required this.threadId});
 
@@ -1079,6 +1090,13 @@ class _FriendThreadScreenState extends ConsumerState<FriendThreadScreen> {
     }
   }
 
+  String _messageBody(ThreadMessage message, bool isAgent) {
+    if (!isAgent) return message.body;
+    final match = _stampedAgentHeader.firstMatch(message.body);
+    if (match == null) return message.body;
+    return message.body.substring(match.end);
+  }
+
   Widget _messageBubble(
     ThreadMessage message,
     FriendThreadData data,
@@ -1094,6 +1112,9 @@ class _FriendThreadScreenState extends ConsumerState<FriendThreadScreen> {
       names,
       fallbackAgentId: message.senderPersonalAgentId,
     );
+    // NFR-025: one header naming the acting personal agent and AI.
+    final agentHeaderLabel = AppStrings.agentHeaderLabel(agentLabel);
+    final body = _messageBody(message, isAgent);
     final ownerLabel = _ownerLabelFor(message.senderAccountId, data, names);
     final ownerName = _ownerNameFor(message.senderAccountId, data, names);
     final localizations = MaterialLocalizations.of(context);
@@ -1101,8 +1122,8 @@ class _FriendThreadScreenState extends ConsumerState<FriendThreadScreen> {
       TimeOfDay.fromDateTime(message.createdAt.toLocal()),
     );
     final semanticsLabel = isAgent
-        ? '$agentLabel: ${message.body}'
-        : '$ownerName (${AppStrings.threadOwnerRole}): ${message.body}';
+        ? '$agentHeaderLabel: $body'
+        : '$ownerName (${AppStrings.threadOwnerRole}): $body';
 
     final Color background;
     final Color foreground;
@@ -1135,7 +1156,7 @@ class _FriendThreadScreenState extends ConsumerState<FriendThreadScreen> {
     );
     final headerPill = isAgent
         ? EnvoyPill(
-            label: agentLabel,
+            label: agentHeaderLabel,
             tone: isOwn ? EnvoyPillTone.primarySolid : EnvoyPillTone.neutral,
           )
         : EnvoyPill(
@@ -1188,7 +1209,7 @@ class _FriendThreadScreenState extends ConsumerState<FriendThreadScreen> {
                         vertical: EnvoySpacing.space3,
                       ),
                       child: Text(
-                        message.body,
+                        body,
                         style: EnvoyTypography.body.copyWith(color: foreground),
                       ),
                     ),
@@ -1407,99 +1428,130 @@ class _ContextualHeader extends StatelessWidget {
           ),
         ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: EnvoySpacing.space3,
-          vertical: EnvoySpacing.space3,
-        ),
-        child: Row(
-          children: [
-            EnvoyIconButton(
-              icon: Icons.arrow_back,
-              semanticLabel: AppStrings.threadBackLabel,
-              onPressed: onBack,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact =
+              constraints.maxWidth <
+              EnvoySizes.modalMaxWidth - EnvoySpacing.space8;
+          final horizontalPadding = compact
+              ? EnvoySpacing.space1
+              : EnvoySpacing.space3;
+          final gap = compact ? EnvoySpacing.space1 : EnvoySpacing.space2;
+          final controlGap = compact
+              ? EnvoySpacing.space1
+              : EnvoySpacing.space2;
+          final controlPadding = compact
+              ? EnvoySpacing.space1
+              : EnvoySpacing.space3;
+          return Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: horizontalPadding,
+              vertical: EnvoySpacing.space3,
             ),
-            const SizedBox(width: EnvoySpacing.space2),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    data?.thread.purpose ?? AppStrings.threadTitle,
-                    style: EnvoyTypography.heading.copyWith(
-                      color: colors.onSurface,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+            child: Row(
+              children: [
+                SizedBox.square(
+                  dimension: compact ? EnvoySpacing.controlTouchMin : null,
+                  child: EnvoyIconButton(
+                    icon: Icons.arrow_back,
+                    semanticLabel: AppStrings.threadBackLabel,
+                    onPressed: onBack,
                   ),
-                  if (data != null) ...[
-                    const SizedBox(height: EnvoySpacing.space1),
-                    Text(
-                      AppStrings.threadAgentCount(agents),
-                      style: EnvoyTypography.caption.copyWith(
-                        color: colors.onSurfaceVariant,
+                ),
+                SizedBox(width: gap),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        data?.thread.purpose ?? AppStrings.threadTitle,
+                        style: EnvoyTypography.heading.copyWith(
+                          color: colors.onSurface,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      if (data != null) ...[
+                        const SizedBox(height: EnvoySpacing.space1),
+                        Text(
+                          AppStrings.threadAgentCount(agents),
+                          style: EnvoyTypography.caption.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (data != null) ...[
+                  SizedBox(width: gap),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: EnvoySpacing.controlTouchMin,
+                      maxWidth: compact
+                          ? _compactControlMaxWidth
+                          : double.infinity,
                     ),
-                  ],
+                    child: OutlinedButton(
+                      key: const ValueKey('thread-takeover'),
+                      onPressed: (offline || controlBusy || !canControl)
+                          ? null
+                          : onTakeOver,
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: colors.surfaceVariant,
+                        foregroundColor: colors.onSurface,
+                        disabledForegroundColor: colors.neutral500,
+                        side: BorderSide(
+                          color: colors.outline,
+                          width: EnvoyStroke.hairline,
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: controlPadding,
+                          vertical: compact
+                              ? EnvoySpacing.space1
+                              : EnvoySpacing.space2,
+                        ),
+                        minimumSize: const Size(
+                          EnvoySpacing.controlTouchMin,
+                          EnvoySpacing.controlTouchMin,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(EnvoyRadii.md),
+                        ),
+                        textStyle: EnvoyTypography.caption,
+                      ),
+                      child: Text(
+                        controlLabel,
+                        softWrap: compact,
+                        overflow: compact
+                            ? TextOverflow.visible
+                            : TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: EnvoyTypography.caption.copyWith(
+                          color: (offline || controlBusy || !canControl)
+                              ? colors.neutral500
+                              : colors.onSurface,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: controlGap),
+                  SizedBox.square(
+                    dimension: compact ? EnvoySpacing.controlTouchMin : null,
+                    child: EnvoyIconButton(
+                      key: const ValueKey('thread-report'),
+                      icon: Icons.flag_outlined,
+                      semanticLabel: AppStrings.threadReportBlockLabel,
+                      onPressed: onReport,
+                    ),
+                  ),
                 ],
-              ),
+              ],
             ),
-            if (data != null) ...[
-              const SizedBox(width: EnvoySpacing.space2),
-              ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: EnvoySpacing.controlTouchMin,
-                ),
-                child: OutlinedButton(
-                  key: const ValueKey('thread-takeover'),
-                  onPressed: (offline || controlBusy || !canControl)
-                      ? null
-                      : onTakeOver,
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: colors.surfaceVariant,
-                    foregroundColor: colors.onSurface,
-                    disabledForegroundColor: colors.neutral500,
-                    side: BorderSide(
-                      color: colors.outline,
-                      width: EnvoyStroke.hairline,
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: EnvoySpacing.space3,
-                      vertical: EnvoySpacing.space2,
-                    ),
-                    minimumSize: const Size(
-                      EnvoySpacing.controlTouchMin,
-                      EnvoySpacing.controlTouchMin,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(EnvoyRadii.md),
-                    ),
-                    textStyle: EnvoyTypography.caption,
-                  ),
-                  child: Text(
-                    controlLabel,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: EnvoyTypography.caption.copyWith(
-                      color: (offline || controlBusy || !canControl)
-                          ? colors.neutral500
-                          : colors.onSurface,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: EnvoySpacing.space2),
-              EnvoyIconButton(
-                key: const ValueKey('thread-report'),
-                icon: Icons.flag_outlined,
-                semanticLabel: AppStrings.threadReportBlockLabel,
-                onPressed: onReport,
-              ),
-            ],
-          ],
-        ),
+          );
+        },
       ),
     );
   }
