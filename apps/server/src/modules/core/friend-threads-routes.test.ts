@@ -968,7 +968,7 @@ describe("friend threads (C-023..C-031, FEAT-004/FEAT-005)", () => {
       return { maya, jonas, elena, thread };
     }
 
-    it("requires policy permission and mutual consent, opens confirmed plan to proposed, and later joiner sees only later messages", async () => {
+    it("requires policy permission and mutual consent, keeps the plan confirmed while the invitation is pending, and later joiner sees only later messages", async () => {
       const { maya, elena, thread } =
         await setupConfirmedWithThirdFriend();
       const preJoinMessages = await listMessages(maya, thread.id);
@@ -992,14 +992,14 @@ describe("friend threads (C-023..C-031, FEAT-004/FEAT-005)", () => {
       });
       expect(addedParticipant).not.toHaveProperty("confirmedAt");
 
-      const reopened = body<FriendThreadProjection>(
+      const pendingInvite = body<FriendThreadProjection>(
         await app.inject({
           method: "GET",
           url: `/friend-threads/${thread.id}`,
           headers: auth(maya.accessToken),
         }),
       );
-      expect(reopened.negotiationStatus).toBe("proposed");
+      expect(pendingInvite.negotiationStatus).toBe("confirmed");
       // Invited participant has not joined yet: sees no messages.
       expect(await listMessages(elena, thread.id)).toHaveLength(0);
 
@@ -1031,6 +1031,280 @@ describe("friend threads (C-023..C-031, FEAT-004/FEAT-005)", () => {
       expect(allForMaya.some((m) => m.senderAccountId === elena.account.id)).toBe(
         true,
       );
+    });
+
+    it("keeps a confirmed plan while pending, leaves it confirmed on decline, and reopens to proposed only when joining completes", async () => {
+      const { maya, jonas, elena, thread } =
+        await setupConfirmedWithThirdFriend();
+      const fran = await signIn("fran@example.com", "Fran");
+      await befriend(maya, fran, "fran@example.com");
+      await allow(fran, ["messaging", "scheduling"]);
+      autoRunNegotiation = false;
+      const preJoinMessages = await listMessages(maya, thread.id);
+      expect(preJoinMessages.length).toBeGreaterThan(0);
+      const jobsBefore = negotiationJobs.length;
+
+      // Pending invitation does not reopen a confirmed plan.
+      const addedElena = await app.inject({
+        method: "POST",
+        url: `/friend-threads/${thread.id}/participants`,
+        headers: auth(maya.accessToken),
+        payload: { accountId: elena.account.id },
+      });
+      expect(addedElena.statusCode).toBe(201);
+      expect(
+        body<FriendThreadProjection>(
+          await app.inject({
+            method: "GET",
+            url: `/friend-threads/${thread.id}`,
+            headers: auth(maya.accessToken),
+          }),
+        ).negotiationStatus,
+      ).toBe("confirmed");
+      expect(negotiationJobs).toHaveLength(jobsBefore);
+
+      // Declining the added invitation leaves the confirmed plan intact.
+      const declined = await app.inject({
+        method: "POST",
+        url: `/friend-threads/${thread.id}/joining-decision`,
+        headers: auth(elena.accessToken),
+        payload: { joiningStatus: "declined" },
+      });
+      expect(declined.statusCode).toBe(200);
+      expect(body<ThreadParticipantProjection>(declined).joiningStatus).toBe(
+        "declined",
+      );
+      expect(
+        body<FriendThreadProjection>(
+          await app.inject({
+            method: "GET",
+            url: `/friend-threads/${thread.id}`,
+            headers: auth(maya.accessToken),
+          }),
+        ).negotiationStatus,
+      ).toBe("confirmed");
+      expect(negotiationJobs).toHaveLength(jobsBefore);
+
+      // A successful join reopens to proposed and queues the join step;
+      // the new participant sees only messages created after joining.
+      const addedFran = await app.inject({
+        method: "POST",
+        url: `/friend-threads/${thread.id}/participants`,
+        headers: auth(maya.accessToken),
+        payload: { accountId: fran.account.id },
+      });
+      expect(addedFran.statusCode).toBe(201);
+      const joined = await confirm(fran, thread.id);
+      expect(joined.statusCode).toBe(200);
+      expect(
+        body<FriendThreadProjection>(
+          await app.inject({
+            method: "GET",
+            url: `/friend-threads/${thread.id}`,
+            headers: auth(maya.accessToken),
+          }),
+        ).negotiationStatus,
+      ).toBe("proposed");
+      expect(negotiationJobs).toHaveLength(jobsBefore + 1);
+      expect(negotiationJobs.at(-1)?.trigger).toBe("join");
+      expect(await listMessages(fran, thread.id)).toHaveLength(0);
+
+      modelCalls.length = 0;
+      const step = await processor.processFriendThreadNegotiation(
+        negotiationJobs.at(-1) as FriendThreadNegotiationJob,
+      );
+      expect(["confirmed", "proposed"]).toContain(step.outcome);
+      const franMessages = await listMessages(fran, thread.id);
+      expect(franMessages.length).toBeGreaterThan(0);
+      expect(
+        franMessages.every(
+          (message) =>
+            !preJoinMessages.some((prior) => prior.id === message.id),
+        ),
+      ).toBe(true);
+      const mayaAfterJoin = await listMessages(maya, thread.id);
+      expect(
+        mayaAfterJoin.some(
+          (message) =>
+            message.senderAccountId === fran.account.id &&
+            !preJoinMessages.some((prior) => prior.id === message.id),
+        ),
+      ).toBe(true);
+      expect(
+        mayaAfterJoin.some(
+          (message) => message.senderAccountId === jonas.account.id,
+        ),
+      ).toBe(true);
+    });
+
+    it("lets a non-initiator participant add their own mutual friend who is not friends with the initiator", async () => {
+      const { maya, jonas, thread } = await setupConfirmedWithThirdFriend();
+      const elena = await signIn("elena-noninit@example.com", "Elena");
+      const sofia = await signIn("sofia-noninit@example.com", "Sofia");
+      await befriend(jonas, elena, "elena-noninit@example.com");
+      const sofiaFriendshipId = await befriend(
+        jonas,
+        sofia,
+        "sofia-noninit@example.com",
+      );
+      // Sofia is also Maya's friend, but Jonas is her inviting owner.
+      await befriend(maya, sofia, "sofia-noninit@example.com");
+      await allow(elena, ["messaging", "scheduling"]);
+      await allow(sofia, ["messaging", "scheduling"]);
+      const preJoinMessages = await listMessages(maya, thread.id);
+
+      // Elena is Jonas's mutual friend and not Maya's; Jonas is a
+      // confirmed non-initiator participant, so C-031 is allowed.
+      const added = await app.inject({
+        method: "POST",
+        url: `/friend-threads/${thread.id}/participants`,
+        headers: auth(jonas.accessToken),
+        payload: { accountId: elena.account.id },
+      });
+      expect(added.statusCode).toBe(201);
+      expect(body<ThreadParticipantProjection>(added).joiningStatus).toBe(
+        "invited",
+      );
+
+      modelCalls.length = 0;
+      const joined = await confirm(elena, thread.id);
+      expect(joined.statusCode).toBe(200);
+      expect(body<ThreadParticipantProjection>(joined).joiningStatus).toBe(
+        "confirmed",
+      );
+
+      const elenaPrompt = modelCalls
+        .map(
+          (call) =>
+            call.messages.find((message) => message.role === "system")
+              ?.content ?? "",
+        )
+        .find((content) => content.includes("Elena"));
+      expect(elenaPrompt).toBeTruthy();
+      expect(
+        usageRecords.some((record) => record.accountId === elena.account.id),
+      ).toBe(true);
+      const elenaMessages = await listMessages(elena, thread.id);
+      expect(elenaMessages.length).toBeGreaterThan(0);
+      expect(
+        elenaMessages.every(
+          (message) =>
+            !preJoinMessages.some((prior) => prior.id === message.id),
+        ),
+      ).toBe(true);
+      expect(
+        elenaMessages.some(
+          (message) => message.senderAccountId === elena.account.id,
+        ),
+      ).toBe(true);
+      expect(
+        (await listMessages(maya, thread.id)).some(
+          (message) =>
+            message.senderAccountId === elena.account.id &&
+            !preJoinMessages.some((prior) => prior.id === message.id),
+        ),
+      ).toBe(true);
+
+      // Eligibility is checked between the inviting owner (Jonas) and the
+      // invitee: Sofia is still Maya's friend, but Jonas's friendship with
+      // her is withdrawn, so joining is still refused.
+      const addedSofia = await app.inject({
+        method: "POST",
+        url: `/friend-threads/${thread.id}/participants`,
+        headers: auth(jonas.accessToken),
+        payload: { accountId: sofia.account.id },
+      });
+      expect(addedSofia.statusCode).toBe(201);
+      const withdraw = await app.inject({
+        method: "POST",
+        url: `/friendships/${sofiaFriendshipId}/consent-response`,
+        headers: auth(sofia.accessToken),
+        payload: { consentStatus: "withdrawn" },
+      });
+      expect(withdraw.statusCode).toBe(200);
+      const refused = await confirm(sofia, thread.id);
+      expect(refused.statusCode).toBe(409);
+      const sofiaRow = body<ThreadParticipantProjection[]>(
+        await app.inject({
+          method: "GET",
+          url: `/friend-threads/${thread.id}/participants`,
+          headers: auth(maya.accessToken),
+        }),
+      ).find((row) => row.accountId === sofia.account.id);
+      expect(sofiaRow?.joiningStatus).toBe("blocked");
+    });
+
+    it("applies a mid-thread withdrawal cutoff only to the withdrawn participant in a 3-participant thread", async () => {
+      const maya = await signIn("maya3@example.com", "Maya");
+      const jonas = await signIn("jonas3@example.com", "Jonas");
+      const elena = await signIn("elena3@example.com", "Elena");
+      const friendshipId = await befriend(maya, jonas, "jonas3@example.com");
+      await befriend(maya, elena, "elena3@example.com");
+      await allow(maya);
+      await allow(jonas);
+      await allow(elena);
+      autoRunNegotiation = false;
+      const sessionId = await createSession(maya);
+      const thread = body<FriendThreadProjection>(
+        await propose(maya, sessionId, "Dinner on Saturday", [
+          jonas.account.id,
+          elena.account.id,
+        ]),
+      );
+      expect((await confirm(jonas, thread.id)).statusCode).toBe(200);
+      expect((await confirm(elena, thread.id)).statusCode).toBe(200);
+      await processor.processFriendThreadNegotiation({
+        friendThreadId: thread.id,
+        idempotencyKey: "before-withdrawal",
+        trigger: "manual",
+      });
+      const beforeWithdrawal = await listMessages(maya, thread.id);
+      expect(beforeWithdrawal.length).toBeGreaterThan(0);
+      const cutoff = beforeWithdrawal.at(-1)?.createdAt as string;
+
+      // Jonas withdraws his friendship consent with Maya.
+      const withdraw = await app.inject({
+        method: "POST",
+        url: `/friendships/${friendshipId}/consent-response`,
+        headers: auth(jonas.accessToken),
+        payload: { consentStatus: "withdrawn" },
+      });
+      expect(withdraw.statusCode).toBe(200);
+
+      const outcome = await processor.processFriendThreadNegotiation({
+        friendThreadId: thread.id,
+        idempotencyKey: "after-withdrawal",
+        trigger: "manual",
+      });
+      expect(outcome.outcome).toBe("confirmed");
+      const createdAfter = [...store.threadMessages.values()].filter(
+        (message) =>
+          message.friendThreadId === thread.id &&
+          message.createdAt.getTime() > Date.parse(cutoff),
+      );
+      expect(createdAfter.length).toBeGreaterThan(0);
+      expect(
+        createdAfter.some((message) => message.senderAccountId === jonas.account.id),
+      ).toBe(false);
+
+      // The withdrawn participant receives none of the new messages.
+      const jonasAfter = await listMessages(jonas, thread.id);
+      expect(
+        jonasAfter.every((message) => message.createdAt <= cutoff),
+      ).toBe(true);
+      // The other participants keep seeing messages after the cutoff.
+      for (const viewer of [maya, elena]) {
+        const visible = await listMessages(viewer, thread.id);
+        const newIds = new Set(createdAfter.map((message) => message.id));
+        expect(
+          visible.some((message) => newIds.has(message.id)),
+        ).toBe(true);
+        expect(
+          visible.filter((message) =>
+            createdAfter.some((created) => created.id === message.id),
+          ).length,
+        ).toBe(createdAfter.length);
+      }
     });
 
     it("refuses adding without policy allow, on non-active thread, or by non-joined owner", async () => {

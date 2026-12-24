@@ -24,6 +24,7 @@ import {
   personalAgentHeader,
   stampPersonalAgentMessage,
 } from "../core/thread-disclosure.js";
+import { addParticipantInvitationAuditId } from "../core/thread-participant-invitation.js";
 import {
   classifySessionIntent,
   evaluatePolicy,
@@ -478,6 +479,14 @@ export function createFriendThreadNegotiationProcessor(
         return accountCache.get(accountId) ?? null;
       };
 
+      const hasActiveFriendship = async (
+        accountAId: string,
+        accountBId: string,
+      ): Promise<boolean> =>
+        (
+          await deps.store.findFriendshipsBetween(accountAId, accountBId)
+        ).some(isActiveFriendship);
+
       for (const participant of allParticipants) {
         if (participant.joiningStatus !== "confirmed") continue;
         const account = await getAccount(participant.accountId);
@@ -486,16 +495,69 @@ export function createFriendThreadNegotiationProcessor(
           participant.personalAgentId,
         );
         if (!agent || agent.status !== "active") continue;
-        const consentActive =
-          initiator === undefined ||
-          participant.accountId === initiator.accountId
-            ? true
-            : (
-                await deps.store.findFriendshipsBetween(
-                  initiator.accountId,
-                  participant.accountId,
-                )
-              ).some(isActiveFriendship);
+        // Consent eligibility runs between the inviting owner and the
+        // invitee (FEAT-004/FEAT-005): initial invitees are checked
+        // against the initiator, while a participant added to an active
+        // thread is checked against its inviting owner recorded on the
+        // C-031 invitation audit (possibly a non-initiator).
+        let consentActive = true;
+        if (
+          initiator !== undefined &&
+          participant.accountId !== initiator.accountId
+        ) {
+          const isInitialParticipant =
+            participant.createdAt.getTime() <= thread.createdAt.getTime();
+          if (isInitialParticipant) {
+            consentActive = await hasActiveFriendship(
+              initiator.accountId,
+              participant.accountId,
+            );
+          } else {
+            const otherConfirmed = allParticipants.filter(
+              (other) =>
+                other.accountId !== participant.accountId &&
+                other.joiningStatus === "confirmed",
+            );
+            let inviter: ThreadParticipantRecord | undefined;
+            for (const other of otherConfirmed) {
+              const invitationAudit = await deps.store.findActionLogEntryById(
+                addParticipantInvitationAuditId(
+                  thread.id,
+                  other.accountId,
+                  participant.id,
+                ),
+              );
+              if (
+                invitationAudit &&
+                invitationAudit.accountId === other.accountId &&
+                invitationAudit.friendThreadId === thread.id
+              ) {
+                inviter = other;
+                break;
+              }
+            }
+            if (inviter !== undefined) {
+              consentActive = await hasActiveFriendship(
+                participant.accountId,
+                inviter.accountId,
+              );
+            } else {
+              // Fallback for rows seeded without a C-031 audit entry.
+              consentActive = false;
+              for (const other of otherConfirmed) {
+                if (
+                  await hasActiveFriendship(
+                    participant.accountId,
+                    other.accountId,
+                  )
+                ) {
+                  consentActive = true;
+                  break;
+                }
+              }
+            }
+          }
+        }
         if (!consentActive) continue; // withdrawn consent stops this agent
         activeParticipants.push(participant);
         ownerContexts.set(participant.accountId, {
