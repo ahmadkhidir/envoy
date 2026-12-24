@@ -114,8 +114,8 @@ Flat geometric-organic vector illustration on a 180x110 horizontal canvas, trans
 
 | Slot | File | Status |
 |---|---|---|
-| master | no-action-log-route/master.svg | Pending |
-| dark | no-action-log-route/dark.svg | Pending |
+| master | no-action-log-route/master.svg | Done |
+| dark | no-action-log-route/dark.svg | Done |
 
 ## agent-activity-motion — Motion
 
