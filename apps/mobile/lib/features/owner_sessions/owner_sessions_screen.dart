@@ -2,14 +2,14 @@
 // (docs/Envoy/screens/02-owner-sessions.md). Visual Focus: Owner
 // session list owns the screen. Composition translates Stitch screen
 // 02 (project 2559229289860396007) on the #66/#61 shared shell and DS
-// primitives: app-shell header, intro line with the Memory quick
-// link, surface-variant session cards with heading/caption/body/pill
-// and chevron, inline status notice, pill New session FAB, and the
-// fixed five-tab bottom navigation with Sessions active (no invented
-// link-list navigation). Wired to C-017/C-018 (FEAT-003): rows open
-// the session detail, the FAB creates a fresh session and navigates
-// to it. Server state lives in `ownerSessionsProvider` (ADR-004);
-// offline keeps cached rows readable with open/create paused.
+// primitives: app-shell header, concise intro line, surface-variant
+// session cards with heading/status pill/activity caption/chevron,
+// quiet scope note with the Memory quick link, and the pill New
+// session FAB (hidden while the empty card carries the single primary
+// action). Wired to C-017/C-018 (FEAT-003): rows open the session
+// detail, the FAB creates a fresh session and navigates to it. Server
+// state lives in `ownerSessionsProvider` (ADR-004); offline keeps
+// cached rows readable with open/create paused.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -94,13 +94,18 @@ class _OwnerSessionsScreenState extends ConsumerState<OwnerSessionsScreen> {
         !_offline &&
         !sessionExpired &&
         sessionsAsync.value != null;
+    // The empty card carries its own primary New session action, so
+    // the shell FAB stays hidden there; populated states keep the FAB.
+    final showFab = !(sessions != null && sessions.isEmpty);
 
     return EnvoyAppShell(
       title: AppStrings.sessionsTitle,
       activeTab: EnvoyShellTab.sessions,
-      fabLabel: _creating
-          ? AppStrings.sessionsCreating
-          : AppStrings.newSessionAction,
+      fabLabel: showFab
+          ? (_creating
+                ? AppStrings.sessionsCreating
+                : AppStrings.newSessionAction)
+          : null,
       fabIcon: Icons.add,
       fabEnabled: fabEnabled,
       onFabPressed: _createAndOpen,
@@ -114,7 +119,7 @@ class _OwnerSessionsScreenState extends ConsumerState<OwnerSessionsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _introRow(colors),
+            _intro(colors),
             const SizedBox(height: EnvoySpacing.space5),
             if (_offline) ...[
               EnvoyFeedbackStrip(
@@ -150,7 +155,7 @@ class _OwnerSessionsScreenState extends ConsumerState<OwnerSessionsScreen> {
               _sessionList(sessions),
             if (!offlineInitialLoad) ...[
               const SizedBox(height: EnvoySpacing.space5),
-              _inlineNotice(colors),
+              _scopeFooter(colors),
             ],
           ],
         ),
@@ -158,26 +163,12 @@ class _OwnerSessionsScreenState extends ConsumerState<OwnerSessionsScreen> {
     );
   }
 
-  Widget _introRow(EnvoyColors colors) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Text(
-            AppStrings.sessionsIntro,
-            style: EnvoyTypography.body.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
-          ),
-        ),
-        const SizedBox(width: EnvoySpacing.space2),
-        EnvoyButton(
-          variant: EnvoyButtonVariant.secondary,
-          label: AppStrings.memoryTitle,
-          icon: Icons.psychology_outlined,
-          onPressed: _offline ? null : () => context.push(AppRoutes.memory),
-        ),
-      ],
+  Widget _intro(EnvoyColors colors) {
+    return Text(
+      AppStrings.sessionsIntro,
+      style: EnvoyTypography.body.copyWith(
+        color: colors.onSurfaceVariant,
+      ),
     );
   }
 
@@ -288,9 +279,6 @@ class _OwnerSessionsScreenState extends ConsumerState<OwnerSessionsScreen> {
     final activeDate = localizations.formatMediumDate(session.updatedAt);
     final active = session.status == OwnerSessionStatus.active;
     final enabled = !_offline && active;
-    final body = active
-        ? AppStrings.sessionCardBodyActive
-        : AppStrings.sessionCardBodyClosed;
 
     return EnvoyCard(
       variant: EnvoyCardVariant.interactive,
@@ -298,86 +286,85 @@ class _OwnerSessionsScreenState extends ConsumerState<OwnerSessionsScreen> {
           ? () => context.push(AppRoutes.sessionDetail(session.id))
           : null,
       semanticLabel: enabled ? AppStrings.openSessionSemantics : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      AppStrings.sessionTitle,
-                      style: EnvoyTypography.heading.copyWith(
-                        color: colors.onSurface,
+                    Expanded(
+                      child: Text(
+                        AppStrings.sessionTitle,
+                        style: EnvoyTypography.heading.copyWith(
+                          color: colors.onSurface,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: EnvoySpacing.space1),
-                    Text(
-                      AppStrings.sessionStarted(startedDate),
-                      style: EnvoyTypography.caption.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: EnvoySpacing.space1),
-                    Text(
-                      AppStrings.sessionLastActivity(activeDate),
-                      style: EnvoyTypography.caption.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
+                    const SizedBox(width: EnvoySpacing.space2),
+                    EnvoyPill(
+                      label: active
+                          ? AppStrings.sessionActive
+                          : AppStrings.sessionClosed,
+                      tone: active
+                          ? EnvoyPillTone.success
+                          : EnvoyPillTone.neutral,
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: EnvoySpacing.space2),
-              Icon(
-                Icons.chevron_right,
-                size: EnvoySpacing.iconSm,
-                color: colors.onSurfaceVariant,
-              ),
-            ],
-          ),
-          const SizedBox(height: EnvoySpacing.space2),
-          Text(
-            body,
-            style: EnvoyTypography.body.copyWith(
-              color: colors.onSurfaceVariant,
+                const SizedBox(height: EnvoySpacing.space1),
+                if (startedDate != activeDate) ...[
+                  Text(
+                    AppStrings.sessionStarted(startedDate),
+                    style: EnvoyTypography.caption.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: EnvoySpacing.space1),
+                ],
+                Text(
+                  AppStrings.sessionLastActivity(activeDate),
+                  style: EnvoyTypography.caption.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: EnvoySpacing.space2),
-          EnvoyPill(
-            label: active ? AppStrings.sessionActive : AppStrings.sessionClosed,
-            tone: active ? EnvoyPillTone.success : EnvoyPillTone.neutral,
-          ),
+          if (enabled) ...[
+            const SizedBox(width: EnvoySpacing.space2),
+            Icon(
+              Icons.chevron_right,
+              size: EnvoySpacing.iconSm,
+              color: colors.onSurfaceVariant,
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _inlineNotice(EnvoyColors colors) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surfaceVariant,
-        borderRadius: BorderRadius.circular(EnvoyRadii.sm),
-        border: Border.all(
-          color: colors.outline.withValues(alpha: EnvoyOpacity.borderSubtle),
-          width: EnvoyStroke.hairline,
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: EnvoySpacing.space3,
-          vertical: EnvoySpacing.space2,
-        ),
-        child: Text(
-          AppStrings.sessionsInlineNotice,
+  Widget _scopeFooter(EnvoyColors colors) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          AppStrings.sessionsScopeNotice,
           style: EnvoyTypography.caption.copyWith(
             color: colors.onSurfaceVariant,
           ),
         ),
-      ),
+        const SizedBox(height: EnvoySpacing.space1),
+        EnvoyButton(
+          variant: EnvoyButtonVariant.tertiary,
+          label: AppStrings.memoryTitle,
+          icon: Icons.psychology_outlined,
+          onPressed: _offline ? null : () => context.push(AppRoutes.memory),
+        ),
+      ],
     );
   }
 }

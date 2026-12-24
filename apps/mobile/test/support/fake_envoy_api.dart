@@ -142,13 +142,14 @@ class FakeEnvoyApi implements EnvoyApi {
     required String id,
     String status = 'active',
     DateTime? createdAt,
+    DateTime? updatedAt,
   }) => OwnerSession(
     id: id,
     accountId: 'me-1',
     personalAgentId: 'agent-1',
     status: OwnerSessionStatus.fromWire(status),
     createdAt: createdAt ?? _now,
-    updatedAt: createdAt ?? _now,
+    updatedAt: updatedAt ?? createdAt ?? _now,
   );
 
   static SessionMessage sessionMessage({

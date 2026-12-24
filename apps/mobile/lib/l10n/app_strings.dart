@@ -49,18 +49,12 @@ abstract final class AppStrings {
   static const String sessionsTitle = 'Owner sessions';
   static const String sessionsHeading = 'Your sessions';
   static const String sessionsIntro =
-      'Resume a private session with your personal agent or start a '
-      'fresh goal.';
-  static const String sessionsInlineNotice =
+      'Resume a session or start a fresh goal.';
+  static const String sessionsScopeNotice =
       'Only confirmed memory, profile, and policy cross sessions.';
-  static const String sessionCardBodyActive =
-      'Continue this private session with your personal agent.';
-  static const String sessionCardBodyClosed =
-      'This session is closed. Start a new session to continue.';
   static const String sessionsEmptyHeading = 'No sessions yet';
   static const String sessionsEmptyBody =
-      'Start a fresh session by stating a goal to your personal agent. '
-      'Your personal agent acts only inside the rules you set.';
+      'Start a fresh session by stating a goal.';
   static const String newSessionAction = 'New session';
 
   // 03 Owner Session (/sessions/:id) — Visual Focus: Message
