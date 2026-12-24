@@ -214,21 +214,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('footer links reach the declared exit routes', (tester) async {
+  testWidgets('signed-out screen exposes no exit shortcut', (tester) async {
     await _pump(tester, FakeEnvoyApi());
 
-    await tester.tap(find.text(AppStrings.previewAgentControls));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text(AppStrings.agentControlsTitle), findsWidgets);
+    expect(find.text(AppStrings.enterOwnerSessions), findsNothing);
+    expect(find.text('Preview Agent Controls'), findsNothing);
+    expect(find.text(AppStrings.sessionsTitle), findsNothing);
+    expect(find.text(AppStrings.agentControlsTitle), findsNothing);
+  });
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
+  testWidgets('sign-in form and Continue own the first 320px view', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
     await tester.pumpWidget(_app(FakeEnvoyApi()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(AppStrings.enterOwnerSessions));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text(AppStrings.sessionsTitle), findsWidgets);
+
+    const firstViewBottom = 640.0;
+    expect(
+      tester.getBottomLeft(find.byKey(_emailKey)).dy,
+      lessThanOrEqualTo(firstViewBottom),
+    );
+    expect(
+      tester
+          .getBottomLeft(find.byKey(const ValueKey('sign-in-password')))
+          .dy,
+      lessThanOrEqualTo(firstViewBottom),
+    );
+    expect(
+      tester.getBottomLeft(find.text(AppStrings.continueAction)).dy,
+      lessThanOrEqualTo(firstViewBottom),
+    );
   });
 }

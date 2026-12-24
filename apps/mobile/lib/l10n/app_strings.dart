@@ -11,25 +11,18 @@ abstract final class AppStrings {
       'inside rules you set.';
 
   // 01 Sign In (/sign-in) — Visual Focus: Sign-in form (FEAT-001;
-  // copy follows Stitch screen 01, the composition authority)
-  static const String signInTitle = 'Sign in';
-  static const String signInHeading =
-      'Your personal agent, inside rules you set';
-  static const String signInLead =
-      'Sign in to provision one persistent personal agent that '
-      'coordinates with mutual friends under your explicit boundaries.';
-  static const String signInCardTitle = 'Sign in to Envoy';
+  // composition follows Stitch screen 01, copy trimmed so each fact
+  // is stated once and the form owns the first view)
+  static const String signInHeading = 'Sign in to Envoy';
+  static const String signInLead = 'One personal agent, inside your rules.';
   static const String emailLabel = 'Email address';
   static const String emailPlaceholder = 'you@example.com';
-  static const String emailHint =
-      'Provisioning creates exactly one personal agent for your account.';
   static const String continueAction = 'Continue';
   static const String provisioningAction = 'Provisioning…';
-  static const String provisioningReady = 'Ready to provision';
-  static const String provisioningWorking = 'Provisioning agent…';
-  static const String provisioned = 'Agent provisioned';
+  static const String provisioningReady = 'Ready';
+  static const String provisioningWorking = 'Provisioning';
+  static const String provisioned = 'Provisioned';
   static const String notProvisioned = 'Not provisioned';
-  static const String oneAgentPerOwner = '1 agent per owner';
   static const String signInIllustrationSemantics =
       'One personal agent route inside owner-set rules pointing to sign-in';
   static const String brandmarkSemantics = 'Envoy brandmark';
@@ -46,15 +39,11 @@ abstract final class AppStrings {
   static const String signInOfflineBanner =
       'You\'re offline. Reconnect to sign in.';
   static const String retryAction = 'Retry';
-  static const String signInSuccess =
-      'Your personal agent is ready. Exactly one personal agent was '
-      'provisioned for your account.';
+  static const String signInSuccess = 'Your personal agent is ready.';
   static const String continueToAgentControls = 'Continue to Agent Controls';
   static const String enterOwnerSessions = 'Enter Owner Sessions';
-  static const String previewAgentControls = 'Preview Agent Controls';
   static const String signInFooterDisclosure =
-      'US & EU launch · Every agent message is always disclosed as '
-      'an agent.';
+      'US & EU launch · Agent messages are labeled.';
 
   // 02 Owner Sessions (/sessions) — Visual Focus: Owner session list
   static const String sessionsTitle = 'Owner sessions';
@@ -399,7 +388,7 @@ abstract final class AppStrings {
   // project configuration. Sign-in never falls back to a fake token.
   static const String passwordLabel = 'Password';
   static const String passwordPlaceholder = 'Your password';
-  static const String passwordHint = 'Enter your account password';
+  static const String passwordHint = 'Enter your password.';
   static const String continueWithGoogle = 'Continue with Google';
   static const String googleCancelled =
       'Google sign-in was cancelled. Nothing was sent.';
