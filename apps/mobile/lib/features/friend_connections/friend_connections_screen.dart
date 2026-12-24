@@ -2,23 +2,21 @@
 // (docs/Envoy/screens/04-friend-connections.md). Visual Focus:
 // Friendship and consent list; consent state owns each row and
 // safety actions stay inside the row overflow sheet. Composition
-// translates Stitch screen 04 look-first on the #66 DS primitives:
-// the fixed app-shell header ("Friends") + 5-tab bottom nav
-// (Friends active), the intro + secondary "Invite friend" action
-// row, surface-variant cards (neutral-100, outline/80 border,
-// shadow-sm) with lagoon-500/60 accent borders on action cards,
-// avatar circles and status pills, accept/decline/withdraw option
-// pills inside a primary "Respond to invitation" button, the
-// awaiting-consent warning card, connected-friend rows with the
-// overflow "..." control, friend-thread cards, and friend groups.
-// The invite email form opens in a Stitch bottom sheet (the Stitch
-// screen has no top form card); the safety sheet and join
-// confirmation sheet follow the same Stitch sheet language.
-// Wired to C-008..C-016, C-024, C-028 and C-052 (FEAT-002 mutual
-// consent, FEAT-004 joining confirmation, FEAT-011 safety). Server
-// state lives in `friendshipsProvider` / `friendGroupsProvider`
-// (ADR-004); this widget owns drafts, selections, and sheet phase
-// only.
+// translates Stitch screen 04 on the #66 DS primitives: the fixed
+// app-shell header ("Friends") + 5-tab bottom nav (Friends active),
+// one "Invite friend" action (in the intro row once a friendship
+// exists, inside the empty card otherwise), the consent action card
+// with accept/decline/withdraw pills and primary response, the
+// awaiting-consent warning notice, connected-friend rows with the
+// overflow "..." control, friend-thread rows, and friend groups as
+// secondary list sections. Each list section is one bordered surface
+// with hairline row dividers; the create/edit group form stays
+// collapsed behind a "New group" entry, and the invite/safety/join
+// sheets each use a single header close pattern. Wired to
+// C-008..C-016, C-024, C-028 and C-052 (FEAT-002 mutual consent,
+// FEAT-004 joining confirmation, FEAT-011 safety). Server state lives
+// in `friendshipsProvider` / `friendGroupsProvider` (ADR-004); this
+// widget owns drafts, selections, and sheet phase only.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -147,6 +145,7 @@ class _FriendConnectionsScreenState
 
   final TextEditingController _groupNameController = TextEditingController();
   final Set<String> _selectedMembers = {};
+  bool _groupFormOpen = false;
   String? _editingGroupId;
   bool _savingGroup = false;
   String? _groupError;
@@ -299,8 +298,7 @@ class _FriendConnectionsScreenState
                       const SizedBox(height: EnvoySpacing.space4),
                       _SheetHeader(
                         title: AppStrings.inviteHeading,
-                        caption: AppStrings.inviteSheetCaption,
-                        closeLabel: AppStrings.cancelAction,
+                        closeLabel: AppStrings.closeAction,
                         onClose: _inviting
                             ? null
                             : () => Navigator.of(sheetContext).pop(),
@@ -346,15 +344,6 @@ class _FriendConnectionsScreenState
                           message: AppStrings.friendsOfflineBanner,
                         ),
                       ],
-                      const SizedBox(height: EnvoySpacing.space2),
-                      EnvoyButton(
-                        variant: EnvoyButtonVariant.tertiary,
-                        label: AppStrings.cancelAction,
-                        expand: true,
-                        onPressed: _inviting
-                            ? null
-                            : () => Navigator.of(sheetContext).pop(),
-                      ),
                     ],
                   ),
                 ),
@@ -409,8 +398,22 @@ class _FriendConnectionsScreenState
 
   // ---- friend groups (C-013/C-014/C-016) ----------------------------
 
+  void _openCreateGroup() {
+    if (_offline) return;
+    setState(() {
+      _groupFormOpen = true;
+      _editingGroupId = null;
+      _groupNameController.clear();
+      _selectedMembers.clear();
+      _groupError = null;
+      _groupFieldError = null;
+      _groupMessage = null;
+    });
+  }
+
   void _startEditingGroup(ListFriendGroupsResponseItem group) {
     setState(() {
+      _groupFormOpen = true;
       _editingGroupId = group.id;
       _groupNameController.text = group.name;
       _selectedMembers
@@ -424,10 +427,12 @@ class _FriendConnectionsScreenState
 
   void _cancelEditingGroup() {
     setState(() {
+      _groupFormOpen = false;
       _editingGroupId = null;
       _groupNameController.clear();
       _selectedMembers.clear();
       _groupFieldError = null;
+      _groupError = null;
     });
   }
 
@@ -462,8 +467,13 @@ class _FriendConnectionsScreenState
         _offlineOverride = false;
         _savingGroup = false;
         _groupMessage = AppStrings.groupSaved;
+        _groupFormOpen = false;
+        _editingGroupId = null;
+        _groupNameController.clear();
+        _selectedMembers.clear();
+        _groupFieldError = null;
+        _groupError = null;
       });
-      _cancelEditingGroup();
     } on EnvoyOfflineException {
       _markOffline();
       if (!mounted) return;
@@ -699,13 +709,6 @@ class _FriendConnectionsScreenState
                         label: AppStrings.reportFriendAgent,
                         expand: true,
                         onPressed: _offline ? null : doReport,
-                      ),
-                      const SizedBox(height: EnvoySpacing.space2),
-                      EnvoyButton(
-                        variant: EnvoyButtonVariant.tertiary,
-                        label: AppStrings.cancelAction,
-                        expand: true,
-                        onPressed: () => Navigator.of(sheetContext).pop(),
                       ),
                     ],
                   ],
@@ -1010,15 +1013,14 @@ class _FriendConnectionsScreenState
                 onRetry: _reloadAll,
               )
             else ...[
-              _inviteRow(colors),
-              const SizedBox(height: EnvoySpacing.space5),
-              if (reloading) _reloadRow(colors),
               if (_friendships.isEmpty) ...[
                 _emptyCard(colors),
                 const SizedBox(height: EnvoySpacing.space5),
               ] else ...[
+                _inviteRow(colors),
+                const SizedBox(height: EnvoySpacing.space5),
+                if (reloading) _reloadRow(colors),
                 _friendshipSections(colors),
-                const SizedBox(height: EnvoySpacing.space1),
               ],
               _threadsSection(colors),
               const SizedBox(height: EnvoySpacing.space5),
@@ -1099,7 +1101,7 @@ class _FriendConnectionsScreenState
         ),
         const SizedBox(width: EnvoySpacing.space3),
         EnvoyButton(
-          key: const ValueKey('invite-friend-header'),
+          key: const ValueKey('invite-friend'),
           variant: EnvoyButtonVariant.secondary,
           label: AppStrings.inviteAction,
           icon: Icons.person_add_alt_1,
@@ -1146,7 +1148,7 @@ class _FriendConnectionsScreenState
           ),
           const SizedBox(height: EnvoySpacing.space4),
           EnvoyButton(
-            key: const ValueKey('invite-friend-empty'),
+            key: const ValueKey('invite-friend'),
             label: AppStrings.inviteAction,
             icon: Icons.person_add_alt_1,
             expand: true,
@@ -1168,36 +1170,87 @@ class _FriendConnectionsScreenState
       children: [
         if (needs.isNotEmpty) ...[
           _sectionHeading(AppStrings.needsConsentHeading),
-          for (final f in needs) ...[
-            _consentCard(f, colors),
-            const SizedBox(height: EnvoySpacing.space3),
+          for (var i = 0; i < needs.length; i++) ...[
+            _consentCard(needs[i], colors),
+            if (i < needs.length - 1)
+              const SizedBox(height: EnvoySpacing.space3),
           ],
-          const SizedBox(height: EnvoySpacing.space1),
+          const SizedBox(height: EnvoySpacing.space4),
         ],
         if (awaiting.isNotEmpty) ...[
           _sectionHeading(AppStrings.awaitingHeading),
-          for (final f in awaiting) ...[
-            _pendingNotice(f, colors),
-            const SizedBox(height: EnvoySpacing.space3),
+          for (var i = 0; i < awaiting.length; i++) ...[
+            _pendingNotice(awaiting[i], colors),
+            if (i < awaiting.length - 1)
+              const SizedBox(height: EnvoySpacing.space3),
           ],
-          const SizedBox(height: EnvoySpacing.space1),
+          const SizedBox(height: EnvoySpacing.space4),
         ],
         if (active.isNotEmpty) ...[
           _sectionHeading(AppStrings.connectedHeading(active.length)),
-          for (var i = 0; i < active.length; i++) ...[
-            _friendRow(active[i], colors, filled: i.isEven),
-            const SizedBox(height: EnvoySpacing.space3),
-          ],
-          const SizedBox(height: EnvoySpacing.space1),
+          _listSurface(colors, [
+            for (var i = 0; i < active.length; i++)
+              _friendRow(active[i], colors, filled: i.isEven),
+          ]),
+          const SizedBox(height: EnvoySpacing.space4),
         ],
         if (others.isNotEmpty) ...[
           _sectionHeading(AppStrings.otherConnectionsHeading),
-          for (final f in others) ...[
-            _friendRow(f, colors, filled: false),
-            const SizedBox(height: EnvoySpacing.space3),
-          ],
-          const SizedBox(height: EnvoySpacing.space1),
+          _listSurface(colors, [
+            for (final f in others) _friendRow(f, colors, filled: false),
+          ]),
+          const SizedBox(height: EnvoySpacing.space4),
         ],
+      ],
+    );
+  }
+
+  /// One bordered surface for a section's rows, with hairline dividers
+  /// between them so the page stays a list rather than a stack of
+  /// separate cards.
+  Widget _listSurface(EnvoyColors colors, List<Widget> rows) {
+    return EnvoyCard(
+      padding: EdgeInsets.zero,
+      borderColor: colors.outline,
+      borderOpacity: EnvoyOpacity.borderStrong,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0)
+              Divider(
+                height: EnvoyStroke.hairline,
+                thickness: EnvoyStroke.hairline,
+                color: colors.outline.withValues(
+                  alpha: EnvoyOpacity.borderSubtle,
+                ),
+              ),
+            rows[i],
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _emptyPrompt(
+    EnvoyColors colors, {
+    required String title,
+    required String body,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: EnvoyTypography.label.copyWith(color: colors.onSurface),
+        ),
+        const SizedBox(height: EnvoySpacing.space1),
+        Text(
+          body,
+          style: EnvoyTypography.caption.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
       ],
     );
   }
@@ -1469,9 +1522,8 @@ class _FriendConnectionsScreenState
     final label = _friendLabel(f);
     final active = _isActive(f);
     final pill = _statePill(f);
-    return EnvoyCard(
-      borderColor: colors.outline,
-      borderOpacity: EnvoyOpacity.borderStrong,
+    return Padding(
+      padding: const EdgeInsets.all(EnvoySpacing.space4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1569,38 +1621,20 @@ class _FriendConnectionsScreenState
             onRetry: _reloadThreads,
           )
         else if (_threads.isEmpty)
-          EnvoyCard(
-            borderColor: colors.outline,
-            borderOpacity: EnvoyOpacity.borderStrong,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppStrings.friendThreadsEmptyHeading,
-                  style: EnvoyTypography.label.copyWith(
-                    color: colors.onSurface,
-                  ),
-                ),
-                const SizedBox(height: EnvoySpacing.space2),
-                Text(
-                  AppStrings.friendThreadsEmptyBody,
-                  style: EnvoyTypography.caption.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
+          _emptyPrompt(
+            colors,
+            title: AppStrings.friendThreadsEmptyHeading,
+            body: AppStrings.friendThreadsEmptyBody,
           )
         else
-          for (final thread in _threads) ...[
-            _threadCard(thread, colors),
-            const SizedBox(height: EnvoySpacing.space3),
-          ],
+          _listSurface(colors, [
+            for (final thread in _threads) _threadRow(thread, colors),
+          ]),
       ],
     );
   }
 
-  Widget _threadCard(FriendThread thread, EnvoyColors colors) {
+  Widget _threadRow(FriendThread thread, EnvoyColors colors) {
     final declined = _declinedThreadIds.contains(thread.id);
     final joined =
         !declined &&
@@ -1639,11 +1673,8 @@ class _FriendConnectionsScreenState
       ),
     };
 
-    return EnvoyCard(
-      borderColor: invited ? colors.lagoon500 : colors.outline,
-      borderOpacity: invited
-          ? EnvoyOpacity.borderSubtle
-          : EnvoyOpacity.borderStrong,
+    return Padding(
+      padding: const EdgeInsets.all(EnvoySpacing.space4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1679,6 +1710,7 @@ class _FriendConnectionsScreenState
   Widget _groupsSection(EnvoyColors colors) {
     final textTheme = Theme.of(context).textTheme;
     final eligible = _eligibleMembers;
+    final canCreate = eligible.isNotEmpty && !_groupFormOpen;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1690,200 +1722,184 @@ class _FriendConnectionsScreenState
                 style: textTheme.headlineSmall,
               ),
             ),
-            Text(
-              AppStrings.groupsScopeNote,
-              style: EnvoyTypography.caption.copyWith(
-                color: colors.onSurfaceVariant,
+            if (canCreate) ...[
+              const SizedBox(width: EnvoySpacing.space2),
+              EnvoyButton(
+                key: const ValueKey('create-group'),
+                variant: EnvoyButtonVariant.tertiary,
+                label: AppStrings.createGroupAction,
+                icon: Icons.add,
+                onPressed: _offline ? null : _openCreateGroup,
               ),
-            ),
+            ],
           ],
         ),
         const SizedBox(height: EnvoySpacing.space3),
-        if (_groups.isEmpty)
-          EnvoyCard(
-            borderColor: colors.outline,
-            borderOpacity: EnvoyOpacity.borderStrong,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppStrings.groupsEmptyHeading,
+        if (_groups.isEmpty) ...[
+          if (!_groupFormOpen)
+            _emptyPrompt(
+              colors,
+              title: AppStrings.groupsEmptyHeading,
+              body: eligible.isEmpty
+                  ? AppStrings.noEligibleMembers
+                  : AppStrings.groupsEmptyBody,
+            ),
+        ] else
+          _listSurface(colors, [
+            for (final group in _groups) _groupRow(group, colors),
+          ]),
+        if (_groupMessage != null) ...[
+          const SizedBox(height: EnvoySpacing.space3),
+          EnvoyFeedbackStrip(
+            kind: EnvoyFeedbackKind.success,
+            message: _groupMessage!,
+          ),
+        ],
+        if (_groupFormOpen) ...[
+          const SizedBox(height: EnvoySpacing.space3),
+          _groupForm(colors, eligible),
+        ],
+      ],
+    );
+  }
+
+  Widget _groupRow(ListFriendGroupsResponseItem group, EnvoyColors colors) {
+    return InkWell(
+      key: ValueKey('group-${group.id}'),
+      onTap: _offline ? null : () => _startEditingGroup(group),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: EnvoySpacing.space4,
+          vertical: EnvoySpacing.space3,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    group.name,
+                    style: EnvoyTypography.label.copyWith(
+                      color: colors.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: EnvoySpacing.space1),
+                  Text(
+                    _memberLabels(group),
+                    style: EnvoyTypography.caption.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: EnvoySpacing.space3),
+            EnvoyPill(
+              label: AppStrings.membersCount(group.memberAccountIds.length),
+              tone: EnvoyPillTone.primary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _groupForm(
+    EnvoyColors colors,
+    List<ListFriendshipsResponseItem> eligible,
+  ) {
+    return EnvoyCard(
+      key: const ValueKey('group-form'),
+      borderColor: colors.outline,
+      borderOpacity: EnvoyOpacity.borderStrong,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            _editingGroupId == null
+                ? AppStrings.createGroupHeading
+                : AppStrings.editGroupHeading,
+            style: EnvoyTypography.label.copyWith(color: colors.onSurface),
+          ),
+          const SizedBox(height: EnvoySpacing.space3),
+          EnvoyInputField(
+            fieldKey: const ValueKey('group-name'),
+            label: AppStrings.groupNameLabel,
+            controller: _groupNameController,
+            hintText: AppStrings.groupNamePlaceholder,
+            errorText: _groupFieldError,
+            enabled: !_savingGroup && !_offline,
+            autocorrect: false,
+          ),
+          const SizedBox(height: EnvoySpacing.space3),
+          Text(
+            AppStrings.groupMembersLegend,
+            style: EnvoyTypography.caption.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: EnvoySpacing.space1),
+          if (eligible.isEmpty)
+            Text(
+              AppStrings.noEligibleMembers,
+              style: EnvoyTypography.caption.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            )
+          else
+            for (final f in eligible)
+              CheckboxListTile(
+                value: _selectedMembers.contains(_otherAccountId(f)),
+                enabled: !_savingGroup && !_offline,
+                controlAffinity: ListTileControlAffinity.leading,
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: Text(
+                  _friendLabel(f),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: EnvoyTypography.label.copyWith(
                     color: colors.onSurface,
                   ),
                 ),
-                const SizedBox(height: EnvoySpacing.space2),
-                Text(
-                  AppStrings.groupsEmptyBody,
-                  style: EnvoyTypography.caption.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          )
-        else
-          for (final group in _groups) ...[
-            EnvoyCard(
-              borderColor: colors.outline,
-              borderOpacity: EnvoyOpacity.borderStrong,
-              onTap: _offline ? null : () => _startEditingGroup(group),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          group.name,
-                          style: EnvoyTypography.label.copyWith(
-                            color: colors.onSurface,
-                          ),
-                        ),
-                        const SizedBox(height: EnvoySpacing.space1),
-                        Text(
-                          _memberLabels(group),
-                          style: EnvoyTypography.caption.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: EnvoySpacing.space3),
-                  EnvoyPill(
-                    label: AppStrings.membersCount(
-                      group.memberAccountIds.length,
-                    ),
-                    tone: EnvoyPillTone.primary,
-                  ),
-                ],
+                onChanged: (checked) {
+                  setState(() {
+                    final id = _otherAccountId(f);
+                    if (checked == true) {
+                      _selectedMembers.add(id);
+                    } else {
+                      _selectedMembers.remove(id);
+                    }
+                  });
+                },
               ),
-            ),
-            const SizedBox(height: EnvoySpacing.space2),
-          ],
-        const SizedBox(height: EnvoySpacing.space3),
-        EnvoyCard(
-          borderColor: colors.outline,
-          borderOpacity: EnvoyOpacity.borderStrong,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                _editingGroupId == null
-                    ? AppStrings.createGroupHeading
-                    : AppStrings.editGroupHeading,
-                style: EnvoyTypography.label.copyWith(color: colors.onSurface),
-              ),
-              if (_editingGroupId != null) ...[
-                const SizedBox(height: EnvoySpacing.space2),
-                Text(
-                  AppStrings.editingGroupBody(_groupNameController.text),
-                  style: EnvoyTypography.caption.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ],
-              const SizedBox(height: EnvoySpacing.space3),
-              EnvoyInputField(
-                fieldKey: const ValueKey('group-name'),
-                label: AppStrings.groupNameLabel,
-                controller: _groupNameController,
-                hintText: AppStrings.groupNamePlaceholder,
-                errorText: _groupFieldError,
-                enabled: !_savingGroup && !_offline,
-                autocorrect: false,
-              ),
-              const SizedBox(height: EnvoySpacing.space3),
-              Text(
-                AppStrings.groupMembersLegend,
-                style: EnvoyTypography.caption.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: EnvoySpacing.space2),
-              if (eligible.isEmpty)
-                Text(
-                  AppStrings.noEligibleMembers,
-                  style: EnvoyTypography.caption.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                )
-              else
-                for (final f in eligible) ...[
-                  Material(
-                    color: colors.surface,
-                    clipBehavior: Clip.antiAlias,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(EnvoyRadii.sm),
-                      side: BorderSide(
-                        color: colors.outline,
-                        width: EnvoyStroke.hairline,
-                      ),
-                    ),
-                    child: CheckboxListTile(
-                      value: _selectedMembers.contains(_otherAccountId(f)),
-                      enabled: !_savingGroup && !_offline,
-                      controlAffinity: ListTileControlAffinity.leading,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: EnvoySpacing.space3,
-                      ),
-                      dense: true,
-                      title: Text(
-                        _friendLabel(f),
-                        style: EnvoyTypography.label.copyWith(
-                          color: colors.onSurface,
-                        ),
-                      ),
-                      onChanged: (checked) {
-                        setState(() {
-                          final id = _otherAccountId(f);
-                          if (checked == true) {
-                            _selectedMembers.add(id);
-                          } else {
-                            _selectedMembers.remove(id);
-                          }
-                        });
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: EnvoySpacing.space2),
-                ],
-              const SizedBox(height: EnvoySpacing.space1),
-              _SurfaceActionButton(
-                label: _savingGroup
-                    ? AppStrings.savingGroup
-                    : AppStrings.saveGroupAction,
-                loading: _savingGroup,
-                minHeight: EnvoySpacing.controlPrimary,
-                onPressed: (_savingGroup || _offline) ? null : _saveGroup,
-              ),
-              if (_editingGroupId != null)
-                EnvoyButton(
-                  variant: EnvoyButtonVariant.tertiary,
-                  label: AppStrings.cancelEditGroup,
-                  expand: true,
-                  onPressed: _savingGroup ? null : _cancelEditingGroup,
-                ),
-              if (_groupMessage != null) ...[
-                const SizedBox(height: EnvoySpacing.space3),
-                EnvoyFeedbackStrip(
-                  kind: EnvoyFeedbackKind.success,
-                  message: _groupMessage!,
-                ),
-              ],
-              if (_groupError != null) ...[
-                const SizedBox(height: EnvoySpacing.space3),
-                EnvoyFeedbackStrip(
-                  kind: EnvoyFeedbackKind.error,
-                  message: _groupError!,
-                  onRetry: _savingGroup ? null : _saveGroup,
-                ),
-              ],
-            ],
+          const SizedBox(height: EnvoySpacing.space3),
+          _SurfaceActionButton(
+            label: _savingGroup
+                ? AppStrings.savingGroup
+                : AppStrings.saveGroupAction,
+            loading: _savingGroup,
+            minHeight: EnvoySpacing.controlPrimary,
+            onPressed: (_savingGroup || _offline) ? null : _saveGroup,
           ),
-        ),
-      ],
+          const SizedBox(height: EnvoySpacing.space2),
+          EnvoyButton(
+            variant: EnvoyButtonVariant.tertiary,
+            label: AppStrings.cancelAction,
+            expand: true,
+            onPressed: _savingGroup ? null : _cancelEditingGroup,
+          ),
+          if (_groupError != null) ...[
+            const SizedBox(height: EnvoySpacing.space3),
+            EnvoyFeedbackStrip(
+              kind: EnvoyFeedbackKind.error,
+              message: _groupError!,
+              onRetry: _savingGroup ? null : _saveGroup,
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -2092,13 +2108,13 @@ class _SheetHandle extends StatelessWidget {
 class _SheetHeader extends StatelessWidget {
   const _SheetHeader({
     required this.title,
-    required this.caption,
+    this.caption,
     required this.closeLabel,
     required this.onClose,
   });
 
   final String title;
-  final String caption;
+  final String? caption;
   final String closeLabel;
   final VoidCallback? onClose;
 
@@ -2113,13 +2129,15 @@ class _SheetHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(title, style: Theme.of(context).textTheme.headlineMedium),
-              const SizedBox(height: EnvoySpacing.space1),
-              Text(
-                caption,
-                style: EnvoyTypography.caption.copyWith(
-                  color: colors.onSurfaceVariant,
+              if (caption != null) ...[
+                const SizedBox(height: EnvoySpacing.space1),
+                Text(
+                  caption!,
+                  style: EnvoyTypography.caption.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

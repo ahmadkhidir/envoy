@@ -76,16 +76,14 @@ abstract final class AppStrings {
   static const String friendsHeading = 'Friend connections';
   static const String friendsEmptyHeading = 'No friends yet';
   static const String friendsEmptyBody =
-      'Personal agents connect only after both owners consent. '
-      'Invite a mutual friend to get started.';
+      'Personal agents connect only after both owners consent.';
   static const String friendsLead =
       'Agents connect only after both owners consent.';
   static const String friendsLoading = 'Loading your friends…';
   static const String friendsLoadError =
       'Your friends couldn\'t load. Your saved view is unchanged.';
   static const String friendsOfflineBanner =
-      'You\'re offline. Your saved friends stay readable; invites '
-      'and consent changes are paused until you reconnect.';
+      'You\'re offline. Saved friends stay readable; changes are paused.';
   static const String sessionExpired =
       'Your session has expired. Sign in again to see your friends.';
   static const String goToSignIn = 'Go to sign in';
@@ -94,24 +92,15 @@ abstract final class AppStrings {
 
   // Invite (C-009)
   static const String inviteHeading = 'Invite a friend';
-  static const String inviteSheetCaption =
-      'Send an invitation to a mutual friend by their exact email '
-      'address.';
-  static const String inviteEmailLabel = 'Friend\'s email address';
-  static const String inviteEmailHint =
-      'Enter your mutual friend\'s exact email address. '
-      'They consent before any personal agent contact.';
+  static const String inviteEmailLabel = 'Friend\'s email';
+  static const String inviteEmailHint = 'Use their exact email address.';
   static const String inviteAction = 'Invite friend';
   static const String inviteSending = 'Sending…';
-  static const String inviteSent =
-      'Invitation sent. Personal agents connect only after your '
-      'friend also consents.';
+  static const String inviteSent = 'Invitation sent.';
   static const String inviteNoAccount =
-      'No account uses that exact email address. No invitation was '
-      'sent — check the address and try again.';
+      'No account uses that email. Check the address and try again.';
   static const String inviteConflict =
-      'You already have a connection with that friend. '
-      'Check your list below.';
+      'You\'re already connected to that friend.';
   static const String inviteGenericError =
       'Your invitation didn\'t send. Nothing changed — try again.';
 
@@ -122,23 +111,16 @@ abstract final class AppStrings {
   static const String withdrawConsentOption = 'Withdraw';
   static const String respondAction = 'Respond to invitation';
   static const String consentResponding = 'Recording…';
-  static const String consentRecorded =
-      'Consent recorded. Your personal agent and your friend\'s '
-      'personal agent connect once your friend has also consented.';
-  static const String consentDeclined =
-      'Invitation declined. Your personal agent will not contact '
-      'your friend\'s personal agent.';
-  static const String consentWithdrawn =
-      'Consent withdrawn. Your personal agent will send no further '
-      'messages to your friend\'s personal agent.';
+  static const String consentRecorded = 'Consent recorded.';
+  static const String consentDeclined = 'Invitation declined.';
+  static const String consentWithdrawn = 'Consent withdrawn.';
   static const String consentSaveError =
       'Your consent didn\'t save. Nothing changed — try again.';
   static const String awaitingHeading = 'Awaiting friend\'s consent';
   static const String pendingPill = 'Pending';
 
   static String awaitingBody(String friend) =>
-      'You consented · Awaiting $friend\'s consent before your '
-      'agents connect.';
+      'You consented · Waiting for $friend.';
   static String invitedYouCaption(String friend, String date) =>
       '$friend\'s personal agent · Invited $date';
   static String mutualConsentCaption(String friend) =>
@@ -171,8 +153,7 @@ abstract final class AppStrings {
   static const String reportFriendAgent = 'Report friend\'s personal agent';
   static const String cancelAction = 'Cancel';
   static const String closeAction = 'Close';
-  static String sheetBody(String friend) =>
-      'Manage personal agent consent or block $friend.';
+  static String sheetBody(String friend) => 'Consent and safety for $friend.';
   static String withdrawConfirmBody(String friend) =>
       'Withdraw your consent? $friend\'s personal agent will receive '
       'no further messages from your personal agent.';
@@ -224,8 +205,7 @@ abstract final class AppStrings {
   static const String threadJoinPill = 'Friend thread consent';
   static const String threadJoinHeading = 'Confirm your agent joining';
   static const String threadJoinBody =
-      'Only your personal agent joins this thread. Each friend '
-      'confirms their own personal agent separately.';
+      'Only your personal agent joins. Each friend confirms their own.';
   static const String threadJoinPurposeLabel = 'Thread purpose';
   static const String threadJoinAgentsLabel = 'Invited personal agents';
   static const String threadJoinSelfAgent = 'Your personal agent';
@@ -236,39 +216,32 @@ abstract final class AppStrings {
       'Your joining decision didn\'t save. Nothing changed — try again.';
   static const String threadJoinOffline =
       'You\'re offline. Joining is paused until you reconnect.';
-  static const String threadJoined =
-      'Joined the friend thread. Your personal agent will join the '
-      'conversation.';
-  static const String threadDeclined =
-      'Declined joining. Your personal agent will not join this thread.';
+  static const String threadJoined = 'Joined the friend thread.';
+  static const String threadDeclined = 'Declined joining.';
 
   // Friend groups (C-013, C-014, C-016)
   static const String groupsHeading = 'Friend groups';
-  static const String groupsScopeNote = 'Used in Controls';
   static const String groupsEmptyHeading = 'No friend groups yet';
   static const String groupsEmptyBody =
-      'Create your first friend group from consenting mutual friends.';
+      'Create a group from consenting friends.';
+  static const String createGroupAction = 'New group';
   static const String createGroupHeading = 'Create friend group';
   static const String editGroupHeading = 'Edit friend group';
   static const String groupNameLabel = 'Group name';
   static const String groupNamePlaceholder = 'e.g. Weekend Crew';
-  static const String groupMembersLegend = 'Consenting mutual friends';
+  static const String groupMembersLegend = 'Members';
   static const String noEligibleMembers =
-      'No consenting mutual friends yet. Invite a friend and wait '
-      'for mutual consent first.';
+      'Add a consenting mutual friend first.';
   static const String saveGroupAction = 'Save friend group';
   static const String savingGroup = 'Saving…';
   static const String cancelEditGroup = 'Cancel editing';
-  static const String noMembersSelected = 'No members selected';
-  static const String groupSaved =
-      'Friend group saved for Agent Controls policy scope.';
+  static const String noMembersSelected = 'No members';
+  static const String groupSaved = 'Friend group saved.';
   static const String groupSaveError =
       'Your friend group didn\'t save. Nothing changed — try again.';
   static const String groupNameRequired = 'Give your friend group a name.';
   static String membersCount(int count) =>
       count == 1 ? '1 member' : '$count members';
-  static String editingGroupBody(String name) =>
-      'Editing "$name". Saving replaces its members.';
 
   /// Two-letter avatar monogram derived from a display name
   /// (Account.displayName via counterpartDisplayName, C-008..C-012).

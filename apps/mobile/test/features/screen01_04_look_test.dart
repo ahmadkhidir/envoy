@@ -303,6 +303,21 @@ void main() {
         await _capture(tester, '04-empty-$label');
       });
 
+      testWidgets('04 group form $label', (tester) async {
+        _setSurface(tester, width, brightness);
+        await tester.pumpWidget(
+          _app(_stitchPopulated(), route: AppRoutes.friends),
+        );
+        await tester.pumpAndSettle();
+        final create = find.byKey(const ValueKey('create-group'));
+        await tester.ensureVisible(create);
+        await tester.pumpAndSettle();
+        await tester.tap(create);
+        await tester.pumpAndSettle();
+        await _fitHeight(tester, width);
+        await _capture(tester, '04-group-form-$label');
+      });
+
       testWidgets('04 loading $label', (tester) async {
         _setSurface(tester, width, brightness);
         final api = FakeEnvoyApi()..listFriendshipsGate = Completer<void>();
@@ -342,7 +357,7 @@ void main() {
           ..inviteFailures.add(const EnvoyOfflineException());
         await tester.pumpWidget(_app(api, route: AppRoutes.friends));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('invite-friend-header')));
+        await tester.tap(find.byKey(const ValueKey('invite-friend')));
         await tester.pumpAndSettle();
         await tester.enterText(
           find.byKey(const ValueKey('invite-email')),
@@ -350,7 +365,7 @@ void main() {
         );
         await tester.tap(find.byKey(const ValueKey('invite-submit')));
         await tester.pumpAndSettle();
-        await tester.tap(find.text(AppStrings.cancelAction));
+        await tester.tap(find.byTooltip(AppStrings.closeAction));
         await tester.pumpAndSettle();
         await _fitHeight(tester, width);
         await _capture(tester, '04-offline-cached-$label');
@@ -366,7 +381,7 @@ void main() {
           _app(_stitchPopulated(), route: AppRoutes.friends),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('invite-friend-header')));
+        await tester.tap(find.byKey(const ValueKey('invite-friend')));
         await tester.pumpAndSettle();
         await _capture(tester, '04-invite-sheet-$label');
       });
@@ -383,7 +398,7 @@ void main() {
           );
         await tester.pumpWidget(_app(api, route: AppRoutes.friends));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('invite-friend-header')));
+        await tester.tap(find.byKey(const ValueKey('invite-friend')));
         await tester.pumpAndSettle();
         await tester.enterText(
           find.byKey(const ValueKey('invite-email')),
