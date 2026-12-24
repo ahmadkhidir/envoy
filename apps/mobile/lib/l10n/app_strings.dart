@@ -335,20 +335,13 @@ abstract final class AppStrings {
   static const String memoryTitle = 'Memory';
   static const String memoryHeading = 'Confirmed memory';
   static const String memoryIntro =
-      'Only confirmed details carry across sessions for your personal '
-      'agent.';
-  static const String savedDetailsHeading = 'Saved details';
-  static const String memoryActivePill = 'Active';
-  static const String editMemoryHeading = 'Edit selected detail';
-  static const String memoryInPlacePill = 'In-place';
-  static String activeMemoryCount(int count) =>
-      count == 1 ? '1 active' : '$count active';
+      'Only what you confirm carries across sessions.';
+  static String memoryCount(int count) =>
+      count == 1 ? '1 detail' : '$count details';
   static String memoryUpdated(String date) => 'Updated $date';
   static const String memoryEmptyHeading = 'No confirmed memory yet';
   static const String memoryEmptyBody =
-      'Only details you confirm carry into later sessions. '
-      'Start an owner session and confirm a detail with your '
-      'personal agent.';
+      'Start an owner session and confirm a detail.';
 
   // 08 Approvals (/approvals) — Visual Focus: Pending approval
   // request list
@@ -693,9 +686,6 @@ abstract final class AppStrings {
       'Deleted. Later sessions no longer use this detail.';
   static const String deleteMemoryError =
       'That deletion didn\'t save. The detail stays — try again.';
-  static const String selectMemoryHint =
-      'Tap a detail to correct or delete it.';
-  static const String editingMemoryHeading = 'Selected detail';
 
   // 08 Approvals (C-041..C-043, C-047, FEAT-007) — Visual Focus:
   // Pending approval request list

@@ -91,6 +91,55 @@ void main() {
     expect(find.text(AppStrings.correctionSaved), findsOneWidget);
   });
 
+  testWidgets('selecting another detail moves the editor to it', (
+    tester,
+  ) async {
+    final api = FakeEnvoyApi()
+      ..memories = [
+        FakeEnvoyApi.memory(
+          id: 'mem-1',
+          label: 'Picnic day',
+          detailText: 'Sunday picnics in the park',
+        ),
+        FakeEnvoyApi.memory(
+          id: 'mem-2',
+          label: 'Travel & lodging',
+          detailText: 'Aisle seat on flights',
+        ),
+      ];
+    await _pump(tester, api);
+
+    await tester.tap(find.text('Picnic day'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('memory-label')))
+          .controller!
+          .text,
+      'Picnic day',
+    );
+
+    await tester.tap(find.text('Travel & lodging'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('memory-label')))
+          .controller!
+          .text,
+      'Travel & lodging',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('memory-detail')),
+      'Window seat on flights',
+    );
+    await tester.tap(find.text(AppStrings.saveCorrectionAction));
+    await tester.pumpAndSettle();
+
+    expect(api.updatedMemories.length, 1);
+    expect(api.updatedMemories.single.$1, 'mem-2');
+    expect(api.updatedMemories.single.$2.detailText, 'Window seat on flights');
+  });
+
   testWidgets('empty correction is refused with no wire call', (tester) async {
     final api = _seeded();
     await _pump(tester, api);
