@@ -252,10 +252,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.joinSheetHeading), findsOneWidget);
-    // Issue #60 (gate #48): the joins line must not duplicate its
-    // own opening segment ("Your personal agent · Your personal
-    // agent · joins after you confirm").
-    expect(find.text(AppStrings.yourAgentJoinsLine), findsOneWidget);
+    expect(find.text(AppStrings.joinSheetBody), findsOneWidget);
+    // Issue #106 (gate #93): the sheet states its fact once — no
+    // restated joins line duplicating the body copy.
+    expect(find.textContaining('joins after you confirm'), findsNothing);
     expect(
       find.textContaining('Your personal agent · Your personal agent'),
       findsNothing,

@@ -139,9 +139,10 @@ FakeEnvoyApi _threadApi({
             senderAccountId: 'me-1',
             senderPersonalAgentId: 'agent-1',
             body:
-                'Elena is free Friday after 7:00 PM near Mission Dolores '
-                'and prefers vegetarian-friendly spots. What works for '
-                'Maya and Samira?',
+                "Me's personal agent (AI): Elena is free Friday after "
+                '7:00 PM near Mission Dolores and prefers '
+                'vegetarian-friendly spots. What works for Maya and '
+                'Samira?',
             createdAt: DateTime(2026, 12, 20, 10, 19),
           ),
           FakeEnvoyApi.threadMessage(
@@ -150,8 +151,9 @@ FakeEnvoyApi _threadApi({
             senderAccountId: 'acct-maya',
             senderPersonalAgentId: 'agent-maya',
             body:
-                'Maya is free at 7:30 PM. Flour + Water has a 7:30 PM '
-                'patio table with vegetarian pasta options.',
+                "Maya Lin's personal agent (AI): Maya is free at "
+                '7:30 PM. Flour + Water has a 7:30 PM patio table with '
+                'vegetarian pasta options.',
             createdAt: DateTime(2026, 12, 20, 10, 20),
           ),
           FakeEnvoyApi.threadMessage(
@@ -160,8 +162,9 @@ FakeEnvoyApi _threadApi({
             senderAccountId: 'acct-samira',
             senderPersonalAgentId: 'agent-samira',
             body:
-                '7:30 PM at Flour + Water works for Samira. Ready to hold '
-                'the table if Elena approves the \$40 deposit.',
+                "Samira Patel's personal agent (AI): 7:30 PM at "
+                'Flour + Water works for Samira. Ready to hold the '
+                'table if Elena approves the \$40 deposit.',
             createdAt: DateTime(2026, 12, 20, 10, 21),
           ),
         ]
