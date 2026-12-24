@@ -28,6 +28,7 @@ import {
   hasPersonalAgentHeader,
   stampPersonalAgentMessage,
 } from "./thread-disclosure.js";
+import { addParticipantInvitationAuditId } from "./thread-participant-invitation.js";
 
 /**
  * Friend threads and joining confirmation (C-023..C-031, FEAT-004,
@@ -48,8 +49,9 @@ import {
  * messages are owner-sent and only allowed while the owner holds
  * control (C-029/C-030). Adding a participant (C-031) sends the
  * invitation only after the inviting owner confirms the discovery
- * proposal, gates the invitation through the acting owner's policy,
- * and reopens a confirmed plan to proposed (FEAT-004/FEAT-005).
+ * proposal and gates the invitation through the acting owner's policy;
+ * a confirmed plan stays confirmed until the added participant's
+ * joining completes, then reopens to proposed (FEAT-004/FEAT-005).
  */
 
 export type FriendThreadNegotiationSubmitter = (
@@ -89,19 +91,36 @@ export function createFriendThreadService(
     return rows.some(isActiveFriendship);
   }
 
-  function friendshipStopsContact(row: FriendshipRecord): boolean {
-    return (
-      row.blockedByAccountId !== null ||
-      row.status === "blocked" ||
-      row.status === "withdrawn" ||
-      row.accountAConsentStatus === "withdrawn" ||
-      row.accountBConsentStatus === "withdrawn" ||
-      row.accountAConsentStatus === "declined" ||
-      row.accountBConsentStatus === "declined"
-    );
+  /**
+   * Whether a friendship row stops the acting owner from receiving new
+   * thread messages. Blocks stop both sides (FEAT-011); a withdrawn or
+   * declined consent stops only the owner whose side granted it, so
+   * other participants keep seeing messages created after the cutoff
+   * (FEAT-005, FEAT-011, NFR-029).
+   */
+  function actorContactStoppedBy(
+    row: FriendshipRecord,
+    actorAccountId: string,
+  ): boolean {
+    if (row.blockedByAccountId !== null || row.status === "blocked") {
+      return true;
+    }
+    if (row.accountAId === actorAccountId) {
+      return (
+        row.accountAConsentStatus === "withdrawn" ||
+        row.accountAConsentStatus === "declined"
+      );
+    }
+    if (row.accountBId === actorAccountId) {
+      return (
+        row.accountBConsentStatus === "withdrawn" ||
+        row.accountBConsentStatus === "declined"
+      );
+    }
+    return false;
   }
 
-  /** Earliest time an owner's consent/contact with a co-participant stopped. */
+  /** Earliest time the acting owner's own consent/contact with a co-participant stopped. */
   async function contactStoppedAt(
     actorAccountId: string,
     otherParticipantAccountIds: string[],
@@ -114,13 +133,70 @@ export function createFriendThreadService(
         otherAccountId,
       );
       for (const row of rows) {
-        if (!friendshipStopsContact(row)) continue;
+        if (!actorContactStoppedBy(row, actorAccountId)) continue;
         if (!cutoff || row.updatedAt.getTime() < cutoff.getTime()) {
           cutoff = row.updatedAt;
         }
       }
     }
     return cutoff;
+  }
+
+  /**
+   * Joining eligibility is between the inviting owner and the invitee
+   * (FEAT-004, C-028, C-031): an initial invitee is checked against the
+   * thread initiator; a participant added to an active thread is checked
+   * against its inviting owner (recorded on the C-031 invitation audit),
+   * who may be a non-initiator.
+   */
+  async function participantEligibleToJoin(
+    thread: FriendThreadRecord,
+    participant: ThreadParticipantRecord,
+    participants: ThreadParticipantRecord[],
+    initiator: ThreadParticipantRecord | undefined,
+  ): Promise<boolean> {
+    if (initiator === undefined || initiator.accountId === participant.accountId) {
+      return true;
+    }
+    const isInitialParticipant =
+      participant.createdAt.getTime() <= thread.createdAt.getTime();
+    if (isInitialParticipant) {
+      return activeFriendshipExists(
+        participant.accountId,
+        initiator.accountId,
+      );
+    }
+    const otherConfirmed = participants.filter(
+      (other) =>
+        other.accountId !== participant.accountId &&
+        other.joiningStatus === "confirmed",
+    );
+    for (const other of otherConfirmed) {
+      const invitationAudit = await store.findActionLogEntryById(
+        addParticipantInvitationAuditId(
+          thread.id,
+          other.accountId,
+          participant.id,
+        ),
+      );
+      if (
+        invitationAudit &&
+        invitationAudit.accountId === other.accountId &&
+        invitationAudit.friendThreadId === thread.id
+      ) {
+        return activeFriendshipExists(participant.accountId, other.accountId);
+      }
+    }
+    // Fallback for rows seeded without a C-031 audit entry: consent with
+    // any confirmed co-participant keeps the invitee eligible.
+    for (const other of otherConfirmed) {
+      if (
+        await activeFriendshipExists(participant.accountId, other.accountId)
+      ) {
+        return true;
+      }
+    }
+    return false;
   }
 
   async function requireActiveActor(actor: ActorContext): Promise<void> {
@@ -477,14 +553,14 @@ export function createFriendThreadService(
       }
 
       // Confirm path: a withdrawn friendship consent after the proposal
-      // prevents joining even if an earlier confirmation existed.
-      const consentActive =
-        initiator === undefined ||
-        initiator.accountId === actor.account.id ||
-        (await activeFriendshipExists(
-          actor.account.id,
-          initiator.accountId,
-        ));
+      // (or invitation) prevents joining even if an earlier confirmation
+      // existed.
+      const consentActive = await participantEligibleToJoin(
+        thread,
+        participant,
+        participants,
+        initiator,
+      );
       if (!consentActive) {
         if (participant.joiningStatus !== "blocked") {
           const audit = auditEntry(deps, {
@@ -843,9 +919,12 @@ export function createFriendThreadService(
         createdAt,
         updatedAt: createdAt,
       };
-      const reopenToProposed =
-        thread.negotiationStatus === "confirmed" ? "proposed" : undefined;
-      const audit = auditEntry(deps, {
+      const audit: ActionLogRecord = {
+        id: addParticipantInvitationAuditId(
+          friendThreadId,
+          actor.account.id,
+          participant.id,
+        ),
         accountId: actor.account.id,
         personalAgentId: actorParticipant.personalAgentId,
         actorKind: "personalAgent",
@@ -859,16 +938,13 @@ export function createFriendThreadService(
         undoStatus: "notApplicable",
         relatedEntryId: null,
         createdAt: createdAt,
-      });
+      };
+      // A confirmed plan stays confirmed while the invitation is
+      // pending; C-028 reopens it to proposed once joining completes.
       const inserted = await store.insertThreadParticipantWithAudit(
         participant,
         audit,
-        {
-          ...(reopenToProposed !== undefined
-            ? { negotiationStatus: reopenToProposed }
-            : {}),
-          updatedAt: createdAt,
-        },
+        { updatedAt: createdAt },
       );
       return toThreadParticipantProjection(inserted);
     },
