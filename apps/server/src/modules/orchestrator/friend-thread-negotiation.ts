@@ -624,6 +624,12 @@ export function createFriendThreadNegotiationProcessor(
       ): Promise<void> => {
         const header = `${personalAgentHeader(account.displayName)}: `;
         const capacity = Math.max(1, 10000 - header.length);
+        // New messages must be strictly after every joined participant's
+        // confirmedAt so each participant's C-027 view includes them even
+        // when operations land in the same millisecond.
+        const joinedAt = (await deps.store.listThreadParticipants(thread.id))
+          .map((row) => row.confirmedAt?.getTime() ?? 0)
+          .reduce((max, value) => Math.max(max, value), 0);
         for (const rawBody of bodies) {
           const text = rawBody.trim();
           if (text === "") continue;
@@ -632,7 +638,7 @@ export function createFriendThreadNegotiationProcessor(
             text.slice(0, capacity),
           );
           const latest = await latestMessageTime();
-          let floorTime = now().getTime();
+          let floorTime = Math.max(now().getTime(), joinedAt + 1);
           if (participant.confirmedAt) {
             floorTime = Math.max(
               floorTime,

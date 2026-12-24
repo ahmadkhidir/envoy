@@ -71,6 +71,11 @@ describe("friend threads (C-023..C-031, FEAT-004/FEAT-005)", () => {
     firebase = createTestFirebase();
     let sequence = 0;
     const createId = () => `id-${++sequence}`;
+    // Monotonic test clock: thread visibility depends on strict
+    // createdAt/confirmedAt ordering, so wall-clock milliseconds must not
+    // collapse distinct operations into the same instant.
+    let tick = Date.parse("2026-12-20T10:00:00.000Z");
+    const now = () => new Date((tick += 1000));
     liveCallerImpl = async ({ messages }) => {
       modelCalls.push({ messages });
       return {
@@ -88,7 +93,7 @@ describe("friend threads (C-023..C-031, FEAT-004/FEAT-005)", () => {
       },
       liveCaller: (call) => liveCallerImpl(call),
       createId,
-      now: () => new Date("2026-12-20T10:00:00.000Z"),
+      now,
     });
     processor = createFriendThreadNegotiationProcessor({
       store,
@@ -99,6 +104,7 @@ describe("friend threads (C-023..C-031, FEAT-004/FEAT-005)", () => {
         },
       },
       createId,
+      now,
       logger: createLogger("silent"),
     });
     const core = createCoreService({
@@ -111,6 +117,7 @@ describe("friend threads (C-023..C-031, FEAT-004/FEAT-005)", () => {
         error: () => undefined,
       },
       createId,
+      now,
       submitFriendThreadNegotiation: async (job) => {
         negotiationJobs.push(job);
         if (autoRunNegotiation) {
@@ -533,6 +540,9 @@ describe("friend threads (C-023..C-031, FEAT-004/FEAT-005)", () => {
       autoRunNegotiation = true;
       const joined = await confirm(jonas, thread.id);
       expect(joined.statusCode).toBe(200);
+      // The joining confirmation awaits the queued negotiation step.
+      expect(negotiationJobs).toHaveLength(1);
+      expect(usageRecords).toHaveLength(2);
 
       const fetched = await app.inject({
         method: "GET",

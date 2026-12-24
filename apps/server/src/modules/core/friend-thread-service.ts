@@ -255,6 +255,10 @@ export function createFriendThreadService(
         createdAt: at,
         updatedAt: at,
       };
+      // The initiating owner's participant is ordered first by creation
+      // time (1ms earlier) so the initiator is deterministic without
+      // pushing later timestamps ahead of the wall clock.
+      const initiatorCreatedAt = new Date(at.getTime() - 1);
       const participants: ThreadParticipantRecord[] = [
         {
           id: createId(),
@@ -264,11 +268,10 @@ export function createFriendThreadService(
           joiningStatus: "confirmed",
           controlMode: "agentActive",
           confirmedAt: at,
-          createdAt: at,
+          createdAt: initiatorCreatedAt,
           updatedAt: at,
         },
-        ...accountIds.map((accountId, index): ThreadParticipantRecord => {
-          const participantAt = new Date(at.getTime() + index + 1);
+        ...accountIds.map((accountId): ThreadParticipantRecord => {
           return {
             id: createId(),
             friendThreadId: threadId,
@@ -277,8 +280,8 @@ export function createFriendThreadService(
             joiningStatus: "invited",
             controlMode: "agentActive",
             confirmedAt: null,
-            createdAt: participantAt,
-            updatedAt: participantAt,
+            createdAt: at,
+            updatedAt: at,
           };
         }),
       ];
@@ -828,14 +831,7 @@ export function createFriendThreadService(
       }
 
       const at = now();
-      let participantCreatedMs = at.getTime();
-      for (const row of existingParticipants) {
-        participantCreatedMs = Math.max(
-          participantCreatedMs,
-          row.createdAt.getTime() + 1,
-        );
-      }
-      const createdAt = new Date(participantCreatedMs);
+      const createdAt = at;
       const participant: ThreadParticipantRecord = {
         id: createId(),
         friendThreadId,

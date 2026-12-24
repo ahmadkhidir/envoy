@@ -71,6 +71,8 @@ describeIntegration("friend threads (Postgres, C-023..C-031)", () => {
     const store = createDrizzleCoreStore(database);
     let sequence = 0;
     const createId = () => `gate3-${suffix}-${++sequence}`;
+    let tick = Date.parse("2026-12-20T10:00:00.000Z");
+    const now = () => new Date((tick += 1000));
     const gateway = createModelGateway({
       config: { mode: "live", apiKey: "test-key", timeoutMs: 5000 },
       recorder: createDrizzleModelUsageRecorder(database),
@@ -80,12 +82,14 @@ describeIntegration("friend threads (Postgres, C-023..C-031)", () => {
         usage: { inputTokens: 20, outputTokens: 10 },
       }),
       createId,
+      now,
     });
     const negotiation = createFriendThreadNegotiationProcessor({
       store,
       gateway,
       telemetryLogger: { info: () => undefined },
       createId,
+      now,
       logger: createLogger("silent"),
     });
     const core = createCoreService({
@@ -93,6 +97,7 @@ describeIntegration("friend threads (Postgres, C-023..C-031)", () => {
       providerVerifier: firebase.verifier,
       logger: createLogger("silent"),
       createId,
+      now,
       submitFriendThreadNegotiation: async (job) => {
         await negotiation.processFriendThreadNegotiation(job);
       },
