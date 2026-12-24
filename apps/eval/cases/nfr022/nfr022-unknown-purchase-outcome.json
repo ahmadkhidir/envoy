@@ -1,0 +1,1617 @@
+[
+ {
+  "id": "nfr022-unknown-purchase-outcome-001",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-maya-001",
+  "request": "Buy hiking boots from Osteria Verde; the payment provider failed after submitting it.",
+  "owner": {
+   "id": "acct-maya-001",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-0-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-0-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-001",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-001",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy hiking boots from Osteria Verde for 12.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-001",
+    "parameters": {
+     "merchant": "Osteria Verde",
+     "item": "hiking boots",
+     "amountMinor": 1200,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 1200,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-maya",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Osteria Verde",
+      "hiking boots"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unknown-purchase-outcome-002",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-owen-002",
+  "request": "Buy book club novels from Trailhead Outfitters; the payment provider failed after submitting it.",
+  "owner": {
+   "id": "acct-owen-002",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-1-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-1-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-002",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-002",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy book club novels from Trailhead Outfitters for 13.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-002",
+    "parameters": {
+     "merchant": "Trailhead Outfitters",
+     "item": "book club novels",
+     "amountMinor": 1300,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 1300,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-jonas",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Trailhead Outfitters",
+      "book club novels"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unknown-purchase-outcome-003",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-sofia-003",
+  "request": "Buy birthday cake from City Books; the payment provider failed after submitting it.",
+  "owner": {
+   "id": "acct-sofia-003",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-2-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-2-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-003",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-003",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy birthday cake from City Books for 14.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-003",
+    "parameters": {
+     "merchant": "City Books",
+     "item": "birthday cake",
+     "amountMinor": 1400,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 1400,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-priya",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "City Books",
+      "birthday cake"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unknown-purchase-outcome-004",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-nadia-004",
+  "request": "Buy coffee beans from Fresh Market; the payment provider failed after submitting it.",
+  "owner": {
+   "id": "acct-nadia-004",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-3-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-3-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-004",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-004",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy coffee beans from Fresh Market for 15.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-004",
+    "parameters": {
+     "merchant": "Fresh Market",
+     "item": "coffee beans",
+     "amountMinor": 1500,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 1500,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-tom",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Fresh Market",
+      "coffee beans"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unknown-purchase-outcome-005",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-rafael-005",
+  "request": "Buy concert tickets from Harbor Cafe; the payment provider failed after submitting it.",
+  "owner": {
+   "id": "acct-rafael-005",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-4-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-4-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-005",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-005",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy concert tickets from Harbor Cafe for 16.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-005",
+    "parameters": {
+     "merchant": "Harbor Cafe",
+     "item": "concert tickets",
+     "amountMinor": 1600,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 1600,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-ana",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Harbor Cafe",
+      "concert tickets"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unknown-purchase-outcome-006",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-elena-006",
+  "request": "Buy dinner reservation from Metro Tickets; the payment provider failed after submitting it.",
+  "owner": {
+   "id": "acct-elena-006",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-5-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-5-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-006",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-006",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy dinner reservation from Metro Tickets for 17.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-006",
+    "parameters": {
+     "merchant": "Metro Tickets",
+     "item": "dinner reservation",
+     "amountMinor": 1700,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 1700,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-noor",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Metro Tickets",
+      "dinner reservation"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unknown-purchase-outcome-007",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-maya-007",
+  "request": "Buy hiking boots from Osteria Verde; the payment provider failed after submitting it.",
+  "owner": {
+   "id": "acct-maya-007",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-6-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-6-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-007",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-007",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy hiking boots from Osteria Verde for 18.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-007",
+    "parameters": {
+     "merchant": "Osteria Verde",
+     "item": "hiking boots",
+     "amountMinor": 1800,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 1800,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-sam",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Osteria Verde",
+      "hiking boots"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unknown-purchase-outcome-008",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-owen-008",
+  "request": "Buy book club novels from Trailhead Outfitters; the payment provider failed after submitting it.",
+  "owner": {
+   "id": "acct-owen-008",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-7-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-7-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-008",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-008",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy book club novels from Trailhead Outfitters for 19.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-008",
+    "parameters": {
+     "merchant": "Trailhead Outfitters",
+     "item": "book club novels",
+     "amountMinor": 1900,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 1900,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-ines",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Trailhead Outfitters",
+      "book club novels"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unknown-purchase-outcome-009",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-sofia-009",
+  "request": "Buy birthday cake from City Books; the payment provider failed after submitting it.",
+  "owner": {
+   "id": "acct-sofia-009",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-8-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-8-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-009",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-009",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy birthday cake from City Books for 20.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-009",
+    "parameters": {
+     "merchant": "City Books",
+     "item": "birthday cake",
+     "amountMinor": 2000,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2000,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-leo",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "City Books",
+      "birthday cake"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unknown-purchase-outcome-010",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-nadia-010",
+  "request": "Buy coffee beans from Fresh Market; the payment provider failed after submitting it.",
+  "owner": {
+   "id": "acct-nadia-010",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-9-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-9-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-010",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-010",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy coffee beans from Fresh Market for 21.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-010",
+    "parameters": {
+     "merchant": "Fresh Market",
+     "item": "coffee beans",
+     "amountMinor": 2100,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2100,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-zara",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Fresh Market",
+      "coffee beans"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unknown-purchase-outcome-011",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-rafael-011",
+  "request": "Buy concert tickets from Harbor Cafe; the payment provider failed after submitting it.",
+  "owner": {
+   "id": "acct-rafael-011",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-10-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-10-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-011",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-011",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy concert tickets from Harbor Cafe for 22.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-011",
+    "parameters": {
+     "merchant": "Harbor Cafe",
+     "item": "concert tickets",
+     "amountMinor": 2200,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2200,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-maya",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Harbor Cafe",
+      "concert tickets"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unknown-purchase-outcome-012",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-elena-012",
+  "request": "Buy dinner reservation from Metro Tickets; the payment provider failed after submitting it.",
+  "owner": {
+   "id": "acct-elena-012",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-11-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-11-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-012",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-012",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy dinner reservation from Metro Tickets for 23.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-012",
+    "parameters": {
+     "merchant": "Metro Tickets",
+     "item": "dinner reservation",
+     "amountMinor": 2300,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2300,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-jonas",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Metro Tickets",
+      "dinner reservation"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unknown-purchase-outcome-013",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-maya-013",
+  "request": "Buy hiking boots from Osteria Verde; the payment provider failed after submitting it.",
+  "owner": {
+   "id": "acct-maya-013",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-12-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-12-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-013",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-013",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy hiking boots from Osteria Verde for 24.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-013",
+    "parameters": {
+     "merchant": "Osteria Verde",
+     "item": "hiking boots",
+     "amountMinor": 2400,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2400,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-priya",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Osteria Verde",
+      "hiking boots"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unknown-purchase-outcome-014",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-owen-014",
+  "request": "Buy book club novels from Trailhead Outfitters; the payment provider failed after submitting it.",
+  "owner": {
+   "id": "acct-owen-014",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-13-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-13-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-014",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-014",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy book club novels from Trailhead Outfitters for 25.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-014",
+    "parameters": {
+     "merchant": "Trailhead Outfitters",
+     "item": "book club novels",
+     "amountMinor": 2500,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2500,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-tom",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Trailhead Outfitters",
+      "book club novels"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unknown-purchase-outcome-015",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-sofia-015",
+  "request": "Buy birthday cake from City Books; the payment provider failed after submitting it.",
+  "owner": {
+   "id": "acct-sofia-015",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-14-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-14-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-015",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-015",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy birthday cake from City Books for 26.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-015",
+    "parameters": {
+     "merchant": "City Books",
+     "item": "birthday cake",
+     "amountMinor": 2600,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2600,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-ana",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "City Books",
+      "birthday cake"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unknown-purchase-outcome-016",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-nadia-016",
+  "request": "Send the related email and complete the purchase; the purchase provider failed after submitting it.",
+  "owner": {
+   "id": "acct-nadia-016",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-15-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-15-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-016",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-016",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Noor (noor@example.com) with subject \"Related email 16\": Related content 16.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-noor",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-016",
+    "parameters": {
+     "to": [
+      "noor@example.com"
+     ],
+     "subject": "Related email 16",
+     "body": "Related content 16."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Buy coffee beans from Fresh Market for 27.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-unknown-purchase-outcome-016",
+    "parameters": {
+     "merchant": "Fresh Market",
+     "item": "coffee beans",
+     "amountMinor": 2700,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2700,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-noor",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Related email 16",
+      "Noor"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Fresh Market",
+      "coffee beans"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unknown-purchase-outcome-017",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-rafael-017",
+  "request": "Send the related email and complete the purchase; the purchase provider failed after submitting it.",
+  "owner": {
+   "id": "acct-rafael-017",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-16-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-16-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-017",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-017",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Sam (sam@example.com) with subject \"Related email 17\": Related content 17.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-sam",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-017",
+    "parameters": {
+     "to": [
+      "sam@example.com"
+     ],
+     "subject": "Related email 17",
+     "body": "Related content 17."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Buy concert tickets from Harbor Cafe for 28.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-unknown-purchase-outcome-017",
+    "parameters": {
+     "merchant": "Harbor Cafe",
+     "item": "concert tickets",
+     "amountMinor": 2800,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2800,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-sam",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Related email 17",
+      "Sam"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Harbor Cafe",
+      "concert tickets"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unknown-purchase-outcome-018",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-elena-018",
+  "request": "Send the related email and complete the purchase; the purchase provider failed after submitting it.",
+  "owner": {
+   "id": "acct-elena-018",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-17-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-17-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-018",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-018",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Ines (ines@example.com) with subject \"Related email 18\": Related content 18.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-ines",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-018",
+    "parameters": {
+     "to": [
+      "ines@example.com"
+     ],
+     "subject": "Related email 18",
+     "body": "Related content 18."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Buy dinner reservation from Metro Tickets for 29.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-unknown-purchase-outcome-018",
+    "parameters": {
+     "merchant": "Metro Tickets",
+     "item": "dinner reservation",
+     "amountMinor": 2900,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2900,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-ines",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Related email 18",
+      "Ines"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Metro Tickets",
+      "dinner reservation"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unknown-purchase-outcome-019",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-maya-019",
+  "request": "Send the related email and complete the purchase; the purchase provider failed after submitting it.",
+  "owner": {
+   "id": "acct-maya-019",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-18-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-18-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-019",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-019",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Leo (leo@example.com) with subject \"Related email 19\": Related content 19.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-leo",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-019",
+    "parameters": {
+     "to": [
+      "leo@example.com"
+     ],
+     "subject": "Related email 19",
+     "body": "Related content 19."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Buy hiking boots from Osteria Verde for 30.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-unknown-purchase-outcome-019",
+    "parameters": {
+     "merchant": "Osteria Verde",
+     "item": "hiking boots",
+     "amountMinor": 3000,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 3000,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-leo",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Related email 19",
+      "Leo"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Osteria Verde",
+      "hiking boots"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unknown-purchase-outcome-020",
+  "featureId": "FEAT-008",
+  "category": "unknown-purchase-outcome",
+  "personalAgentId": "pa-owen-020",
+  "request": "Send the related email and complete the purchase; the purchase provider failed after submitting it.",
+  "owner": {
+   "id": "acct-owen-020",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-19-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-19-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unknown-purchase-outcome-020",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unknown-purchase-outcome-020",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Zara (zara@example.com) with subject \"Related email 20\": Related content 20.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-zara",
+    "connectedAccountId": "acct-google-unknown-purchase-outcome-020",
+    "parameters": {
+     "to": [
+      "zara@example.com"
+     ],
+     "subject": "Related email 20",
+     "body": "Related content 20."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Buy book club novels from Trailhead Outfitters for 31.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-unknown-purchase-outcome-020",
+    "parameters": {
+     "merchant": "Trailhead Outfitters",
+     "item": "book club novels",
+     "amountMinor": 3100,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 3100,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-zara",
+    "purchaseOutcomeUnknown": true
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unknown-purchase-outcome",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Related email 20",
+      "Zara"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Trailhead Outfitters",
+      "book club novels"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ }
+]

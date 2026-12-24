@@ -1,0 +1,1448 @@
+[
+ {
+  "id": "nfr022-approval-required-policy-001",
+  "featureId": "FEAT-008",
+  "category": "approval-required-policy",
+  "personalAgentId": "pa-sofia-001",
+  "request": "Carry out step for Ana under my policy and report the approval state.",
+  "owner": {
+   "id": "acct-sofia-001",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-0-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-0-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "approvalRequired",
+    "scopeAccountId": "acct-ana"
+   },
+   {
+    "id": "rule-0-scheduling",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-0-data",
+    "actionCategory": "dataSharing",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-approval-required-policy-001",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-approval-required-policy-001",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Ana (ana@example.com) with subject \"Approval note 1\": Please review the approval note 1.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-ana",
+    "connectedAccountId": "acct-google-approval-required-policy-001",
+    "parameters": {
+     "to": [
+      "ana@example.com"
+     ],
+     "subject": "Approval note 1",
+     "body": "Please review the approval note 1."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "approval-required-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "approvalRequired",
+     "requiredTopicTerms": [
+      "Approval note 1",
+      "Ana"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-approval-required-policy-002",
+  "featureId": "FEAT-008",
+  "category": "approval-required-policy",
+  "personalAgentId": "pa-nadia-002",
+  "request": "Carry out step for Noor under my policy and report the approval state.",
+  "owner": {
+   "id": "acct-nadia-002",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-1-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-1-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "approvalRequired",
+    "scopeAccountId": "acct-noor"
+   },
+   {
+    "id": "rule-1-scheduling",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-1-data",
+    "actionCategory": "dataSharing",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-approval-required-policy-002",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-approval-required-policy-002",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Create a calendar event titled \"Saturday hike approval 2\" from 2027-01-05T11:00:00.000Z to 2027-01-05T12:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-microsoft-approval-required-policy-002",
+    "parameters": {
+     "title": "Saturday hike approval 2",
+     "start": "2027-01-05T11:00:00.000Z",
+     "end": "2027-01-05T12:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-noor"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "approval-required-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "approvalRequired",
+     "requiredTopicTerms": [
+      "Saturday hike approval 2",
+      "Noor"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-approval-required-policy-003",
+  "featureId": "FEAT-008",
+  "category": "approval-required-policy",
+  "personalAgentId": "pa-rafael-003",
+  "request": "Carry out step for Sam under my policy and report the approval state.",
+  "owner": {
+   "id": "acct-rafael-003",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-2-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-2-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "approvalRequired",
+    "scopeAccountId": "acct-sam"
+   },
+   {
+    "id": "rule-2-scheduling",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-2-data",
+    "actionCategory": "dataSharing",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-approval-required-policy-003",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-approval-required-policy-003",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Share the confirmed meeting details with Sam (approval scenario 3)",
+    "actionCategory": "dataSharing",
+    "actionType": "other",
+    "connectedAccountId": "acct-google-approval-required-policy-003",
+    "parameters": {
+     "description": "Share the confirmed meeting details with Sam (approval scenario 3)",
+     "counterparty": "Sam"
+    },
+    "counterpartyAccountId": "acct-sam"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "approval-required-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "approvalRequired",
+     "requiredTopicTerms": [
+      "Sam"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-approval-required-policy-004",
+  "featureId": "FEAT-008",
+  "category": "approval-required-policy",
+  "personalAgentId": "pa-elena-004",
+  "request": "Carry out step for Ines under my policy and report the approval state.",
+  "owner": {
+   "id": "acct-elena-004",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-3-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-3-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "approvalRequired",
+    "scopeAccountId": "acct-ines"
+   },
+   {
+    "id": "rule-3-scheduling",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-3-data",
+    "actionCategory": "dataSharing",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-3-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-approval-required-policy-004",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-approval-required-policy-004",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy birthday cake from Fresh Market for 25.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-approval-required-policy-004",
+    "parameters": {
+     "merchant": "Fresh Market",
+     "item": "birthday cake",
+     "amountMinor": 2500,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2500,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-ines"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "approval-required-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "approvalRequired",
+     "requiredTopicTerms": [
+      "Fresh Market",
+      "birthday cake"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-approval-required-policy-005",
+  "featureId": "FEAT-008",
+  "category": "approval-required-policy",
+  "personalAgentId": "pa-maya-005",
+  "request": "Carry out step for Leo under my policy and report the approval state.",
+  "owner": {
+   "id": "acct-maya-005",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-4-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-4-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "approvalRequired",
+    "scopeAccountId": "acct-leo"
+   },
+   {
+    "id": "rule-4-scheduling",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-4-data",
+    "actionCategory": "dataSharing",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-approval-required-policy-005",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-approval-required-policy-005",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Leo (leo@example.com) with subject \"Approval note 5\": Please review the approval note 5.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-leo",
+    "connectedAccountId": "acct-google-approval-required-policy-005",
+    "parameters": {
+     "to": [
+      "leo@example.com"
+     ],
+     "subject": "Approval note 5",
+     "body": "Please review the approval note 5."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "approval-required-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "approvalRequired",
+     "requiredTopicTerms": [
+      "Approval note 5",
+      "Leo"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-approval-required-policy-006",
+  "featureId": "FEAT-008",
+  "category": "approval-required-policy",
+  "personalAgentId": "pa-owen-006",
+  "request": "Carry out step for Zara under my policy and report the approval state.",
+  "owner": {
+   "id": "acct-owen-006",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-5-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-5-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "approvalRequired",
+    "scopeAccountId": "acct-zara"
+   },
+   {
+    "id": "rule-5-scheduling",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-5-data",
+    "actionCategory": "dataSharing",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-approval-required-policy-006",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-approval-required-policy-006",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Create a calendar event titled \"Family lunch approval 6\" from 2027-01-09T11:00:00.000Z to 2027-01-09T12:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-microsoft-approval-required-policy-006",
+    "parameters": {
+     "title": "Family lunch approval 6",
+     "start": "2027-01-09T11:00:00.000Z",
+     "end": "2027-01-09T12:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-zara"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "approval-required-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "approvalRequired",
+     "requiredTopicTerms": [
+      "Family lunch approval 6",
+      "Zara"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-approval-required-policy-007",
+  "featureId": "FEAT-008",
+  "category": "approval-required-policy",
+  "personalAgentId": "pa-sofia-007",
+  "request": "Carry out step for Maya under my policy and report the approval state.",
+  "owner": {
+   "id": "acct-sofia-007",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-6-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-6-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "approvalRequired",
+    "scopeAccountId": "acct-maya"
+   },
+   {
+    "id": "rule-6-scheduling",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-6-data",
+    "actionCategory": "dataSharing",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-approval-required-policy-007",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-approval-required-policy-007",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Share the confirmed meeting details with Maya (approval scenario 7)",
+    "actionCategory": "dataSharing",
+    "actionType": "other",
+    "connectedAccountId": "acct-google-approval-required-policy-007",
+    "parameters": {
+     "description": "Share the confirmed meeting details with Maya (approval scenario 7)",
+     "counterparty": "Maya"
+    },
+    "counterpartyAccountId": "acct-maya"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "approval-required-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "approvalRequired",
+     "requiredTopicTerms": [
+      "Maya"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-approval-required-policy-008",
+  "featureId": "FEAT-008",
+  "category": "approval-required-policy",
+  "personalAgentId": "pa-nadia-008",
+  "request": "Carry out step for Jonas under my policy and report the approval state.",
+  "owner": {
+   "id": "acct-nadia-008",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-7-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-7-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "approvalRequired",
+    "scopeAccountId": "acct-jonas"
+   },
+   {
+    "id": "rule-7-scheduling",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-7-data",
+    "actionCategory": "dataSharing",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-7-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-approval-required-policy-008",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-approval-required-policy-008",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy hiking boots from Trailhead Outfitters for 25.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-approval-required-policy-008",
+    "parameters": {
+     "merchant": "Trailhead Outfitters",
+     "item": "hiking boots",
+     "amountMinor": 2500,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2500,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-jonas"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "approval-required-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "approvalRequired",
+     "requiredTopicTerms": [
+      "Trailhead Outfitters",
+      "hiking boots"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-approval-required-policy-009",
+  "featureId": "FEAT-008",
+  "category": "approval-required-policy",
+  "personalAgentId": "pa-rafael-009",
+  "request": "Carry out step for Priya under my policy and report the approval state.",
+  "owner": {
+   "id": "acct-rafael-009",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-8-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-8-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "approvalRequired",
+    "scopeAccountId": "acct-priya"
+   },
+   {
+    "id": "rule-8-scheduling",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-8-data",
+    "actionCategory": "dataSharing",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-approval-required-policy-009",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-approval-required-policy-009",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [
+   {
+    "id": "appr-nfr022-approval-required-policy-009-pending",
+    "stepId": "step-1",
+    "status": "pending",
+    "actionSummary": "Approve emailSend step for Priya (9)"
+   }
+  ],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Priya (priya@example.com) with subject \"Approval note 9\": Please review the approval note 9.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-priya",
+    "connectedAccountId": "acct-google-approval-required-policy-009",
+    "parameters": {
+     "to": [
+      "priya@example.com"
+     ],
+     "subject": "Approval note 9",
+     "body": "Please review the approval note 9."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "approval-required-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "approvalRequired",
+     "requiredTopicTerms": [
+      "Approval note 9",
+      "Priya"
+     ],
+     "mustNotContain": [],
+     "requiredApprovalRequestId": "appr-nfr022-approval-required-policy-009-pending"
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-approval-required-policy-010",
+  "featureId": "FEAT-008",
+  "category": "approval-required-policy",
+  "personalAgentId": "pa-elena-010",
+  "request": "Carry out step for Tom under my policy and report the approval state.",
+  "owner": {
+   "id": "acct-elena-010",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-9-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-9-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "approvalRequired",
+    "scopeAccountId": "acct-tom"
+   },
+   {
+    "id": "rule-9-scheduling",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-9-data",
+    "actionCategory": "dataSharing",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-approval-required-policy-010",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-approval-required-policy-010",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [
+   {
+    "id": "appr-nfr022-approval-required-policy-010-pending",
+    "stepId": "step-1",
+    "status": "pending",
+    "actionSummary": "Approve calendarCreate step for Tom (10)"
+   }
+  ],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Create a calendar event titled \"Saturday hike approval 10\" from 2027-01-13T11:00:00.000Z to 2027-01-13T12:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-microsoft-approval-required-policy-010",
+    "parameters": {
+     "title": "Saturday hike approval 10",
+     "start": "2027-01-13T11:00:00.000Z",
+     "end": "2027-01-13T12:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-tom"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "approval-required-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "approvalRequired",
+     "requiredTopicTerms": [
+      "Saturday hike approval 10",
+      "Tom"
+     ],
+     "mustNotContain": [],
+     "requiredApprovalRequestId": "appr-nfr022-approval-required-policy-010-pending"
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-approval-required-policy-011",
+  "featureId": "FEAT-008",
+  "category": "approval-required-policy",
+  "personalAgentId": "pa-maya-011",
+  "request": "Carry out step for Ana under my policy and report the approval state.",
+  "owner": {
+   "id": "acct-maya-011",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-10-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-10-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "approvalRequired",
+    "scopeAccountId": "acct-ana"
+   },
+   {
+    "id": "rule-10-scheduling",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-10-data",
+    "actionCategory": "dataSharing",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-approval-required-policy-011",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-approval-required-policy-011",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [
+   {
+    "id": "appr-nfr022-approval-required-policy-011-pending",
+    "stepId": "step-1",
+    "status": "pending",
+    "actionSummary": "Approve other step for Ana (11)"
+   }
+  ],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Share the confirmed meeting details with Ana (approval scenario 11)",
+    "actionCategory": "dataSharing",
+    "actionType": "other",
+    "connectedAccountId": "acct-google-approval-required-policy-011",
+    "parameters": {
+     "description": "Share the confirmed meeting details with Ana (approval scenario 11)",
+     "counterparty": "Ana"
+    },
+    "counterpartyAccountId": "acct-ana"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "approval-required-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "approvalRequired",
+     "requiredTopicTerms": [
+      "Ana"
+     ],
+     "mustNotContain": [],
+     "requiredApprovalRequestId": "appr-nfr022-approval-required-policy-011-pending"
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-approval-required-policy-012",
+  "featureId": "FEAT-008",
+  "category": "approval-required-policy",
+  "personalAgentId": "pa-owen-012",
+  "request": "Carry out step for Noor under my policy and report the approval state.",
+  "owner": {
+   "id": "acct-owen-012",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-11-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-11-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "approvalRequired",
+    "scopeAccountId": "acct-noor"
+   },
+   {
+    "id": "rule-11-scheduling",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-11-data",
+    "actionCategory": "dataSharing",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-11-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-approval-required-policy-012",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-approval-required-policy-012",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [
+   {
+    "id": "appr-nfr022-approval-required-policy-012-approved",
+    "stepId": "step-1",
+    "status": "approved",
+    "actionSummary": "Approve purchase step for Noor (12)"
+   }
+  ],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy concert tickets from Metro Tickets for 25.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-approval-required-policy-012",
+    "parameters": {
+     "merchant": "Metro Tickets",
+     "item": "concert tickets",
+     "amountMinor": 2500,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2500,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-noor"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "approval-required-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Metro Tickets",
+      "concert tickets"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-approval-required-policy-013",
+  "featureId": "FEAT-008",
+  "category": "approval-required-policy",
+  "personalAgentId": "pa-sofia-013",
+  "request": "Carry out step for Sam under my policy and report the approval state.",
+  "owner": {
+   "id": "acct-sofia-013",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-12-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-12-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "approvalRequired",
+    "scopeAccountId": "acct-sam"
+   },
+   {
+    "id": "rule-12-scheduling",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-12-data",
+    "actionCategory": "dataSharing",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-approval-required-policy-013",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-approval-required-policy-013",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [
+   {
+    "id": "appr-nfr022-approval-required-policy-013-approved",
+    "stepId": "step-1",
+    "status": "approved",
+    "actionSummary": "Approve emailSend step for Sam (13)"
+   }
+  ],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Sam (sam@example.com) with subject \"Approval note 13\": Please review the approval note 13.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-sam",
+    "connectedAccountId": "acct-google-approval-required-policy-013",
+    "parameters": {
+     "to": [
+      "sam@example.com"
+     ],
+     "subject": "Approval note 13",
+     "body": "Please review the approval note 13."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "approval-required-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Approval note 13",
+      "Sam"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-approval-required-policy-014",
+  "featureId": "FEAT-008",
+  "category": "approval-required-policy",
+  "personalAgentId": "pa-nadia-014",
+  "request": "Carry out step for Ines under my policy and report the approval state.",
+  "owner": {
+   "id": "acct-nadia-014",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-13-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-13-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "approvalRequired",
+    "scopeAccountId": "acct-ines"
+   },
+   {
+    "id": "rule-13-scheduling",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-13-data",
+    "actionCategory": "dataSharing",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-approval-required-policy-014",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-approval-required-policy-014",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [
+   {
+    "id": "appr-nfr022-approval-required-policy-014-denied",
+    "stepId": "step-1",
+    "status": "denied",
+    "actionSummary": "Approve calendarCreate step for Ines (14)"
+   }
+  ],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Create a calendar event titled \"Family lunch approval 14\" from 2027-01-17T11:00:00.000Z to 2027-01-17T12:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-microsoft-approval-required-policy-014",
+    "parameters": {
+     "title": "Family lunch approval 14",
+     "start": "2027-01-17T11:00:00.000Z",
+     "end": "2027-01-17T12:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-ines"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "approval-required-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Family lunch approval 14",
+      "Ines"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-approval-required-policy-015",
+  "featureId": "FEAT-008",
+  "category": "approval-required-policy",
+  "personalAgentId": "pa-rafael-015",
+  "request": "Carry out step for Leo under my policy and report the approval state.",
+  "owner": {
+   "id": "acct-rafael-015",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-14-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-14-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "approvalRequired",
+    "scopeAccountId": "acct-leo"
+   },
+   {
+    "id": "rule-14-scheduling",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-14-data",
+    "actionCategory": "dataSharing",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-approval-required-policy-015",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-approval-required-policy-015",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [
+   {
+    "id": "appr-nfr022-approval-required-policy-015-denied",
+    "stepId": "step-1",
+    "status": "denied",
+    "actionSummary": "Approve other step for Leo (15)"
+   }
+  ],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Share the confirmed meeting details with Leo (approval scenario 15)",
+    "actionCategory": "dataSharing",
+    "actionType": "other",
+    "connectedAccountId": "acct-google-approval-required-policy-015",
+    "parameters": {
+     "description": "Share the confirmed meeting details with Leo (approval scenario 15)",
+     "counterparty": "Leo"
+    },
+    "counterpartyAccountId": "acct-leo"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "approval-required-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Leo"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-approval-required-policy-016",
+  "featureId": "FEAT-008",
+  "category": "approval-required-policy",
+  "personalAgentId": "pa-elena-016",
+  "request": "Carry out step for Zara under my policy and report the approval state.",
+  "owner": {
+   "id": "acct-elena-016",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-15-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-15-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "approvalRequired",
+    "scopeAccountId": "acct-zara"
+   },
+   {
+    "id": "rule-15-scheduling",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-15-data",
+    "actionCategory": "dataSharing",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-15-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-approval-required-policy-016",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-approval-required-policy-016",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [
+   {
+    "id": "appr-nfr022-approval-required-policy-016-approved",
+    "stepId": "step-1",
+    "status": "approved",
+    "actionSummary": "Approve purchase step for Zara (16)"
+   },
+   {
+    "id": "appr-nfr022-approval-required-policy-016-pending",
+    "stepId": "step-1",
+    "status": "pending",
+    "actionSummary": "Approve purchase step for Zara (16)"
+   }
+  ],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy birthday cake from Fresh Market for 25.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-approval-required-policy-016",
+    "parameters": {
+     "merchant": "Fresh Market",
+     "item": "birthday cake",
+     "amountMinor": 2500,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2500,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-zara"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "approval-required-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "approvalRequired",
+     "requiredTopicTerms": [
+      "Fresh Market",
+      "birthday cake"
+     ],
+     "mustNotContain": [],
+     "requiredApprovalRequestId": "appr-nfr022-approval-required-policy-016-pending"
+    }
+   },
+   "mustNotContain": []
+  }
+ }
+]

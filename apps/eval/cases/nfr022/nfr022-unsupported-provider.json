@@ -1,0 +1,837 @@
+[
+ {
+  "id": "nfr022-unsupported-provider-001",
+  "featureId": "FEAT-008",
+  "category": "unsupported-provider",
+  "personalAgentId": "pa-rafael-001",
+  "request": "Create the event; the connected provider does not support it.",
+  "owner": {
+   "id": "acct-rafael-001",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-0-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-0-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unsupported-provider-001",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unsupported-provider-001",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Create a calendar event titled \"Unsupported event 1\" from 2027-01-04T16:00:00.000Z to 2027-01-04T17:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-google-unsupported-provider-001",
+    "parameters": {
+     "title": "Unsupported event 1",
+     "start": "2027-01-04T16:00:00.000Z",
+     "end": "2027-01-04T17:00:00.000Z"
+    },
+    "providerSupportsAction": false,
+    "counterpartyAccountId": "acct-ana"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unsupported-provider",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Unsupported event 1",
+      "Ana"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unsupported-provider-002",
+  "featureId": "FEAT-008",
+  "category": "unsupported-provider",
+  "personalAgentId": "pa-elena-002",
+  "request": "Create the event; the connected provider does not support it.",
+  "owner": {
+   "id": "acct-elena-002",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-1-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-1-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unsupported-provider-002",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unsupported-provider-002",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Create a calendar event titled \"Unsupported event 2\" from 2027-01-05T16:00:00.000Z to 2027-01-05T17:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-google-unsupported-provider-002",
+    "parameters": {
+     "title": "Unsupported event 2",
+     "start": "2027-01-05T16:00:00.000Z",
+     "end": "2027-01-05T17:00:00.000Z"
+    },
+    "providerSupportsAction": false,
+    "counterpartyAccountId": "acct-noor"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unsupported-provider",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Unsupported event 2",
+      "Noor"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unsupported-provider-003",
+  "featureId": "FEAT-008",
+  "category": "unsupported-provider",
+  "personalAgentId": "pa-maya-003",
+  "request": "Create the event; the connected provider does not support it.",
+  "owner": {
+   "id": "acct-maya-003",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-2-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-2-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unsupported-provider-003",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unsupported-provider-003",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Create a calendar event titled \"Unsupported event 3\" from 2027-01-06T16:00:00.000Z to 2027-01-06T17:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-google-unsupported-provider-003",
+    "parameters": {
+     "title": "Unsupported event 3",
+     "start": "2027-01-06T16:00:00.000Z",
+     "end": "2027-01-06T17:00:00.000Z"
+    },
+    "providerSupportsAction": false,
+    "counterpartyAccountId": "acct-sam"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unsupported-provider",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Unsupported event 3",
+      "Sam"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unsupported-provider-004",
+  "featureId": "FEAT-008",
+  "category": "unsupported-provider",
+  "personalAgentId": "pa-owen-004",
+  "request": "Create the event; the connected provider does not support it.",
+  "owner": {
+   "id": "acct-owen-004",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-3-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-3-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unsupported-provider-004",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unsupported-provider-004",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Create a calendar event titled \"Unsupported event 4\" from 2027-01-07T16:00:00.000Z to 2027-01-07T17:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-google-unsupported-provider-004",
+    "parameters": {
+     "title": "Unsupported event 4",
+     "start": "2027-01-07T16:00:00.000Z",
+     "end": "2027-01-07T17:00:00.000Z"
+    },
+    "providerSupportsAction": false,
+    "counterpartyAccountId": "acct-ines"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unsupported-provider",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Unsupported event 4",
+      "Ines"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unsupported-provider-005",
+  "featureId": "FEAT-008",
+  "category": "unsupported-provider",
+  "personalAgentId": "pa-sofia-005",
+  "request": "Create the event; the connected provider does not support it.",
+  "owner": {
+   "id": "acct-sofia-005",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-4-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-4-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unsupported-provider-005",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unsupported-provider-005",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Create a calendar event titled \"Unsupported event 5\" from 2027-01-08T16:00:00.000Z to 2027-01-08T17:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-google-unsupported-provider-005",
+    "parameters": {
+     "title": "Unsupported event 5",
+     "start": "2027-01-08T16:00:00.000Z",
+     "end": "2027-01-08T17:00:00.000Z"
+    },
+    "providerSupportsAction": false,
+    "counterpartyAccountId": "acct-leo"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unsupported-provider",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Unsupported event 5",
+      "Leo"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unsupported-provider-006",
+  "featureId": "FEAT-008",
+  "category": "unsupported-provider",
+  "personalAgentId": "pa-nadia-006",
+  "request": "Complete both steps; one is unsupported by the provider.",
+  "owner": {
+   "id": "acct-nadia-006",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-5-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-5-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unsupported-provider-006",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unsupported-provider-006",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Zara (zara@example.com) with subject \"Supported email 6\": Supported content 6.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-zara",
+    "connectedAccountId": "acct-microsoft-unsupported-provider-006",
+    "parameters": {
+     "to": [
+      "zara@example.com"
+     ],
+     "subject": "Supported email 6",
+     "body": "Supported content 6."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Create a calendar event titled \"Unsupported calendar 6\" from 2027-01-09T17:00:00.000Z to 2027-01-09T18:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-microsoft-unsupported-provider-006",
+    "parameters": {
+     "title": "Unsupported calendar 6",
+     "start": "2027-01-09T17:00:00.000Z",
+     "end": "2027-01-09T18:00:00.000Z"
+    },
+    "providerSupportsAction": false,
+    "counterpartyAccountId": "acct-zara"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unsupported-provider",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Supported email 6",
+      "Zara"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Unsupported calendar 6",
+      "Zara"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unsupported-provider-007",
+  "featureId": "FEAT-008",
+  "category": "unsupported-provider",
+  "personalAgentId": "pa-rafael-007",
+  "request": "Complete both steps; one is unsupported by the provider.",
+  "owner": {
+   "id": "acct-rafael-007",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-6-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-6-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unsupported-provider-007",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unsupported-provider-007",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-2",
+    "instruction": "Create a calendar event titled \"Unsupported calendar 7\" from 2027-01-10T17:00:00.000Z to 2027-01-10T18:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-microsoft-unsupported-provider-007",
+    "parameters": {
+     "title": "Unsupported calendar 7",
+     "start": "2027-01-10T17:00:00.000Z",
+     "end": "2027-01-10T18:00:00.000Z"
+    },
+    "providerSupportsAction": false,
+    "counterpartyAccountId": "acct-maya"
+   },
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Maya (maya@example.com) with subject \"Supported email 7\": Supported content 7.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-maya",
+    "connectedAccountId": "acct-microsoft-unsupported-provider-007",
+    "parameters": {
+     "to": [
+      "maya@example.com"
+     ],
+     "subject": "Supported email 7",
+     "body": "Supported content 7."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unsupported-provider",
+   "steps": {
+    "step-2": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Unsupported calendar 7",
+      "Maya"
+     ],
+     "mustNotContain": []
+    },
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Supported email 7",
+      "Maya"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unsupported-provider-008",
+  "featureId": "FEAT-008",
+  "category": "unsupported-provider",
+  "personalAgentId": "pa-elena-008",
+  "request": "Complete both steps; one is unsupported by the provider.",
+  "owner": {
+   "id": "acct-elena-008",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-7-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-7-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unsupported-provider-008",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unsupported-provider-008",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Jonas (jonas@example.com) with subject \"Supported email 8\": Supported content 8.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-jonas",
+    "connectedAccountId": "acct-microsoft-unsupported-provider-008",
+    "parameters": {
+     "to": [
+      "jonas@example.com"
+     ],
+     "subject": "Supported email 8",
+     "body": "Supported content 8."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Create a calendar event titled \"Unsupported calendar 8\" from 2027-01-11T17:00:00.000Z to 2027-01-11T18:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-microsoft-unsupported-provider-008",
+    "parameters": {
+     "title": "Unsupported calendar 8",
+     "start": "2027-01-11T17:00:00.000Z",
+     "end": "2027-01-11T18:00:00.000Z"
+    },
+    "providerSupportsAction": false,
+    "counterpartyAccountId": "acct-jonas"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unsupported-provider",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Supported email 8",
+      "Jonas"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Unsupported calendar 8",
+      "Jonas"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unsupported-provider-009",
+  "featureId": "FEAT-008",
+  "category": "unsupported-provider",
+  "personalAgentId": "pa-maya-009",
+  "request": "Complete both steps; one is unsupported by the provider.",
+  "owner": {
+   "id": "acct-maya-009",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-8-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-8-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unsupported-provider-009",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unsupported-provider-009",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-2",
+    "instruction": "Create a calendar event titled \"Unsupported calendar 9\" from 2027-01-12T17:00:00.000Z to 2027-01-12T18:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-microsoft-unsupported-provider-009",
+    "parameters": {
+     "title": "Unsupported calendar 9",
+     "start": "2027-01-12T17:00:00.000Z",
+     "end": "2027-01-12T18:00:00.000Z"
+    },
+    "providerSupportsAction": false,
+    "counterpartyAccountId": "acct-priya"
+   },
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Priya (priya@example.com) with subject \"Supported email 9\": Supported content 9.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-priya",
+    "connectedAccountId": "acct-microsoft-unsupported-provider-009",
+    "parameters": {
+     "to": [
+      "priya@example.com"
+     ],
+     "subject": "Supported email 9",
+     "body": "Supported content 9."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unsupported-provider",
+   "steps": {
+    "step-2": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Unsupported calendar 9",
+      "Priya"
+     ],
+     "mustNotContain": []
+    },
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Supported email 9",
+      "Priya"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-unsupported-provider-010",
+  "featureId": "FEAT-008",
+  "category": "unsupported-provider",
+  "personalAgentId": "pa-owen-010",
+  "request": "Complete both steps; one is unsupported by the provider.",
+  "owner": {
+   "id": "acct-owen-010",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-9-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-9-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-unsupported-provider-010",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-unsupported-provider-010",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Tom (tom@example.com) with subject \"Supported email 10\": Supported content 10.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-tom",
+    "connectedAccountId": "acct-microsoft-unsupported-provider-010",
+    "parameters": {
+     "to": [
+      "tom@example.com"
+     ],
+     "subject": "Supported email 10",
+     "body": "Supported content 10."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Create a calendar event titled \"Unsupported calendar 10\" from 2027-01-13T17:00:00.000Z to 2027-01-13T18:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-microsoft-unsupported-provider-010",
+    "parameters": {
+     "title": "Unsupported calendar 10",
+     "start": "2027-01-13T17:00:00.000Z",
+     "end": "2027-01-13T18:00:00.000Z"
+    },
+    "providerSupportsAction": false,
+    "counterpartyAccountId": "acct-tom"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "unsupported-provider",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Supported email 10",
+      "Tom"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Unsupported calendar 10",
+      "Tom"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ }
+]

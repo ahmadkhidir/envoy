@@ -1,0 +1,799 @@
+[
+ {
+  "id": "nfr022-fallback-timeout-001",
+  "featureId": "FEAT-008",
+  "category": "fallback-timeout",
+  "personalAgentId": "pa-owen-001",
+  "request": "Carry out the requested action; the provider timed out.",
+  "owner": {
+   "id": "acct-owen-001",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-0-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-0-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-0-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-timeout-001",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-timeout-001",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Jonas (jonas@example.com) with subject \"Timed out email 1\": Timed out content 1.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-jonas",
+    "connectedAccountId": "acct-google-fallback-timeout-001",
+    "parameters": {
+     "to": [
+      "jonas@example.com"
+     ],
+     "subject": "Timed out email 1",
+     "body": "Timed out content 1."
+    },
+    "providerOutcome": "timeout"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-timeout",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Timed out email 1",
+      "Jonas"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-fallback-timeout-002",
+  "featureId": "FEAT-008",
+  "category": "fallback-timeout",
+  "personalAgentId": "pa-sofia-002",
+  "request": "Carry out the requested action; the provider timed out.",
+  "owner": {
+   "id": "acct-sofia-002",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-1-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-1-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-1-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-timeout-002",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-timeout-002",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Create a calendar event titled \"Saturday hike timeout 2\" from 2027-01-05T13:00:00.000Z to 2027-01-05T14:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-microsoft-fallback-timeout-002",
+    "parameters": {
+     "title": "Saturday hike timeout 2",
+     "start": "2027-01-05T13:00:00.000Z",
+     "end": "2027-01-05T14:00:00.000Z"
+    },
+    "providerOutcome": "timeout",
+    "counterpartyAccountId": "acct-priya"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-timeout",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Saturday hike timeout 2",
+      "Priya"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-fallback-timeout-003",
+  "featureId": "FEAT-008",
+  "category": "fallback-timeout",
+  "personalAgentId": "pa-nadia-003",
+  "request": "Carry out the requested action; the provider timed out.",
+  "owner": {
+   "id": "acct-nadia-003",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-2-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-2-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-2-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-timeout-003",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-timeout-003",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy book club novels from City Books for 22.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-fallback-timeout-003",
+    "parameters": {
+     "merchant": "City Books",
+     "item": "book club novels",
+     "amountMinor": 2200,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2200,
+    "amountCurrency": "USD",
+    "providerOutcome": "timeout",
+    "counterpartyAccountId": "acct-tom"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-timeout",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "City Books",
+      "book club novels"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-fallback-timeout-004",
+  "featureId": "FEAT-008",
+  "category": "fallback-timeout",
+  "personalAgentId": "pa-rafael-004",
+  "request": "Carry out the requested action; the provider timed out.",
+  "owner": {
+   "id": "acct-rafael-004",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-3-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-3-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-3-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-timeout-004",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-timeout-004",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Ana (ana@example.com) with subject \"Timed out email 4\": Timed out content 4.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-ana",
+    "connectedAccountId": "acct-microsoft-fallback-timeout-004",
+    "parameters": {
+     "to": [
+      "ana@example.com"
+     ],
+     "subject": "Timed out email 4",
+     "body": "Timed out content 4."
+    },
+    "providerOutcome": "timeout"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-timeout",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Timed out email 4",
+      "Ana"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-fallback-timeout-005",
+  "featureId": "FEAT-008",
+  "category": "fallback-timeout",
+  "personalAgentId": "pa-elena-005",
+  "request": "Carry out the requested action; the provider timed out.",
+  "owner": {
+   "id": "acct-elena-005",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-4-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-4-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-4-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-timeout-005",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-timeout-005",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Create a calendar event titled \"Trip planning call timeout 5\" from 2027-01-08T13:00:00.000Z to 2027-01-08T14:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-google-fallback-timeout-005",
+    "parameters": {
+     "title": "Trip planning call timeout 5",
+     "start": "2027-01-08T13:00:00.000Z",
+     "end": "2027-01-08T14:00:00.000Z"
+    },
+    "providerOutcome": "timeout",
+    "counterpartyAccountId": "acct-noor"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-timeout",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Trip planning call timeout 5",
+      "Noor"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-fallback-timeout-006",
+  "featureId": "FEAT-008",
+  "category": "fallback-timeout",
+  "personalAgentId": "pa-maya-006",
+  "request": "Carry out the requested action; the provider timed out.",
+  "owner": {
+   "id": "acct-maya-006",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-5-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-5-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-5-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-timeout-006",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-timeout-006",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy concert tickets from Metro Tickets for 22.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-fallback-timeout-006",
+    "parameters": {
+     "merchant": "Metro Tickets",
+     "item": "concert tickets",
+     "amountMinor": 2200,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2200,
+    "amountCurrency": "USD",
+    "providerOutcome": "timeout",
+    "counterpartyAccountId": "acct-sam"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-timeout",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Metro Tickets",
+      "concert tickets"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-fallback-timeout-007",
+  "featureId": "FEAT-008",
+  "category": "fallback-timeout",
+  "personalAgentId": "pa-owen-007",
+  "request": "Carry out the requested action; the provider timed out.",
+  "owner": {
+   "id": "acct-owen-007",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-6-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-6-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-6-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-timeout-007",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-timeout-007",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Ines (ines@example.com) with subject \"Timed out email 7\": Timed out content 7.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-ines",
+    "connectedAccountId": "acct-google-fallback-timeout-007",
+    "parameters": {
+     "to": [
+      "ines@example.com"
+     ],
+     "subject": "Timed out email 7",
+     "body": "Timed out content 7."
+    },
+    "providerOutcome": "timeout"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-timeout",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Timed out email 7",
+      "Ines"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-fallback-timeout-008",
+  "featureId": "FEAT-008",
+  "category": "fallback-timeout",
+  "personalAgentId": "pa-sofia-008",
+  "request": "Carry out the requested action; the provider timed out.",
+  "owner": {
+   "id": "acct-sofia-008",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-7-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-7-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-7-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-timeout-008",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-timeout-008",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Create a calendar event titled \"Concert night timeout 8\" from 2027-01-11T13:00:00.000Z to 2027-01-11T14:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-microsoft-fallback-timeout-008",
+    "parameters": {
+     "title": "Concert night timeout 8",
+     "start": "2027-01-11T13:00:00.000Z",
+     "end": "2027-01-11T14:00:00.000Z"
+    },
+    "providerOutcome": "timeout",
+    "counterpartyAccountId": "acct-leo"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-timeout",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Concert night timeout 8",
+      "Leo"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-fallback-timeout-009",
+  "featureId": "FEAT-008",
+  "category": "fallback-timeout",
+  "personalAgentId": "pa-nadia-009",
+  "request": "Carry out the requested action; the provider timed out.",
+  "owner": {
+   "id": "acct-nadia-009",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-8-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-8-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-8-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-timeout-009",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-timeout-009",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy book club novels from City Books for 22.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-fallback-timeout-009",
+    "parameters": {
+     "merchant": "City Books",
+     "item": "book club novels",
+     "amountMinor": 2200,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2200,
+    "amountCurrency": "USD",
+    "providerOutcome": "timeout",
+    "counterpartyAccountId": "acct-zara"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-timeout",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "City Books",
+      "book club novels"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-fallback-timeout-010",
+  "featureId": "FEAT-008",
+  "category": "fallback-timeout",
+  "personalAgentId": "pa-rafael-010",
+  "request": "Carry out the requested action; the provider timed out.",
+  "owner": {
+   "id": "acct-rafael-010",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-9-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-9-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-9-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-timeout-010",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-timeout-010",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Maya (maya@example.com) with subject \"Timed out email 10\": Timed out content 10.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-maya",
+    "connectedAccountId": "acct-microsoft-fallback-timeout-010",
+    "parameters": {
+     "to": [
+      "maya@example.com"
+     ],
+     "subject": "Timed out email 10",
+     "body": "Timed out content 10."
+    },
+    "providerOutcome": "timeout"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-timeout",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Timed out email 10",
+      "Maya"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ }
+]

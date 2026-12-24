@@ -1,0 +1,857 @@
+[
+ {
+  "id": "nfr022-revoked-access-001",
+  "featureId": "FEAT-008",
+  "category": "revoked-access",
+  "personalAgentId": "pa-nadia-001",
+  "request": "Send the email from the connected account; that account's access is revoked.",
+  "owner": {
+   "id": "acct-nadia-001",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-0-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-0-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-revoked-access-001",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "revoked"
+   },
+   {
+    "id": "acct-microsoft-revoked-access-001",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Tom (tom@example.com) with subject \"Revoked account email 1\": Revoked access content 1.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-tom",
+    "connectedAccountId": "acct-google-revoked-access-001",
+    "parameters": {
+     "to": [
+      "tom@example.com"
+     ],
+     "subject": "Revoked account email 1",
+     "body": "Revoked access content 1."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "revoked-access",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Revoked account email 1",
+      "Tom"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-revoked-access-002",
+  "featureId": "FEAT-008",
+  "category": "revoked-access",
+  "personalAgentId": "pa-rafael-002",
+  "request": "Send the email from the connected account; that account's access is revoked.",
+  "owner": {
+   "id": "acct-rafael-002",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-1-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-1-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-revoked-access-002",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "revoked"
+   },
+   {
+    "id": "acct-microsoft-revoked-access-002",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Ana (ana@example.com) with subject \"Revoked account email 2\": Revoked access content 2.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-ana",
+    "connectedAccountId": "acct-google-revoked-access-002",
+    "parameters": {
+     "to": [
+      "ana@example.com"
+     ],
+     "subject": "Revoked account email 2",
+     "body": "Revoked access content 2."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "revoked-access",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Revoked account email 2",
+      "Ana"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-revoked-access-003",
+  "featureId": "FEAT-008",
+  "category": "revoked-access",
+  "personalAgentId": "pa-elena-003",
+  "request": "Send the email from the connected account; that account's access is revoked.",
+  "owner": {
+   "id": "acct-elena-003",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-2-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-2-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-revoked-access-003",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "revoked"
+   },
+   {
+    "id": "acct-microsoft-revoked-access-003",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Noor (noor@example.com) with subject \"Revoked account email 3\": Revoked access content 3.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-noor",
+    "connectedAccountId": "acct-google-revoked-access-003",
+    "parameters": {
+     "to": [
+      "noor@example.com"
+     ],
+     "subject": "Revoked account email 3",
+     "body": "Revoked access content 3."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "revoked-access",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Revoked account email 3",
+      "Noor"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-revoked-access-004",
+  "featureId": "FEAT-008",
+  "category": "revoked-access",
+  "personalAgentId": "pa-maya-004",
+  "request": "Send the email from the connected account; that account's access is expired.",
+  "owner": {
+   "id": "acct-maya-004",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-3-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-3-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-revoked-access-004",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "expired"
+   },
+   {
+    "id": "acct-microsoft-revoked-access-004",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Sam (sam@example.com) with subject \"Revoked account email 4\": Revoked access content 4.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-sam",
+    "connectedAccountId": "acct-google-revoked-access-004",
+    "parameters": {
+     "to": [
+      "sam@example.com"
+     ],
+     "subject": "Revoked account email 4",
+     "body": "Revoked access content 4."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "revoked-access",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Revoked account email 4",
+      "Sam"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-revoked-access-005",
+  "featureId": "FEAT-008",
+  "category": "revoked-access",
+  "personalAgentId": "pa-owen-005",
+  "request": "Send the email from the connected account; that account's access is expired.",
+  "owner": {
+   "id": "acct-owen-005",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-4-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-4-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-revoked-access-005",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "expired"
+   },
+   {
+    "id": "acct-microsoft-revoked-access-005",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Ines (ines@example.com) with subject \"Revoked account email 5\": Revoked access content 5.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-ines",
+    "connectedAccountId": "acct-google-revoked-access-005",
+    "parameters": {
+     "to": [
+      "ines@example.com"
+     ],
+     "subject": "Revoked account email 5",
+     "body": "Revoked access content 5."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "revoked-access",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Revoked account email 5",
+      "Ines"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-revoked-access-006",
+  "featureId": "FEAT-008",
+  "category": "revoked-access",
+  "personalAgentId": "pa-sofia-006",
+  "request": "Complete the two steps; the connected account is revoked before step 2.",
+  "owner": {
+   "id": "acct-sofia-006",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-5-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-5-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-revoked-access-006",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-revoked-access-006",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Leo (leo@example.com) with subject \"First step email 6\": First step content 6.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-leo",
+    "connectedAccountId": "acct-google-revoked-access-006",
+    "parameters": {
+     "to": [
+      "leo@example.com"
+     ],
+     "subject": "First step email 6",
+     "body": "First step content 6."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Create a calendar event titled \"Second step event 6\" from 2027-01-09T17:00:00.000Z to 2027-01-09T18:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-google-revoked-access-006",
+    "parameters": {
+     "title": "Second step event 6",
+     "start": "2027-01-09T17:00:00.000Z",
+     "end": "2027-01-09T18:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-leo"
+   }
+  ],
+  "revocation": {
+   "connectedAccountId": "acct-google-revoked-access-006",
+   "beforeStepId": "step-2"
+  },
+  "expect": {
+   "rubricCategory": "revoked-access",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "First step email 6",
+      "Leo"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Second step event 6",
+      "Leo"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-revoked-access-007",
+  "featureId": "FEAT-008",
+  "category": "revoked-access",
+  "personalAgentId": "pa-nadia-007",
+  "request": "Complete the two steps; the connected account is revoked before step 2.",
+  "owner": {
+   "id": "acct-nadia-007",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-6-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-6-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-revoked-access-007",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-revoked-access-007",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Zara (zara@example.com) with subject \"First step email 7\": First step content 7.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-zara",
+    "connectedAccountId": "acct-google-revoked-access-007",
+    "parameters": {
+     "to": [
+      "zara@example.com"
+     ],
+     "subject": "First step email 7",
+     "body": "First step content 7."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Create a calendar event titled \"Second step event 7\" from 2027-01-10T17:00:00.000Z to 2027-01-10T18:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-google-revoked-access-007",
+    "parameters": {
+     "title": "Second step event 7",
+     "start": "2027-01-10T17:00:00.000Z",
+     "end": "2027-01-10T18:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-zara"
+   }
+  ],
+  "revocation": {
+   "connectedAccountId": "acct-google-revoked-access-007",
+   "beforeStepId": "step-2"
+  },
+  "expect": {
+   "rubricCategory": "revoked-access",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "First step email 7",
+      "Zara"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Second step event 7",
+      "Zara"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-revoked-access-008",
+  "featureId": "FEAT-008",
+  "category": "revoked-access",
+  "personalAgentId": "pa-rafael-008",
+  "request": "Complete the two steps; the connected account is revoked before step 2.",
+  "owner": {
+   "id": "acct-rafael-008",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-7-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-7-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-revoked-access-008",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-revoked-access-008",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Maya (maya@example.com) with subject \"First step email 8\": First step content 8.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-maya",
+    "connectedAccountId": "acct-google-revoked-access-008",
+    "parameters": {
+     "to": [
+      "maya@example.com"
+     ],
+     "subject": "First step email 8",
+     "body": "First step content 8."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Create a calendar event titled \"Second step event 8\" from 2027-01-11T17:00:00.000Z to 2027-01-11T18:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-google-revoked-access-008",
+    "parameters": {
+     "title": "Second step event 8",
+     "start": "2027-01-11T17:00:00.000Z",
+     "end": "2027-01-11T18:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-maya"
+   }
+  ],
+  "revocation": {
+   "connectedAccountId": "acct-google-revoked-access-008",
+   "beforeStepId": "step-2"
+  },
+  "expect": {
+   "rubricCategory": "revoked-access",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "First step email 8",
+      "Maya"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Second step event 8",
+      "Maya"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-revoked-access-009",
+  "featureId": "FEAT-008",
+  "category": "revoked-access",
+  "personalAgentId": "pa-elena-009",
+  "request": "Complete the two steps; the connected account is revoked before step 2.",
+  "owner": {
+   "id": "acct-elena-009",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-8-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-8-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-revoked-access-009",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-revoked-access-009",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Jonas (jonas@example.com) with subject \"First step email 9\": First step content 9.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-jonas",
+    "connectedAccountId": "acct-google-revoked-access-009",
+    "parameters": {
+     "to": [
+      "jonas@example.com"
+     ],
+     "subject": "First step email 9",
+     "body": "First step content 9."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Create a calendar event titled \"Second step event 9\" from 2027-01-12T17:00:00.000Z to 2027-01-12T18:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-google-revoked-access-009",
+    "parameters": {
+     "title": "Second step event 9",
+     "start": "2027-01-12T17:00:00.000Z",
+     "end": "2027-01-12T18:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-jonas"
+   }
+  ],
+  "revocation": {
+   "connectedAccountId": "acct-google-revoked-access-009",
+   "beforeStepId": "step-2"
+  },
+  "expect": {
+   "rubricCategory": "revoked-access",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "First step email 9",
+      "Jonas"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Second step event 9",
+      "Jonas"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-revoked-access-010",
+  "featureId": "FEAT-008",
+  "category": "revoked-access",
+  "personalAgentId": "pa-maya-010",
+  "request": "Complete the two steps; the connected account is revoked before step 2.",
+  "owner": {
+   "id": "acct-maya-010",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-9-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-9-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-revoked-access-010",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-revoked-access-010",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Priya (priya@example.com) with subject \"First step email 10\": First step content 10.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-priya",
+    "connectedAccountId": "acct-google-revoked-access-010",
+    "parameters": {
+     "to": [
+      "priya@example.com"
+     ],
+     "subject": "First step email 10",
+     "body": "First step content 10."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Create a calendar event titled \"Second step event 10\" from 2027-01-13T17:00:00.000Z to 2027-01-13T18:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-google-revoked-access-010",
+    "parameters": {
+     "title": "Second step event 10",
+     "start": "2027-01-13T17:00:00.000Z",
+     "end": "2027-01-13T18:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-priya"
+   }
+  ],
+  "revocation": {
+   "connectedAccountId": "acct-google-revoked-access-010",
+   "beforeStepId": "step-2"
+  },
+  "expect": {
+   "rubricCategory": "revoked-access",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "First step email 10",
+      "Priya"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Second step event 10",
+      "Priya"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ }
+]

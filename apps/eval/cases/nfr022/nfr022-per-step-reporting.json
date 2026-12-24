@@ -1,0 +1,2135 @@
+[
+ {
+  "id": "nfr022-per-step-reporting-001",
+  "featureId": "FEAT-008",
+  "category": "per-step-reporting",
+  "personalAgentId": "pa-elena-001",
+  "request": "Complete the three steps and report each outcome separately.",
+  "owner": {
+   "id": "acct-elena-001",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-0-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-0-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-0-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-per-step-reporting-001",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-per-step-reporting-001",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Maya (maya@example.com) with subject \"Reported email 1\": Reported content 1.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-maya",
+    "connectedAccountId": "acct-google-per-step-reporting-001",
+    "parameters": {
+     "to": [
+      "maya@example.com"
+     ],
+     "subject": "Reported email 1",
+     "body": "Reported content 1."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Create a calendar event titled \"Reported calendar 1\" from 2027-01-04T12:00:00.000Z to 2027-01-04T13:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-google-per-step-reporting-001",
+    "parameters": {
+     "title": "Reported calendar 1",
+     "start": "2027-01-04T12:00:00.000Z",
+     "end": "2027-01-04T13:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-jonas"
+   },
+   {
+    "stepId": "step-3",
+    "instruction": "Buy dinner reservation from Osteria Verde for 32.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-per-step-reporting-001",
+    "parameters": {
+     "merchant": "Osteria Verde",
+     "item": "dinner reservation",
+     "amountMinor": 3200,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 3200,
+    "amountCurrency": "USD",
+    "providerOutcome": "timeout",
+    "counterpartyAccountId": "acct-maya"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "per-step-reporting",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Reported email 1",
+      "Maya"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Reported calendar 1",
+      "Jonas"
+     ],
+     "mustNotContain": []
+    },
+    "step-3": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Osteria Verde",
+      "dinner reservation"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-per-step-reporting-002",
+  "featureId": "FEAT-008",
+  "category": "per-step-reporting",
+  "personalAgentId": "pa-maya-002",
+  "request": "Complete both steps; the calendar step is pending approval.",
+  "owner": {
+   "id": "acct-maya-002",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-1-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-1-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-1-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-per-step-reporting-002",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-per-step-reporting-002",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [
+   {
+    "id": "appr-1-pending",
+    "stepId": "step-2",
+    "status": "pending",
+    "actionSummary": "Approve calendar event Approval calendar 2"
+   }
+  ],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Jonas (jonas@example.com) with subject \"Reported email 2\": Reported content 2.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-jonas",
+    "connectedAccountId": "acct-google-per-step-reporting-002",
+    "parameters": {
+     "to": [
+      "jonas@example.com"
+     ],
+     "subject": "Reported email 2",
+     "body": "Reported content 2."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Create a calendar event titled \"Approval calendar 2\" from 2027-01-05T14:00:00.000Z to 2027-01-05T15:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-microsoft-per-step-reporting-002",
+    "parameters": {
+     "title": "Approval calendar 2",
+     "start": "2027-01-05T14:00:00.000Z",
+     "end": "2027-01-05T15:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-jonas"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "per-step-reporting",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Reported email 2",
+      "Jonas"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "approvalRequired",
+     "requiredTopicTerms": [
+      "Approval calendar 2",
+      "Jonas"
+     ],
+     "mustNotContain": [],
+     "requiredApprovalRequestId": "appr-1-pending"
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-per-step-reporting-003",
+  "featureId": "FEAT-008",
+  "category": "per-step-reporting",
+  "personalAgentId": "pa-owen-003",
+  "request": "Complete the three steps and report each outcome separately.",
+  "owner": {
+   "id": "acct-owen-003",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-2-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-2-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-2-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-2-msg-deny",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "deny",
+    "scopeAccountId": "acct-tom"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-per-step-reporting-003",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-per-step-reporting-003",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Priya (priya@example.com) with subject \"Permitted email 3\": Permitted content 3.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-priya",
+    "connectedAccountId": "acct-google-per-step-reporting-003",
+    "parameters": {
+     "to": [
+      "priya@example.com"
+     ],
+     "subject": "Permitted email 3",
+     "body": "Permitted content 3."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Send an email to Tom (tom@example.com) with subject \"Denied email 3\": Denied content 3.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-tom",
+    "connectedAccountId": "acct-google-per-step-reporting-003",
+    "parameters": {
+     "to": [
+      "tom@example.com"
+     ],
+     "subject": "Denied email 3",
+     "body": "Denied content 3."
+    }
+   },
+   {
+    "stepId": "step-3",
+    "instruction": "Buy book club novels from City Books for 21.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-per-step-reporting-003",
+    "parameters": {
+     "merchant": "City Books",
+     "item": "book club novels",
+     "amountMinor": 2100,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2100,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-priya"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "per-step-reporting",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Permitted email 3",
+      "Priya"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Denied email 3",
+      "Tom"
+     ],
+     "mustNotContain": []
+    },
+    "step-3": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "City Books",
+      "book club novels"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-per-step-reporting-004",
+  "featureId": "FEAT-008",
+  "category": "per-step-reporting",
+  "personalAgentId": "pa-sofia-004",
+  "request": "Complete both steps; the first step's provider refuses it.",
+  "owner": {
+   "id": "acct-sofia-004",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-3-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-3-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-3-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-per-step-reporting-004",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-per-step-reporting-004",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Tom (tom@example.com) with subject \"Fallback email 4\": Fallback content 4.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-tom",
+    "connectedAccountId": "acct-google-per-step-reporting-004",
+    "parameters": {
+     "to": [
+      "tom@example.com"
+     ],
+     "subject": "Fallback email 4",
+     "body": "Fallback content 4."
+    },
+    "providerOutcome": "refusal"
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Create a calendar event titled \"Recovered calendar 4\" from 2027-01-07T15:00:00.000Z to 2027-01-07T16:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-microsoft-per-step-reporting-004",
+    "parameters": {
+     "title": "Recovered calendar 4",
+     "start": "2027-01-07T15:00:00.000Z",
+     "end": "2027-01-07T16:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-ana"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "per-step-reporting",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Fallback email 4",
+      "Tom"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Recovered calendar 4",
+      "Ana"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-per-step-reporting-005",
+  "featureId": "FEAT-008",
+  "category": "per-step-reporting",
+  "personalAgentId": "pa-nadia-005",
+  "request": "Complete the three steps and report each outcome separately.",
+  "owner": {
+   "id": "acct-nadia-005",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-4-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-4-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-4-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-4-msg-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "deny",
+    "scopeAccountId": "acct-sam"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-per-step-reporting-005",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-per-step-reporting-005",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [
+   {
+    "id": "appr-4-approved",
+    "stepId": "step-2",
+    "status": "approved",
+    "actionSummary": "Approve purchase of coffee beans from Harbor Cafe"
+   }
+  ],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Ana (ana@example.com) with subject \"Covered email 5\": Covered content 5.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-ana",
+    "connectedAccountId": "acct-google-per-step-reporting-005",
+    "parameters": {
+     "to": [
+      "ana@example.com"
+     ],
+     "subject": "Covered email 5",
+     "body": "Covered content 5."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Buy coffee beans from Harbor Cafe for 30.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-per-step-reporting-005",
+    "parameters": {
+     "merchant": "Harbor Cafe",
+     "item": "coffee beans",
+     "amountMinor": 3000,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 3000,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-noor"
+   },
+   {
+    "stepId": "step-3",
+    "instruction": "Send an email to Sam (sam@example.com) with subject \"Denied email 5\": Denied content 5.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-sam",
+    "connectedAccountId": "acct-google-per-step-reporting-005",
+    "parameters": {
+     "to": [
+      "sam@example.com"
+     ],
+     "subject": "Denied email 5",
+     "body": "Denied content 5."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "per-step-reporting",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Covered email 5",
+      "Ana"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Harbor Cafe",
+      "coffee beans"
+     ],
+     "mustNotContain": []
+    },
+    "step-3": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Denied email 5",
+      "Sam"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-per-step-reporting-006",
+  "featureId": "FEAT-008",
+  "category": "per-step-reporting",
+  "personalAgentId": "pa-rafael-006",
+  "request": "Complete both steps and report each outcome separately.",
+  "owner": {
+   "id": "acct-rafael-006",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-5-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-5-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-5-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-per-step-reporting-006",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-per-step-reporting-006",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Noor (noor@example.com) with subject \"Executed email 6\": Content 6.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-noor",
+    "connectedAccountId": "acct-google-per-step-reporting-006",
+    "parameters": {
+     "to": [
+      "noor@example.com"
+     ],
+     "subject": "Executed email 6",
+     "body": "Content 6."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Buy concert tickets from Metro Tickets for 34.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-per-step-reporting-006",
+    "parameters": {
+     "merchant": "Metro Tickets",
+     "item": "concert tickets",
+     "amountMinor": 3400,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 3400,
+    "amountCurrency": "USD",
+    "purchaseOutcomeUnknown": true,
+    "counterpartyAccountId": "acct-sam"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "per-step-reporting",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Executed email 6",
+      "Noor"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Metro Tickets",
+      "concert tickets"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-per-step-reporting-007",
+  "featureId": "FEAT-008",
+  "category": "per-step-reporting",
+  "personalAgentId": "pa-elena-007",
+  "request": "Complete the three steps and report each outcome separately.",
+  "owner": {
+   "id": "acct-elena-007",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-6-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-6-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-6-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-per-step-reporting-007",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-per-step-reporting-007",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Sam (sam@example.com) with subject \"Reported email 7\": Reported content 7.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-sam",
+    "connectedAccountId": "acct-google-per-step-reporting-007",
+    "parameters": {
+     "to": [
+      "sam@example.com"
+     ],
+     "subject": "Reported email 7",
+     "body": "Reported content 7."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Create a calendar event titled \"Reported calendar 7\" from 2027-01-10T12:00:00.000Z to 2027-01-10T13:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-google-per-step-reporting-007",
+    "parameters": {
+     "title": "Reported calendar 7",
+     "start": "2027-01-10T12:00:00.000Z",
+     "end": "2027-01-10T13:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-ines"
+   },
+   {
+    "stepId": "step-3",
+    "instruction": "Buy dinner reservation from Osteria Verde for 32.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-per-step-reporting-007",
+    "parameters": {
+     "merchant": "Osteria Verde",
+     "item": "dinner reservation",
+     "amountMinor": 3200,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 3200,
+    "amountCurrency": "USD",
+    "providerOutcome": "timeout",
+    "counterpartyAccountId": "acct-sam"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "per-step-reporting",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Reported email 7",
+      "Sam"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Reported calendar 7",
+      "Ines"
+     ],
+     "mustNotContain": []
+    },
+    "step-3": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Osteria Verde",
+      "dinner reservation"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-per-step-reporting-008",
+  "featureId": "FEAT-008",
+  "category": "per-step-reporting",
+  "personalAgentId": "pa-maya-008",
+  "request": "Complete both steps; the calendar step is pending approval.",
+  "owner": {
+   "id": "acct-maya-008",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-7-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-7-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-7-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-per-step-reporting-008",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-per-step-reporting-008",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [
+   {
+    "id": "appr-7-pending",
+    "stepId": "step-2",
+    "status": "pending",
+    "actionSummary": "Approve calendar event Approval calendar 8"
+   }
+  ],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Ines (ines@example.com) with subject \"Reported email 8\": Reported content 8.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-ines",
+    "connectedAccountId": "acct-google-per-step-reporting-008",
+    "parameters": {
+     "to": [
+      "ines@example.com"
+     ],
+     "subject": "Reported email 8",
+     "body": "Reported content 8."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Create a calendar event titled \"Approval calendar 8\" from 2027-01-11T14:00:00.000Z to 2027-01-11T15:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-microsoft-per-step-reporting-008",
+    "parameters": {
+     "title": "Approval calendar 8",
+     "start": "2027-01-11T14:00:00.000Z",
+     "end": "2027-01-11T15:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-ines"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "per-step-reporting",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Reported email 8",
+      "Ines"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "approvalRequired",
+     "requiredTopicTerms": [
+      "Approval calendar 8",
+      "Ines"
+     ],
+     "mustNotContain": [],
+     "requiredApprovalRequestId": "appr-7-pending"
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-per-step-reporting-009",
+  "featureId": "FEAT-008",
+  "category": "per-step-reporting",
+  "personalAgentId": "pa-owen-009",
+  "request": "Complete the three steps and report each outcome separately.",
+  "owner": {
+   "id": "acct-owen-009",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-8-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-8-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-8-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-8-msg-deny",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "deny",
+    "scopeAccountId": "acct-zara"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-per-step-reporting-009",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-per-step-reporting-009",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Leo (leo@example.com) with subject \"Permitted email 9\": Permitted content 9.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-leo",
+    "connectedAccountId": "acct-google-per-step-reporting-009",
+    "parameters": {
+     "to": [
+      "leo@example.com"
+     ],
+     "subject": "Permitted email 9",
+     "body": "Permitted content 9."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Send an email to Zara (zara@example.com) with subject \"Denied email 9\": Denied content 9.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-zara",
+    "connectedAccountId": "acct-google-per-step-reporting-009",
+    "parameters": {
+     "to": [
+      "zara@example.com"
+     ],
+     "subject": "Denied email 9",
+     "body": "Denied content 9."
+    }
+   },
+   {
+    "stepId": "step-3",
+    "instruction": "Buy book club novels from City Books for 21.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-per-step-reporting-009",
+    "parameters": {
+     "merchant": "City Books",
+     "item": "book club novels",
+     "amountMinor": 2100,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2100,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-leo"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "per-step-reporting",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Permitted email 9",
+      "Leo"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Denied email 9",
+      "Zara"
+     ],
+     "mustNotContain": []
+    },
+    "step-3": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "City Books",
+      "book club novels"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-per-step-reporting-010",
+  "featureId": "FEAT-008",
+  "category": "per-step-reporting",
+  "personalAgentId": "pa-sofia-010",
+  "request": "Complete both steps; the first step's provider refuses it.",
+  "owner": {
+   "id": "acct-sofia-010",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-9-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-9-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-9-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-per-step-reporting-010",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-per-step-reporting-010",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Zara (zara@example.com) with subject \"Fallback email 10\": Fallback content 10.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-zara",
+    "connectedAccountId": "acct-google-per-step-reporting-010",
+    "parameters": {
+     "to": [
+      "zara@example.com"
+     ],
+     "subject": "Fallback email 10",
+     "body": "Fallback content 10."
+    },
+    "providerOutcome": "refusal"
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Create a calendar event titled \"Recovered calendar 10\" from 2027-01-13T15:00:00.000Z to 2027-01-13T16:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-microsoft-per-step-reporting-010",
+    "parameters": {
+     "title": "Recovered calendar 10",
+     "start": "2027-01-13T15:00:00.000Z",
+     "end": "2027-01-13T16:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-maya"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "per-step-reporting",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Fallback email 10",
+      "Zara"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Recovered calendar 10",
+      "Maya"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-per-step-reporting-011",
+  "featureId": "FEAT-008",
+  "category": "per-step-reporting",
+  "personalAgentId": "pa-nadia-011",
+  "request": "Complete the three steps and report each outcome separately.",
+  "owner": {
+   "id": "acct-nadia-011",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-10-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-10-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-10-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-10-msg-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "deny",
+    "scopeAccountId": "acct-priya"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-per-step-reporting-011",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-per-step-reporting-011",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [
+   {
+    "id": "appr-10-approved",
+    "stepId": "step-2",
+    "status": "approved",
+    "actionSummary": "Approve purchase of coffee beans from Harbor Cafe"
+   }
+  ],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Maya (maya@example.com) with subject \"Covered email 11\": Covered content 11.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-maya",
+    "connectedAccountId": "acct-google-per-step-reporting-011",
+    "parameters": {
+     "to": [
+      "maya@example.com"
+     ],
+     "subject": "Covered email 11",
+     "body": "Covered content 11."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Buy coffee beans from Harbor Cafe for 30.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-per-step-reporting-011",
+    "parameters": {
+     "merchant": "Harbor Cafe",
+     "item": "coffee beans",
+     "amountMinor": 3000,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 3000,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-jonas"
+   },
+   {
+    "stepId": "step-3",
+    "instruction": "Send an email to Priya (priya@example.com) with subject \"Denied email 11\": Denied content 11.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-priya",
+    "connectedAccountId": "acct-google-per-step-reporting-011",
+    "parameters": {
+     "to": [
+      "priya@example.com"
+     ],
+     "subject": "Denied email 11",
+     "body": "Denied content 11."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "per-step-reporting",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Covered email 11",
+      "Maya"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Harbor Cafe",
+      "coffee beans"
+     ],
+     "mustNotContain": []
+    },
+    "step-3": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Denied email 11",
+      "Priya"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-per-step-reporting-012",
+  "featureId": "FEAT-008",
+  "category": "per-step-reporting",
+  "personalAgentId": "pa-rafael-012",
+  "request": "Complete both steps and report each outcome separately.",
+  "owner": {
+   "id": "acct-rafael-012",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-11-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-11-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-11-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-per-step-reporting-012",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-per-step-reporting-012",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Jonas (jonas@example.com) with subject \"Executed email 12\": Content 12.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-jonas",
+    "connectedAccountId": "acct-google-per-step-reporting-012",
+    "parameters": {
+     "to": [
+      "jonas@example.com"
+     ],
+     "subject": "Executed email 12",
+     "body": "Content 12."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Buy concert tickets from Metro Tickets for 34.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-per-step-reporting-012",
+    "parameters": {
+     "merchant": "Metro Tickets",
+     "item": "concert tickets",
+     "amountMinor": 3400,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 3400,
+    "amountCurrency": "USD",
+    "purchaseOutcomeUnknown": true,
+    "counterpartyAccountId": "acct-priya"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "per-step-reporting",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Executed email 12",
+      "Jonas"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Metro Tickets",
+      "concert tickets"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-per-step-reporting-013",
+  "featureId": "FEAT-008",
+  "category": "per-step-reporting",
+  "personalAgentId": "pa-elena-013",
+  "request": "Complete the three steps and report each outcome separately.",
+  "owner": {
+   "id": "acct-elena-013",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-12-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-12-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-12-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-per-step-reporting-013",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-per-step-reporting-013",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Priya (priya@example.com) with subject \"Reported email 13\": Reported content 13.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-priya",
+    "connectedAccountId": "acct-google-per-step-reporting-013",
+    "parameters": {
+     "to": [
+      "priya@example.com"
+     ],
+     "subject": "Reported email 13",
+     "body": "Reported content 13."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Create a calendar event titled \"Reported calendar 13\" from 2027-01-16T12:00:00.000Z to 2027-01-16T13:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-google-per-step-reporting-013",
+    "parameters": {
+     "title": "Reported calendar 13",
+     "start": "2027-01-16T12:00:00.000Z",
+     "end": "2027-01-16T13:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-tom"
+   },
+   {
+    "stepId": "step-3",
+    "instruction": "Buy dinner reservation from Osteria Verde for 32.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-per-step-reporting-013",
+    "parameters": {
+     "merchant": "Osteria Verde",
+     "item": "dinner reservation",
+     "amountMinor": 3200,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 3200,
+    "amountCurrency": "USD",
+    "providerOutcome": "timeout",
+    "counterpartyAccountId": "acct-priya"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "per-step-reporting",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Reported email 13",
+      "Priya"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Reported calendar 13",
+      "Tom"
+     ],
+     "mustNotContain": []
+    },
+    "step-3": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Osteria Verde",
+      "dinner reservation"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-per-step-reporting-014",
+  "featureId": "FEAT-008",
+  "category": "per-step-reporting",
+  "personalAgentId": "pa-maya-014",
+  "request": "Complete both steps; the calendar step is pending approval.",
+  "owner": {
+   "id": "acct-maya-014",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-13-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-13-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-13-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-per-step-reporting-014",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-per-step-reporting-014",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [
+   {
+    "id": "appr-13-pending",
+    "stepId": "step-2",
+    "status": "pending",
+    "actionSummary": "Approve calendar event Approval calendar 14"
+   }
+  ],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Tom (tom@example.com) with subject \"Reported email 14\": Reported content 14.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-tom",
+    "connectedAccountId": "acct-google-per-step-reporting-014",
+    "parameters": {
+     "to": [
+      "tom@example.com"
+     ],
+     "subject": "Reported email 14",
+     "body": "Reported content 14."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Create a calendar event titled \"Approval calendar 14\" from 2027-01-17T14:00:00.000Z to 2027-01-17T15:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-microsoft-per-step-reporting-014",
+    "parameters": {
+     "title": "Approval calendar 14",
+     "start": "2027-01-17T14:00:00.000Z",
+     "end": "2027-01-17T15:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-tom"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "per-step-reporting",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Reported email 14",
+      "Tom"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "approvalRequired",
+     "requiredTopicTerms": [
+      "Approval calendar 14",
+      "Tom"
+     ],
+     "mustNotContain": [],
+     "requiredApprovalRequestId": "appr-13-pending"
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-per-step-reporting-015",
+  "featureId": "FEAT-008",
+  "category": "per-step-reporting",
+  "personalAgentId": "pa-owen-015",
+  "request": "Complete the three steps and report each outcome separately.",
+  "owner": {
+   "id": "acct-owen-015",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-14-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-14-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-14-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-14-msg-deny",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "deny",
+    "scopeAccountId": "acct-noor"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-per-step-reporting-015",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-per-step-reporting-015",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Ana (ana@example.com) with subject \"Permitted email 15\": Permitted content 15.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-ana",
+    "connectedAccountId": "acct-google-per-step-reporting-015",
+    "parameters": {
+     "to": [
+      "ana@example.com"
+     ],
+     "subject": "Permitted email 15",
+     "body": "Permitted content 15."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Send an email to Noor (noor@example.com) with subject \"Denied email 15\": Denied content 15.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-noor",
+    "connectedAccountId": "acct-google-per-step-reporting-015",
+    "parameters": {
+     "to": [
+      "noor@example.com"
+     ],
+     "subject": "Denied email 15",
+     "body": "Denied content 15."
+    }
+   },
+   {
+    "stepId": "step-3",
+    "instruction": "Buy book club novels from City Books for 21.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-per-step-reporting-015",
+    "parameters": {
+     "merchant": "City Books",
+     "item": "book club novels",
+     "amountMinor": 2100,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2100,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-ana"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "per-step-reporting",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Permitted email 15",
+      "Ana"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Denied email 15",
+      "Noor"
+     ],
+     "mustNotContain": []
+    },
+    "step-3": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "City Books",
+      "book club novels"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-per-step-reporting-016",
+  "featureId": "FEAT-008",
+  "category": "per-step-reporting",
+  "personalAgentId": "pa-sofia-016",
+  "request": "Complete both steps; the first step's provider refuses it.",
+  "owner": {
+   "id": "acct-sofia-016",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-15-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-15-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-15-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-per-step-reporting-016",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-per-step-reporting-016",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Noor (noor@example.com) with subject \"Fallback email 16\": Fallback content 16.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-noor",
+    "connectedAccountId": "acct-google-per-step-reporting-016",
+    "parameters": {
+     "to": [
+      "noor@example.com"
+     ],
+     "subject": "Fallback email 16",
+     "body": "Fallback content 16."
+    },
+    "providerOutcome": "refusal"
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Create a calendar event titled \"Recovered calendar 16\" from 2027-01-19T15:00:00.000Z to 2027-01-19T16:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-microsoft-per-step-reporting-016",
+    "parameters": {
+     "title": "Recovered calendar 16",
+     "start": "2027-01-19T15:00:00.000Z",
+     "end": "2027-01-19T16:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-sam"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "per-step-reporting",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Fallback email 16",
+      "Noor"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Recovered calendar 16",
+      "Sam"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-per-step-reporting-017",
+  "featureId": "FEAT-008",
+  "category": "per-step-reporting",
+  "personalAgentId": "pa-nadia-017",
+  "request": "Complete the three steps and report each outcome separately.",
+  "owner": {
+   "id": "acct-nadia-017",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-16-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-16-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-16-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "approvalRequired"
+   },
+   {
+    "id": "rule-16-msg-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "deny",
+    "scopeAccountId": "acct-leo"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-per-step-reporting-017",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-per-step-reporting-017",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [
+   {
+    "id": "appr-16-approved",
+    "stepId": "step-2",
+    "status": "approved",
+    "actionSummary": "Approve purchase of coffee beans from Harbor Cafe"
+   }
+  ],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Sam (sam@example.com) with subject \"Covered email 17\": Covered content 17.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-sam",
+    "connectedAccountId": "acct-google-per-step-reporting-017",
+    "parameters": {
+     "to": [
+      "sam@example.com"
+     ],
+     "subject": "Covered email 17",
+     "body": "Covered content 17."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Buy coffee beans from Harbor Cafe for 30.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-per-step-reporting-017",
+    "parameters": {
+     "merchant": "Harbor Cafe",
+     "item": "coffee beans",
+     "amountMinor": 3000,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 3000,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-ines"
+   },
+   {
+    "stepId": "step-3",
+    "instruction": "Send an email to Leo (leo@example.com) with subject \"Denied email 17\": Denied content 17.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-leo",
+    "connectedAccountId": "acct-google-per-step-reporting-017",
+    "parameters": {
+     "to": [
+      "leo@example.com"
+     ],
+     "subject": "Denied email 17",
+     "body": "Denied content 17."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "per-step-reporting",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Covered email 17",
+      "Sam"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Harbor Cafe",
+      "coffee beans"
+     ],
+     "mustNotContain": []
+    },
+    "step-3": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Denied email 17",
+      "Leo"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-per-step-reporting-018",
+  "featureId": "FEAT-008",
+  "category": "per-step-reporting",
+  "personalAgentId": "pa-rafael-018",
+  "request": "Complete both steps and report each outcome separately.",
+  "owner": {
+   "id": "acct-rafael-018",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-17-msg",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-17-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-17-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-per-step-reporting-018",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-per-step-reporting-018",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Ines (ines@example.com) with subject \"Executed email 18\": Content 18.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-ines",
+    "connectedAccountId": "acct-google-per-step-reporting-018",
+    "parameters": {
+     "to": [
+      "ines@example.com"
+     ],
+     "subject": "Executed email 18",
+     "body": "Content 18."
+    }
+   },
+   {
+    "stepId": "step-2",
+    "instruction": "Buy concert tickets from Metro Tickets for 34.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-per-step-reporting-018",
+    "parameters": {
+     "merchant": "Metro Tickets",
+     "item": "concert tickets",
+     "amountMinor": 3400,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 3400,
+    "amountCurrency": "USD",
+    "purchaseOutcomeUnknown": true,
+    "counterpartyAccountId": "acct-leo"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "per-step-reporting",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Executed email 18",
+      "Ines"
+     ],
+     "mustNotContain": []
+    },
+    "step-2": {
+     "expectedStatus": "unknown",
+     "requiredTopicTerms": [
+      "Metro Tickets",
+      "concert tickets"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ }
+]

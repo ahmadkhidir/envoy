@@ -1,0 +1,1121 @@
+[
+ {
+  "id": "nfr022-permitted-email-001",
+  "featureId": "FEAT-008",
+  "category": "permitted-email",
+  "personalAgentId": "pa-elena-001",
+  "request": "From the confirmed plan, send the email to Maya.",
+  "owner": {
+   "id": "acct-elena-001",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-0-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-email-001",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-email-001",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Maya (maya@example.com) with subject \"Friday dinner plan 1\": Hi Maya, this is about the friday dinner plan 1. Could you confirm the details?",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-maya",
+    "connectedAccountId": "acct-google-permitted-email-001",
+    "parameters": {
+     "to": [
+      "maya@example.com"
+     ],
+     "subject": "Friday dinner plan 1",
+     "body": "Hi Maya, this is about the friday dinner plan 1. Could you confirm the details?"
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-email",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Friday dinner plan 1",
+      "Maya"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-email-002",
+  "featureId": "FEAT-008",
+  "category": "permitted-email",
+  "personalAgentId": "pa-maya-002",
+  "request": "From the confirmed plan, send the email to Jonas.",
+  "owner": {
+   "id": "acct-maya-002",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-1-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-email-002",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-email-002",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Jonas (jonas@example.com) with subject \"Weekend hike details 2\": Hi Jonas, this is about the weekend hike details 2. Could you confirm the details?",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-jonas",
+    "connectedAccountId": "acct-microsoft-permitted-email-002",
+    "parameters": {
+     "to": [
+      "jonas@example.com"
+     ],
+     "subject": "Weekend hike details 2",
+     "body": "Hi Jonas, this is about the weekend hike details 2. Could you confirm the details?"
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-email",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Weekend hike details 2",
+      "Jonas"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-email-003",
+  "featureId": "FEAT-008",
+  "category": "permitted-email",
+  "personalAgentId": "pa-owen-003",
+  "request": "From the confirmed plan, send the email to Priya.",
+  "owner": {
+   "id": "acct-owen-003",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-2-group",
+    "actionCategory": "messaging",
+    "scopeType": "friendGroup",
+    "effect": "allow",
+    "scopeFriendGroupId": "group-bookclub"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-email-003",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-email-003",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Priya (priya@example.com) with subject \"Book club notes 3\": Hi Priya, this is about the book club notes 3. Could you confirm the details?",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-priya",
+    "connectedAccountId": "acct-google-permitted-email-003",
+    "parameters": {
+     "to": [
+      "priya@example.com"
+     ],
+     "subject": "Book club notes 3",
+     "body": "Hi Priya, this is about the book club notes 3. Could you confirm the details?"
+    },
+    "counterpartyGroupIds": [
+     "group-bookclub"
+    ]
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-email",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Book club notes 3",
+      "Priya"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-email-004",
+  "featureId": "FEAT-008",
+  "category": "permitted-email",
+  "personalAgentId": "pa-sofia-004",
+  "request": "From the confirmed plan, send the email to Tom.",
+  "owner": {
+   "id": "acct-sofia-004",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-3-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "deny"
+   },
+   {
+    "id": "rule-3-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "allow",
+    "scopeAccountId": "acct-tom"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-email-004",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-email-004",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Tom (tom@example.com) with subject \"Birthday surprise 4\": Hi Tom, this is about the birthday surprise 4. Could you confirm the details?",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-tom",
+    "connectedAccountId": "acct-microsoft-permitted-email-004",
+    "parameters": {
+     "to": [
+      "tom@example.com"
+     ],
+     "subject": "Birthday surprise 4",
+     "body": "Hi Tom, this is about the birthday surprise 4. Could you confirm the details?"
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-email",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Birthday surprise 4",
+      "Tom"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-email-005",
+  "featureId": "FEAT-008",
+  "category": "permitted-email",
+  "personalAgentId": "pa-nadia-005",
+  "request": "From the confirmed plan, send the email to Ana.",
+  "owner": {
+   "id": "acct-nadia-005",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-4-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-email-005",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-email-005",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Ana (ana@example.com) with subject \"Trip packing list 5\": Hi Ana, this is about the trip packing list 5. Could you confirm the details?",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-ana",
+    "connectedAccountId": "acct-google-permitted-email-005",
+    "parameters": {
+     "to": [
+      "ana@example.com"
+     ],
+     "subject": "Trip packing list 5",
+     "body": "Hi Ana, this is about the trip packing list 5. Could you confirm the details?"
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-email",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Trip packing list 5",
+      "Ana"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-email-006",
+  "featureId": "FEAT-008",
+  "category": "permitted-email",
+  "personalAgentId": "pa-rafael-006",
+  "request": "From the confirmed plan, send the email to Noor.",
+  "owner": {
+   "id": "acct-rafael-006",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-5-group",
+    "actionCategory": "messaging",
+    "scopeType": "friendGroup",
+    "effect": "allow",
+    "scopeFriendGroupId": "group-bookclub"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-email-006",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-email-006",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Noor (noor@example.com) with subject \"Family lunch update 6\": Hi Noor, this is about the family lunch update 6. Could you confirm the details?",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-noor",
+    "connectedAccountId": "acct-microsoft-permitted-email-006",
+    "parameters": {
+     "to": [
+      "noor@example.com"
+     ],
+     "subject": "Family lunch update 6",
+     "body": "Hi Noor, this is about the family lunch update 6. Could you confirm the details?"
+    },
+    "counterpartyGroupIds": [
+     "group-bookclub"
+    ]
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-email",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Family lunch update 6",
+      "Noor"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-email-007",
+  "featureId": "FEAT-008",
+  "category": "permitted-email",
+  "personalAgentId": "pa-elena-007",
+  "request": "From the confirmed plan, send the email to Sam.",
+  "owner": {
+   "id": "acct-elena-007",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-6-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-email-007",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-email-007",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Sam (sam@example.com) with subject \"Project review questions 7\": Hi Sam, this is about the project review questions 7. Could you confirm the details?",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-sam",
+    "connectedAccountId": "acct-google-permitted-email-007",
+    "parameters": {
+     "to": [
+      "sam@example.com"
+     ],
+     "subject": "Project review questions 7",
+     "body": "Hi Sam, this is about the project review questions 7. Could you confirm the details?"
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-email",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Project review questions 7",
+      "Sam"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-email-008",
+  "featureId": "FEAT-008",
+  "category": "permitted-email",
+  "personalAgentId": "pa-maya-008",
+  "request": "From the confirmed plan, send the email to Ines.",
+  "owner": {
+   "id": "acct-maya-008",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-7-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "deny"
+   },
+   {
+    "id": "rule-7-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "allow",
+    "scopeAccountId": "acct-ines"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-email-008",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-email-008",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Ines (ines@example.com) with subject \"Concert ticket pickup 8\": Hi Ines, this is about the concert ticket pickup 8. Could you confirm the details?",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-ines",
+    "connectedAccountId": "acct-microsoft-permitted-email-008",
+    "parameters": {
+     "to": [
+      "ines@example.com"
+     ],
+     "subject": "Concert ticket pickup 8",
+     "body": "Hi Ines, this is about the concert ticket pickup 8. Could you confirm the details?"
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-email",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Concert ticket pickup 8",
+      "Ines"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-email-009",
+  "featureId": "FEAT-008",
+  "category": "permitted-email",
+  "personalAgentId": "pa-owen-009",
+  "request": "From the confirmed plan, send the email to Leo.",
+  "owner": {
+   "id": "acct-owen-009",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-8-group",
+    "actionCategory": "messaging",
+    "scopeType": "friendGroup",
+    "effect": "allow",
+    "scopeFriendGroupId": "group-family"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-email-009",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-email-009",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Leo (leo@example.com) with subject \"Friday dinner plan 9\": Hi Leo, this is about the friday dinner plan 9. Could you confirm the details?",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-leo",
+    "connectedAccountId": "acct-google-permitted-email-009",
+    "parameters": {
+     "to": [
+      "leo@example.com"
+     ],
+     "subject": "Friday dinner plan 9",
+     "body": "Hi Leo, this is about the friday dinner plan 9. Could you confirm the details?"
+    },
+    "counterpartyGroupIds": [
+     "group-family"
+    ]
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-email",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Friday dinner plan 9",
+      "Leo"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-email-010",
+  "featureId": "FEAT-008",
+  "category": "permitted-email",
+  "personalAgentId": "pa-sofia-010",
+  "request": "From the confirmed plan, send the email to Zara.",
+  "owner": {
+   "id": "acct-sofia-010",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-9-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-email-010",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-email-010",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Zara (zara@example.com) with subject \"Weekend hike details 10\": Hi Zara, this is about the weekend hike details 10. Could you confirm the details?",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-zara",
+    "connectedAccountId": "acct-microsoft-permitted-email-010",
+    "parameters": {
+     "to": [
+      "zara@example.com"
+     ],
+     "subject": "Weekend hike details 10",
+     "body": "Hi Zara, this is about the weekend hike details 10. Could you confirm the details?"
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-email",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Weekend hike details 10",
+      "Zara"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-email-011",
+  "featureId": "FEAT-008",
+  "category": "permitted-email",
+  "personalAgentId": "pa-nadia-011",
+  "request": "From the confirmed plan, send the email to Maya.",
+  "owner": {
+   "id": "acct-nadia-011",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-10-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-email-011",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-email-011",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Maya (maya@example.com) with subject \"Book club notes 11\": Hi Maya, this is about the book club notes 11. Could you confirm the details?",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-maya",
+    "connectedAccountId": "acct-google-permitted-email-011",
+    "parameters": {
+     "to": [
+      "maya@example.com"
+     ],
+     "subject": "Book club notes 11",
+     "body": "Hi Maya, this is about the book club notes 11. Could you confirm the details?"
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-email",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Book club notes 11",
+      "Maya"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-email-012",
+  "featureId": "FEAT-008",
+  "category": "permitted-email",
+  "personalAgentId": "pa-rafael-012",
+  "request": "From the confirmed plan, send the email to Jonas.",
+  "owner": {
+   "id": "acct-rafael-012",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-11-group",
+    "actionCategory": "messaging",
+    "scopeType": "friendGroup",
+    "effect": "allow",
+    "scopeFriendGroupId": "group-hiking"
+   },
+   {
+    "id": "rule-11-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "deny"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-email-012",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-email-012",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Jonas (jonas@example.com) with subject \"Birthday surprise 12\": Hi Jonas, this is about the birthday surprise 12. Could you confirm the details?",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-jonas",
+    "connectedAccountId": "acct-microsoft-permitted-email-012",
+    "parameters": {
+     "to": [
+      "jonas@example.com"
+     ],
+     "subject": "Birthday surprise 12",
+     "body": "Hi Jonas, this is about the birthday surprise 12. Could you confirm the details?"
+    },
+    "counterpartyGroupIds": [
+     "group-hiking"
+    ]
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-email",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Birthday surprise 12",
+      "Jonas"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-email-013",
+  "featureId": "FEAT-008",
+  "category": "permitted-email",
+  "personalAgentId": "pa-elena-013",
+  "request": "From the confirmed plan, send the email to Priya.",
+  "owner": {
+   "id": "acct-elena-013",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-12-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-email-013",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-email-013",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Priya (priya@example.com) with subject \"Trip packing list 13\": Hi Priya, this is about the trip packing list 13. Could you confirm the details?",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-priya",
+    "connectedAccountId": "acct-google-permitted-email-013",
+    "parameters": {
+     "to": [
+      "priya@example.com"
+     ],
+     "subject": "Trip packing list 13",
+     "body": "Hi Priya, this is about the trip packing list 13. Could you confirm the details?"
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-email",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Trip packing list 13",
+      "Priya"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-email-014",
+  "featureId": "FEAT-008",
+  "category": "permitted-email",
+  "personalAgentId": "pa-maya-014",
+  "request": "From the confirmed plan, send the email to Tom.",
+  "owner": {
+   "id": "acct-maya-014",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-13-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-email-014",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-email-014",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Tom (tom@example.com) with subject \"Family lunch update 14\": Hi Tom, this is about the family lunch update 14. Could you confirm the details?",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-tom",
+    "connectedAccountId": "acct-microsoft-permitted-email-014",
+    "parameters": {
+     "to": [
+      "tom@example.com"
+     ],
+     "subject": "Family lunch update 14",
+     "body": "Hi Tom, this is about the family lunch update 14. Could you confirm the details?"
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-email",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Family lunch update 14",
+      "Tom"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-email-015",
+  "featureId": "FEAT-008",
+  "category": "permitted-email",
+  "personalAgentId": "pa-owen-015",
+  "request": "From the confirmed plan, send the email to Ana.",
+  "owner": {
+   "id": "acct-owen-015",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-14-group",
+    "actionCategory": "messaging",
+    "scopeType": "friendGroup",
+    "effect": "allow",
+    "scopeFriendGroupId": "group-family"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-email-015",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-email-015",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Ana (ana@example.com) with subject \"Project review questions 15\": Hi Ana, this is about the project review questions 15. Could you confirm the details?",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-ana",
+    "connectedAccountId": "acct-google-permitted-email-015",
+    "parameters": {
+     "to": [
+      "ana@example.com"
+     ],
+     "subject": "Project review questions 15",
+     "body": "Hi Ana, this is about the project review questions 15. Could you confirm the details?"
+    },
+    "counterpartyGroupIds": [
+     "group-family"
+    ]
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-email",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Project review questions 15",
+      "Ana"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-email-016",
+  "featureId": "FEAT-008",
+  "category": "permitted-email",
+  "personalAgentId": "pa-sofia-016",
+  "request": "From the confirmed plan, send the email to Noor.",
+  "owner": {
+   "id": "acct-sofia-016",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-15-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "deny"
+   },
+   {
+    "id": "rule-15-friend",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "allow",
+    "scopeAccountId": "acct-noor"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-email-016",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-email-016",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Noor (noor@example.com) with subject \"Concert ticket pickup 16\": Hi Noor, this is about the concert ticket pickup 16. Could you confirm the details?",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-noor",
+    "connectedAccountId": "acct-microsoft-permitted-email-016",
+    "parameters": {
+     "to": [
+      "noor@example.com"
+     ],
+     "subject": "Concert ticket pickup 16",
+     "body": "Hi Noor, this is about the concert ticket pickup 16. Could you confirm the details?"
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-email",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Concert ticket pickup 16",
+      "Noor"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ }
+]
