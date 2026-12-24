@@ -25,6 +25,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/client/envoy_api.dart';
 import '../../data/client/providers.dart';
 import '../../data/envoy_models.dart';
+import '../../features/friend_thread/thread_providers.dart';
 import '../../l10n/app_strings.dart';
 import '../../routing/app_routes.dart';
 import '../../shared/shell_scaffold.dart';
@@ -72,6 +73,7 @@ class _FriendConnectionsScreenState
   String? _myAccountId;
 
   List<FriendThread> _threads = const [];
+  Map<String, List<ThreadParticipant>> _threadParticipants = const {};
   bool _threadsLoading = true;
   Object? _threadsLastError;
   final Set<String> _joinedThreadIds = {};
@@ -86,10 +88,18 @@ class _FriendConnectionsScreenState
   Future<void> _fetchThreads() async {
     try {
       await ref.read(sessionRestoredProvider.future);
-      final threads = await ref.read(apiProvider).listFriendThreads();
+      final api = ref.read(friendThreadApiProvider);
+      final threads = await api.listFriendThreads();
+      final participantLists = await Future.wait([
+        for (final thread in threads) api.listThreadParticipants(thread.id),
+      ]);
       if (!mounted) return;
       setState(() {
         _threads = threads;
+        _threadParticipants = {
+          for (var i = 0; i < threads.length; i++)
+            threads[i].id: participantLists[i],
+        };
         _threadsLoading = false;
         _threadsLastError = null;
       });
@@ -721,9 +731,67 @@ class _FriendConnectionsScreenState
     );
   }
 
-  // ---- friend threads (C-024/C-028; FEAT-004) -----------------------
+  // ---- friend threads (C-024/C-026/C-028; FEAT-004) -----------------
+
+  ThreadParticipant? _myThreadParticipant(String threadId) {
+    final list = _threadParticipants[threadId];
+    if (list == null) return null;
+    for (final participant in list) {
+      if (participant.accountId == _myAccountId) return participant;
+    }
+    return null;
+  }
+
+  String _threadParticipantAgentLabel(ThreadParticipant participant) {
+    if (participant.accountId == _myAccountId) {
+      return AppStrings.threadJoinSelfAgent;
+    }
+    for (final friendship in _friendships) {
+      final other = _isMineA(friendship)
+          ? friendship.accountBId
+          : friendship.accountAId;
+      if (other == participant.accountId) {
+        return AppStrings.friendAgentName(friendship.counterpartDisplayName);
+      }
+    }
+    return AppStrings.personalAgentFallbackLabel(participant.personalAgentId);
+  }
+
+  Map<String, List<ThreadParticipant>> _withParticipant(
+    Map<String, List<ThreadParticipant>> current,
+    String threadId,
+    ThreadParticipant updated,
+  ) {
+    final list = List<ThreadParticipant>.of(current[threadId] ?? const []);
+    final index = list.indexWhere(
+      (p) => p.id == updated.id || p.accountId == updated.accountId,
+    );
+    if (index >= 0) {
+      list[index] = updated;
+    } else {
+      list.add(updated);
+    }
+    return {...current, threadId: list};
+  }
 
   Future<void> _openJoinSheet(FriendThread thread) async {
+    var participants = List<ThreadParticipant>.of(
+      _threadParticipants[thread.id] ?? const [],
+    );
+    try {
+      final fresh = await ref
+          .read(friendThreadApiProvider)
+          .listThreadParticipants(thread.id);
+      participants = fresh;
+      if (mounted) {
+        setState(() {
+          _threadParticipants = {..._threadParticipants, thread.id: fresh};
+        });
+      }
+    } catch (_) {
+      // Use the participants already loaded with the thread card.
+    }
+    if (!mounted) return;
     bool busy = false;
     String? sheetError;
     ThreadParticipantJoiningStatus? lastStatus;
@@ -749,12 +817,17 @@ class _FriendConnectionsScreenState
                 sheetError = null;
               });
               try {
-                await ref
-                    .read(apiProvider)
+                final updated = await ref
+                    .read(friendThreadApiProvider)
                     .recordJoiningDecision(thread.id, status);
                 if (!mounted) return;
                 setState(() {
                   _offlineOverride = false;
+                  _threadParticipants = _withParticipant(
+                    _threadParticipants,
+                    thread.id,
+                    updated,
+                  );
                   if (status == ThreadParticipantJoiningStatus.confirmed) {
                     _joinedThreadIds.add(thread.id);
                     _declinedThreadIds.remove(thread.id);
@@ -797,8 +870,10 @@ class _FriendConnectionsScreenState
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const EnvoyPill(
-                                label: AppStrings.threadJoinPill,
+                              EnvoyPill(
+                                label: participants.length > 2
+                                    ? AppStrings.threadJoinGroupPill
+                                    : AppStrings.threadJoinPill,
                                 tone: EnvoyPillTone.primary,
                                 icon: Icons.group_outlined,
                               ),
@@ -850,18 +925,25 @@ class _FriendConnectionsScreenState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            AppStrings.threadJoinAgentsLabel,
+                            AppStrings.threadJoinAgentsCount(
+                              participants.length,
+                            ),
                             style: textTheme.bodySmall,
                           ),
                           const SizedBox(height: EnvoySpacing.space2),
-                          const Wrap(
+                          Wrap(
                             spacing: EnvoySpacing.space2,
                             runSpacing: EnvoySpacing.space2,
                             children: [
-                              EnvoyPill(
-                                label: AppStrings.threadJoinSelfAgent,
-                                tone: EnvoyPillTone.primarySolid,
-                              ),
+                              for (final participant in participants)
+                                EnvoyPill(
+                                  label: _threadParticipantAgentLabel(
+                                    participant,
+                                  ),
+                                  tone: participant.accountId == _myAccountId
+                                      ? EnvoyPillTone.primarySolid
+                                      : EnvoyPillTone.primary,
+                                ),
                             ],
                           ),
                         ],
@@ -1635,11 +1717,19 @@ class _FriendConnectionsScreenState
   }
 
   Widget _threadRow(FriendThread thread, EnvoyColors colors) {
-    final declined = _declinedThreadIds.contains(thread.id);
+    final myPart = _myThreadParticipant(thread.id);
+    final serverDeclined =
+        myPart?.joiningStatus == ThreadParticipantJoiningStatus.declined;
+    final serverJoined =
+        myPart?.joiningStatus == ThreadParticipantJoiningStatus.confirmed;
+    final declined =
+        serverDeclined ||
+        (!serverJoined && _declinedThreadIds.contains(thread.id));
     final joined =
         !declined &&
-        (_joinedThreadIds.contains(thread.id) ||
-            thread.status == FriendThreadStatus.active);
+        (serverJoined ||
+            _joinedThreadIds.contains(thread.id) ||
+            (myPart == null && thread.status == FriendThreadStatus.active));
     final closed = thread.status == FriendThreadStatus.closed;
     final invited = !declined && !joined && !closed;
 

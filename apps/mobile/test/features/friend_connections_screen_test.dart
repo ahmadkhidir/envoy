@@ -750,7 +750,9 @@ void main() {
     await tester.tap(find.text(AppStrings.openFriendThreadAction));
     await tester.pumpAndSettle();
 
-    expect(find.text(AppStrings.threadTitle), findsWidgets);
+    expect(find.text('Friday dinner at Flour + Water'), findsOneWidget);
+    expect(find.text(AppStrings.threadTakeOverAction), findsOneWidget);
+    expect(find.byKey(const ValueKey('thread-report')), findsOneWidget);
   });
 
   testWidgets('friend threads load failure offers retry then empty prompt', (
@@ -774,6 +776,37 @@ void main() {
     expect(find.text(AppStrings.friendThreadsLoadError), findsNothing);
     expect(find.text(AppStrings.friendThreadsEmptyHeading), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('join sheet lists live participants from C-026', (tester) async {
+    final api = FakeEnvoyApi(friendships: [_active()])
+      ..friendThreads = [_thread()]
+      ..threadParticipants['thread-1'] = [
+        FakeEnvoyApi.threadParticipant(
+          threadId: 'thread-1',
+          accountId: 'me-1',
+          joiningStatus: 'invited',
+        ),
+        FakeEnvoyApi.threadParticipant(
+          threadId: 'thread-1',
+          accountId: 'acct-maya',
+          personalAgentId: 'agent-maya',
+          joiningStatus: 'invited',
+        ),
+      ];
+    await _pump(tester, api, size: const Size(390, 2400));
+
+    await tester.tap(find.text(AppStrings.reviewJoiningAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.threadJoinAgentsCount(2)), findsOneWidget);
+    expect(find.text(AppStrings.threadJoinSelfAgent), findsOneWidget);
+    expect(find.text(AppStrings.friendAgentName('Maya Lin')), findsOneWidget);
+    // Participants are read from C-026 when the sheet opens.
+    expect(
+      api.calls.where((c) => c == 'listThreadParticipants:thread-1').length,
+      greaterThanOrEqualTo(2),
+    );
   });
 
   testWidgets('fits 320px populated without overflow', (tester) async {

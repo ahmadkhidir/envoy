@@ -71,6 +71,7 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
   String? _joinParticipantsError;
 
   // Add-participant card state.
+  static const String _shortcutProposalId = '__shortcut__';
   final Set<String> _addDismissed = {};
   String? _addOpenFor;
   String? _addThreadId;
@@ -78,6 +79,13 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
   bool _addBusy = false;
   String? _addError;
   Future<List<FriendThread>>? _threadsFuture;
+
+  // Screen 05 "Add participant" shortcut into the add-participant
+  // proposal path in a fresh owner session (FEAT-004). The shortcut
+  // pre-selects the thread and sends no invitation until confirmation.
+  String? _shortcutThreadId;
+  bool _shortcutQueryRead = false;
+  bool _shortcutOffered = false;
 
   bool get _isNew => widget.sessionId == AppRoutes.newSegment;
 
@@ -93,6 +101,17 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
     if (_isNew) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _createFromNew());
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_shortcutQueryRead) return;
+    _shortcutQueryRead = true;
+    final value = GoRouterState.of(context)
+        .uri
+        .queryParameters['addParticipantThreadId'];
+    if (value != null && value.isNotEmpty) _shortcutThreadId = value;
   }
 
   @override
@@ -117,7 +136,12 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
           .createSession();
       if (!mounted) return;
       setState(() => _isNewPending = false);
-      context.replace(AppRoutes.sessionDetail(created.id));
+      final shortcut = _shortcutThreadId;
+      final target = shortcut == null
+          ? AppRoutes.sessionDetail(created.id)
+          : '${AppRoutes.sessionDetail(created.id)}'
+                '?addParticipantThreadId=${Uri.encodeQueryComponent(shortcut)}';
+      context.replace(target);
     } on EnvoyOfflineException {
       if (!mounted) return;
       setState(() {
@@ -670,6 +694,25 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
     });
   }
 
+  /// Opens the add-participant proposal for the thread named by the
+  /// Screen 05 shortcut. Only the proposal is shown; confirming it
+  /// calls C-031, so nothing is invited before the owner confirms.
+  Future<void> _openShortcutAddCard(String threadId) async {
+    try {
+      await ref.read(friendshipsProvider.future);
+    } catch (_) {
+      // The card still renders its picker and retry state.
+    }
+    if (!mounted) return;
+    setState(() {
+      _addOpenFor = _shortcutProposalId;
+      _addError = null;
+      _addAccountId = null;
+      _addThreadId = threadId;
+      _threadsFuture = ref.read(apiProvider).listFriendThreads();
+    });
+  }
+
   Future<void> _confirmAdd() async {
     if (_addBusy || _offline) return;
     final threadId = _addThreadId;
@@ -793,6 +836,13 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
     // (data != null) offline keeps the banner over readable
     // messages, unchanged.
     final offlineInitialLoad = loadFailed && _offline;
+    if (data != null && _shortcutThreadId != null && !_shortcutOffered) {
+      _shortcutOffered = true;
+      final threadId = _shortcutThreadId!;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openShortcutAddCard(threadId);
+      });
+    }
 
     return Scaffold(
       backgroundColor: colors.surface,
@@ -1005,6 +1055,18 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
                 ),
               ],
             ),
+          ),
+        if (!showingSearch &&
+            _addOpenFor == _shortcutProposalId &&
+            !_addDismissed.contains(_shortcutProposalId))
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              EnvoySpacing.space4,
+              EnvoySpacing.space4,
+              EnvoySpacing.space4,
+              0,
+            ),
+            child: _addProposalCard(_shortcutProposalId),
           ),
         Expanded(
           child: messages.isEmpty && !working
@@ -1407,124 +1469,132 @@ class _OwnerSessionScreenState extends ConsumerState<OwnerSessionScreen> {
   }
 
   Widget _addCardFor(SessionMessage message) {
-    final show =
-        _addOpenFor == message.id && !_addDismissed.contains(message.id);
-    if (!show || message.senderKind != SessionMessageSenderKind.personalAgent) {
+    if (message.senderKind != SessionMessageSenderKind.personalAgent) {
       return const SizedBox.shrink();
     }
-    final colors = context.envoyColors;
-    final friends = _activeFriends();
+    final show =
+        _addOpenFor == message.id && !_addDismissed.contains(message.id);
+    if (!show) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: EnvoySpacing.space3),
-      child: EnvoyCard(
-        borderColor: colors.outline,
-        borderOpacity: EnvoyOpacity.borderStrong,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: EnvoyPill(
-                label: AppStrings.addParticipantAction,
-                tone: EnvoyPillTone.primary,
-              ),
+      child: _addProposalCard(message.id),
+    );
+  }
+
+  Widget _addProposalCard(String proposalId) {
+    final colors = context.envoyColors;
+    final friends = _activeFriends();
+    return EnvoyCard(
+      borderColor: colors.outline,
+      borderOpacity: EnvoyOpacity.borderStrong,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: EnvoyPill(
+              label: AppStrings.addParticipantAction,
+              tone: EnvoyPillTone.primary,
             ),
-            const SizedBox(height: EnvoySpacing.space3),
-            Text(
-              AppStrings.addParticipantHeading,
-              style: EnvoyTypography.label.copyWith(color: colors.onSurface),
+          ),
+          const SizedBox(height: EnvoySpacing.space3),
+          Text(
+            AppStrings.addParticipantHeading,
+            style: EnvoyTypography.label.copyWith(color: colors.onSurface),
+          ),
+          const SizedBox(height: EnvoySpacing.space1),
+          Text(
+            AppStrings.addParticipantBody,
+            style: EnvoyTypography.caption.copyWith(
+              color: colors.onSurfaceVariant,
             ),
-            const SizedBox(height: EnvoySpacing.space1),
-            Text(
-              AppStrings.addParticipantBody,
-              style: EnvoyTypography.caption.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: EnvoySpacing.space3),
-            FutureBuilder<List<FriendThread>>(
-              future: _threadsFuture,
-              builder: (context, snapshot) {
-                final threads = snapshot.data ?? const <FriendThread>[];
-                return DropdownButtonFormField<String>(
-                  key: const ValueKey('add-participant-thread'),
-                  initialValue: _addThreadId,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: AppStrings.threadPickerLabel,
-                  ),
-                  items: [
-                    for (final t in threads)
-                      DropdownMenuItem(
-                        value: t.id,
-                        child: Text(
-                          t.purpose,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+          ),
+          const SizedBox(height: EnvoySpacing.space3),
+          FutureBuilder<List<FriendThread>>(
+            future: _threadsFuture,
+            builder: (context, snapshot) {
+              final threads = snapshot.data ?? const <FriendThread>[];
+              final hasSelected =
+                  _addThreadId != null &&
+                  threads.any((t) => t.id == _addThreadId);
+              return DropdownButtonFormField<String>(
+                key: const ValueKey('add-participant-thread'),
+                initialValue: hasSelected ? _addThreadId : null,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: AppStrings.threadPickerLabel,
+                ),
+                items: [
+                  for (final t in threads)
+                    DropdownMenuItem(
+                      value: t.id,
+                      child: Text(
+                        t.purpose,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                  ],
-                  onChanged: (_addBusy || _offline)
-                      ? null
-                      : (value) => setState(() => _addThreadId = value),
-                );
-              },
-            ),
-            const SizedBox(height: EnvoySpacing.space3),
-            DropdownButtonFormField<String>(
-              key: const ValueKey('add-participant-friend'),
-              initialValue: _addAccountId,
-              isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: AppStrings.addParticipantPickerLabel,
-              ),
-              items: [
-                for (final f in friends)
-                  DropdownMenuItem(
-                    value: _friendAccountId(f),
-                    child: Text(
-                      '${f.counterpartDisplayName}\'s personal agent',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
+                ],
+                onChanged: (_addBusy || _offline)
+                    ? null
+                    : (value) => setState(() => _addThreadId = value),
+              );
+            },
+          ),
+          const SizedBox(height: EnvoySpacing.space3),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('add-participant-friend'),
+            initialValue: _addAccountId,
+            isExpanded: true,
+            decoration: const InputDecoration(
+              labelText: AppStrings.addParticipantPickerLabel,
+            ),
+            items: [
+              for (final f in friends)
+                DropdownMenuItem(
+                  value: _friendAccountId(f),
+                  child: Text(
+                    '${f.counterpartDisplayName}\'s personal agent',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-              ],
-              onChanged: (_addBusy || _offline)
-                  ? null
-                  : (value) => setState(() => _addAccountId = value),
-            ),
-            const SizedBox(height: EnvoySpacing.space3),
-            EnvoyButton(
-              label: _addBusy
-                  ? AppStrings.addingParticipant
-                  : AppStrings.confirmAddParticipantAction,
-              expand: true,
-              loading: _addBusy,
-              onPressed: (_addBusy || _offline) ? null : _confirmAdd,
-            ),
-            const SizedBox(height: EnvoySpacing.space2),
-            EnvoyButton(
-              variant: EnvoyButtonVariant.secondary,
-              label: AppStrings.dismissAddParticipantAction,
-              expand: true,
-              onPressed: _addBusy
-                  ? null
-                  : () => setState(() {
-                      _addDismissed.add(message.id);
-                      _addOpenFor = null;
-                      _addError = null;
-                    }),
-            ),
-            if (_addError != null) ...[
-              const SizedBox(height: EnvoySpacing.space3),
-              EnvoyFeedbackStrip(
-                kind: EnvoyFeedbackKind.error,
-                message: _addError!,
-                onRetry: _addBusy ? null : _confirmAdd,
-              ),
+                ),
             ],
+            onChanged: (_addBusy || _offline)
+                ? null
+                : (value) => setState(() => _addAccountId = value),
+          ),
+          const SizedBox(height: EnvoySpacing.space3),
+          EnvoyButton(
+            label: _addBusy
+                ? AppStrings.addingParticipant
+                : AppStrings.confirmAddParticipantAction,
+            expand: true,
+            loading: _addBusy,
+            onPressed: (_addBusy || _offline) ? null : _confirmAdd,
+          ),
+          const SizedBox(height: EnvoySpacing.space2),
+          EnvoyButton(
+            variant: EnvoyButtonVariant.secondary,
+            label: AppStrings.dismissAddParticipantAction,
+            expand: true,
+            onPressed: _addBusy
+                ? null
+                : () => setState(() {
+                    _addDismissed.add(proposalId);
+                    _addOpenFor = null;
+                    _addError = null;
+                  }),
+          ),
+          if (_addError != null) ...[
+            const SizedBox(height: EnvoySpacing.space3),
+            EnvoyFeedbackStrip(
+              kind: EnvoyFeedbackKind.error,
+              message: _addError!,
+              onRetry: _addBusy ? null : _confirmAdd,
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

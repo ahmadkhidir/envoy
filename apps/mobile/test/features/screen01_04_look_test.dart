@@ -119,69 +119,90 @@ Future<void> _enterCredentials(WidgetTester tester) async {
 }
 
 FakeEnvoyApi _stitchPopulated() {
-  return FakeEnvoyApi(
-      friendships: [
-        FakeEnvoyApi.friendship(
-          id: 'fs-jordan',
-          otherId: 'acct-jordan',
-          counterpartDisplayName: 'Jordan Kim',
-          myWire: 'pending',
-          otherWire: 'consented',
-        ),
-        FakeEnvoyApi.friendship(
-          id: 'fs-alex',
-          otherId: 'acct-alex',
-          counterpartDisplayName: 'Alex Rivera',
-          myWire: 'consented',
-          otherWire: 'pending',
-        ),
-        FakeEnvoyApi.friendship(
-          id: 'fs-maya',
-          otherId: 'acct-maya',
-          counterpartDisplayName: 'Maya Lin',
-          myWire: 'consented',
-          otherWire: 'consented',
-          status: 'active',
-        ),
-        FakeEnvoyApi.friendship(
-          id: 'fs-samira',
-          otherId: 'acct-samira',
-          counterpartDisplayName: 'Samira Patel',
-          myWire: 'consented',
-          otherWire: 'consented',
-          status: 'active',
-        ),
-      ],
-      groups: [
-        ListFriendGroupsResponseItem(
-          id: 'group-1',
-          ownerAccountId: 'me-1',
-          name: 'Close Friends',
-          createdAt: DateTime.utc(2026, 12, 20),
-          updatedAt: DateTime.utc(2026, 12, 20),
-          memberAccountIds: const ['acct-maya', 'acct-samira'],
-        ),
-      ],
-    )
-    ..friendThreads = [
-      FriendThread(
-        id: 'thread-invited',
-        purpose: 'Coordinate Saturday trailhead time and carpool pickup spots.',
-        status: FriendThreadStatus.pending,
-        negotiationStatus: FriendThreadNegotiationStatus.proposed,
-        createdAt: DateTime.utc(2026, 12, 20),
-        updatedAt: DateTime.utc(2026, 12, 20),
-      ),
-      FriendThread(
-        id: 'thread-joined',
-        purpose:
-            'Settle a time and spot for Friday dinner near Mission Dolores.',
-        status: FriendThreadStatus.active,
-        negotiationStatus: FriendThreadNegotiationStatus.needsApproval,
-        createdAt: DateTime.utc(2026, 12, 20),
-        updatedAt: DateTime.utc(2026, 12, 20),
-      ),
-    ];
+  final api =
+      FakeEnvoyApi(
+          friendships: [
+            FakeEnvoyApi.friendship(
+              id: 'fs-jordan',
+              otherId: 'acct-jordan',
+              counterpartDisplayName: 'Jordan Kim',
+              myWire: 'pending',
+              otherWire: 'consented',
+            ),
+            FakeEnvoyApi.friendship(
+              id: 'fs-alex',
+              otherId: 'acct-alex',
+              counterpartDisplayName: 'Alex Rivera',
+              myWire: 'consented',
+              otherWire: 'pending',
+            ),
+            FakeEnvoyApi.friendship(
+              id: 'fs-maya',
+              otherId: 'acct-maya',
+              counterpartDisplayName: 'Maya Lin',
+              myWire: 'consented',
+              otherWire: 'consented',
+              status: 'active',
+            ),
+            FakeEnvoyApi.friendship(
+              id: 'fs-samira',
+              otherId: 'acct-samira',
+              counterpartDisplayName: 'Samira Patel',
+              myWire: 'consented',
+              otherWire: 'consented',
+              status: 'active',
+            ),
+          ],
+          groups: [
+            ListFriendGroupsResponseItem(
+              id: 'group-1',
+              ownerAccountId: 'me-1',
+              name: 'Close Friends',
+              createdAt: DateTime.utc(2026, 12, 20),
+              updatedAt: DateTime.utc(2026, 12, 20),
+              memberAccountIds: const ['acct-maya', 'acct-samira'],
+            ),
+          ],
+        )
+        ..friendThreads = [
+          FriendThread(
+            id: 'thread-invited',
+            purpose:
+                'Coordinate Saturday trailhead time and carpool pickup spots.',
+            status: FriendThreadStatus.pending,
+            negotiationStatus: FriendThreadNegotiationStatus.proposed,
+            createdAt: DateTime.utc(2026, 12, 20),
+            updatedAt: DateTime.utc(2026, 12, 20),
+          ),
+          FriendThread(
+            id: 'thread-joined',
+            purpose: 'Settle a time and spot for Friday dinner near Mission Dolores.',
+            status: FriendThreadStatus.active,
+            negotiationStatus: FriendThreadNegotiationStatus.needsApproval,
+            createdAt: DateTime.utc(2026, 12, 20),
+            updatedAt: DateTime.utc(2026, 12, 20),
+          ),
+        ];
+  api.threadParticipants['thread-invited'] = [
+    FakeEnvoyApi.threadParticipant(
+      threadId: 'thread-invited',
+      accountId: 'me-1',
+      joiningStatus: 'invited',
+    ),
+    FakeEnvoyApi.threadParticipant(
+      threadId: 'thread-invited',
+      accountId: 'acct-maya',
+      personalAgentId: 'agent-maya',
+      joiningStatus: 'invited',
+    ),
+    FakeEnvoyApi.threadParticipant(
+      threadId: 'thread-invited',
+      accountId: 'acct-samira',
+      personalAgentId: 'agent-samira',
+      joiningStatus: 'invited',
+    ),
+  ];
+  return api;
 }
 
 ListFriendshipsResponseItem _pendingMine() => FakeEnvoyApi.friendship(
