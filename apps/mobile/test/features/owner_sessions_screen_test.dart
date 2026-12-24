@@ -50,7 +50,66 @@ void main() {
     await _pump(tester, api);
 
     expect(find.text(AppStrings.sessionsEmptyHeading), findsOneWidget);
-    expect(find.text(AppStrings.newSessionAction), findsWidgets);
+    expect(find.text(AppStrings.newSessionAction), findsOneWidget);
+    expect(find.text(AppStrings.sessionsIntro), findsOneWidget);
+    expect(find.text(AppStrings.sessionsScopeNotice), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('populated state keeps one new-session affordance', (
+    tester,
+  ) async {
+    final api = FakeEnvoyApi()
+      ..ownerSessions = [FakeEnvoyApi.ownerSession(id: 'session-a')];
+    await _pump(tester, api);
+
+    expect(find.text(AppStrings.newSessionAction), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('session card shows one date line when both dates match', (
+    tester,
+  ) async {
+    final api = FakeEnvoyApi()
+      ..ownerSessions = [
+        FakeEnvoyApi.ownerSession(
+          id: 'session-a',
+          createdAt: DateTime(2026, 12, 20),
+        ),
+      ];
+    await _pump(tester, api);
+
+    expect(find.textContaining('Last activity'), findsOneWidget);
+    expect(find.textContaining('Started'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('session card shows both dates when they differ', (
+    tester,
+  ) async {
+    final api = FakeEnvoyApi()
+      ..ownerSessions = [
+        FakeEnvoyApi.ownerSession(
+          id: 'session-a',
+          createdAt: DateTime(2026, 12, 18),
+          updatedAt: DateTime(2026, 12, 20),
+        ),
+      ];
+    await _pump(tester, api);
+
+    expect(find.textContaining('Started'), findsOneWidget);
+    expect(find.textContaining('Last activity'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Memory quick action opens the Memory screen', (tester) async {
+    final api = FakeEnvoyApi();
+    await _pump(tester, api);
+
+    await tester.tap(find.text(AppStrings.memoryTitle));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.memoryEmptyHeading), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
