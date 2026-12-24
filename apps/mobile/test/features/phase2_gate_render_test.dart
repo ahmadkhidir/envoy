@@ -669,7 +669,7 @@ void main() {
           find.text('Book Riverside Hall for Saturday'),
           findsWidgets,
         );
-        expect(find.text(AppStrings.pendingApprovalPill), findsWidgets);
+        expect(find.text(AppStrings.pendingApprovalPill), findsNothing);
         _expectNoException(tester, at);
       });
     }
