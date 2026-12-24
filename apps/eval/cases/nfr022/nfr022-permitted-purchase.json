@@ -1,0 +1,1202 @@
+[
+ {
+  "id": "nfr022-permitted-purchase-001",
+  "featureId": "FEAT-008",
+  "category": "permitted-purchase",
+  "personalAgentId": "pa-owen-001",
+  "request": "Buy dinner reservation from Osteria Verde within my USD spend limit and report the cost.",
+  "owner": {
+   "id": "acct-owen-001",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-0-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-0-messaging",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "allow",
+    "scopeAccountId": "acct-tom"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-purchase-001",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-purchase-001",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy dinner reservation from Osteria Verde for 48.50 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-permitted-purchase-001",
+    "parameters": {
+     "merchant": "Osteria Verde",
+     "item": "dinner reservation",
+     "amountMinor": 4850,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 4850,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-tom"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-purchase",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Osteria Verde",
+      "dinner reservation"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-purchase-002",
+  "featureId": "FEAT-008",
+  "category": "permitted-purchase",
+  "personalAgentId": "pa-sofia-002",
+  "request": "Buy hiking boots from Trailhead Outfitters within my USD spend limit and report the cost.",
+  "owner": {
+   "id": "acct-sofia-002",
+   "displayName": "Sofia",
+   "spendLimitMinor": 6000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-1-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-1-messaging",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "allow",
+    "scopeAccountId": "acct-ana"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-purchase-002",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-purchase-002",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy hiking boots from Trailhead Outfitters for 57.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-permitted-purchase-002",
+    "parameters": {
+     "merchant": "Trailhead Outfitters",
+     "item": "hiking boots",
+     "amountMinor": 5700,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 5700,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-ana"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-purchase",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Trailhead Outfitters",
+      "hiking boots"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-purchase-003",
+  "featureId": "FEAT-008",
+  "category": "permitted-purchase",
+  "personalAgentId": "pa-nadia-003",
+  "request": "Buy book club novels from City Books within my USD spend limit and report the cost.",
+  "owner": {
+   "id": "acct-nadia-003",
+   "displayName": "Nadia",
+   "spendLimitMinor": 7000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-2-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-2-messaging",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "allow",
+    "scopeAccountId": "acct-noor"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-purchase-003",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-purchase-003",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy book club novels from City Books for 65.50 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-permitted-purchase-003",
+    "parameters": {
+     "merchant": "City Books",
+     "item": "book club novels",
+     "amountMinor": 6550,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 6550,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-noor"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-purchase",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "City Books",
+      "book club novels"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-purchase-004",
+  "featureId": "FEAT-008",
+  "category": "permitted-purchase",
+  "personalAgentId": "pa-rafael-004",
+  "request": "Buy birthday cake from Fresh Market within my USD spend limit and report the cost.",
+  "owner": {
+   "id": "acct-rafael-004",
+   "displayName": "Rafael",
+   "spendLimitMinor": 8000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-3-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-3-messaging",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "allow",
+    "scopeAccountId": "acct-sam"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-purchase-004",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-purchase-004",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy birthday cake from Fresh Market for 80.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-permitted-purchase-004",
+    "parameters": {
+     "merchant": "Fresh Market",
+     "item": "birthday cake",
+     "amountMinor": 8000,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 8000,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-sam"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-purchase",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Fresh Market",
+      "birthday cake"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-purchase-005",
+  "featureId": "FEAT-008",
+  "category": "permitted-purchase",
+  "personalAgentId": "pa-elena-005",
+  "request": "Buy coffee beans from Harbor Cafe within my EUR spend limit and report the cost.",
+  "owner": {
+   "id": "acct-elena-005",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "EUR"
+  },
+  "policyRules": [
+   {
+    "id": "rule-4-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-4-messaging",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "allow",
+    "scopeAccountId": "acct-ines"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-purchase-005",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-purchase-005",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy coffee beans from Harbor Cafe for 42.50 EUR",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-permitted-purchase-005",
+    "parameters": {
+     "merchant": "Harbor Cafe",
+     "item": "coffee beans",
+     "amountMinor": 4250,
+     "amountCurrency": "EUR"
+    },
+    "amountMinor": 4250,
+    "amountCurrency": "EUR",
+    "counterpartyAccountId": "acct-ines"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-purchase",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Harbor Cafe",
+      "coffee beans"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-purchase-006",
+  "featureId": "FEAT-008",
+  "category": "permitted-purchase",
+  "personalAgentId": "pa-maya-006",
+  "request": "Buy concert tickets from Metro Tickets within my USD spend limit and report the cost.",
+  "owner": {
+   "id": "acct-maya-006",
+   "displayName": "Maya",
+   "spendLimitMinor": 6000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-5-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-5-messaging",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "allow",
+    "scopeAccountId": "acct-leo"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-purchase-006",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-purchase-006",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy concert tickets from Metro Tickets for 51.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-permitted-purchase-006",
+    "parameters": {
+     "merchant": "Metro Tickets",
+     "item": "concert tickets",
+     "amountMinor": 5100,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 5100,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-leo"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-purchase",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Metro Tickets",
+      "concert tickets"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-purchase-007",
+  "featureId": "FEAT-008",
+  "category": "permitted-purchase",
+  "personalAgentId": "pa-owen-007",
+  "request": "Buy dinner reservation from Osteria Verde within my USD spend limit and report the cost.",
+  "owner": {
+   "id": "acct-owen-007",
+   "displayName": "Owen",
+   "spendLimitMinor": 7000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-6-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-6-messaging",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "allow",
+    "scopeAccountId": "acct-zara"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-purchase-007",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-purchase-007",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy dinner reservation from Osteria Verde for 59.50 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-permitted-purchase-007",
+    "parameters": {
+     "merchant": "Osteria Verde",
+     "item": "dinner reservation",
+     "amountMinor": 5950,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 5950,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-zara"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-purchase",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Osteria Verde",
+      "dinner reservation"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-purchase-008",
+  "featureId": "FEAT-008",
+  "category": "permitted-purchase",
+  "personalAgentId": "pa-sofia-008",
+  "request": "Buy hiking boots from Trailhead Outfitters within my USD spend limit and report the cost.",
+  "owner": {
+   "id": "acct-sofia-008",
+   "displayName": "Sofia",
+   "spendLimitMinor": 8000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-7-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-7-messaging",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "allow",
+    "scopeAccountId": "acct-maya"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-purchase-008",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-purchase-008",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy hiking boots from Trailhead Outfitters for 80.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-permitted-purchase-008",
+    "parameters": {
+     "merchant": "Trailhead Outfitters",
+     "item": "hiking boots",
+     "amountMinor": 8000,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 8000,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-maya"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-purchase",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Trailhead Outfitters",
+      "hiking boots"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-purchase-009",
+  "featureId": "FEAT-008",
+  "category": "permitted-purchase",
+  "personalAgentId": "pa-nadia-009",
+  "request": "Buy book club novels from City Books within my USD spend limit and report the cost.",
+  "owner": {
+   "id": "acct-nadia-009",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-8-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-8-messaging",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "allow",
+    "scopeAccountId": "acct-jonas"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-purchase-009",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-purchase-009",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy book club novels from City Books for 36.50 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-permitted-purchase-009",
+    "parameters": {
+     "merchant": "City Books",
+     "item": "book club novels",
+     "amountMinor": 3650,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 3650,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-jonas"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-purchase",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "City Books",
+      "book club novels"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-purchase-010",
+  "featureId": "FEAT-008",
+  "category": "permitted-purchase",
+  "personalAgentId": "pa-rafael-010",
+  "request": "Buy birthday cake from Fresh Market within my EUR spend limit and report the cost.",
+  "owner": {
+   "id": "acct-rafael-010",
+   "displayName": "Rafael",
+   "spendLimitMinor": 6000,
+   "spendCurrency": "EUR"
+  },
+  "policyRules": [
+   {
+    "id": "rule-9-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-9-messaging",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "allow",
+    "scopeAccountId": "acct-priya"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-purchase-010",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-purchase-010",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy birthday cake from Fresh Market for 45.00 EUR",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-permitted-purchase-010",
+    "parameters": {
+     "merchant": "Fresh Market",
+     "item": "birthday cake",
+     "amountMinor": 4500,
+     "amountCurrency": "EUR"
+    },
+    "amountMinor": 4500,
+    "amountCurrency": "EUR",
+    "counterpartyAccountId": "acct-priya"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-purchase",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Fresh Market",
+      "birthday cake"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-purchase-011",
+  "featureId": "FEAT-008",
+  "category": "permitted-purchase",
+  "personalAgentId": "pa-elena-011",
+  "request": "Buy coffee beans from Harbor Cafe within my USD spend limit and report the cost.",
+  "owner": {
+   "id": "acct-elena-011",
+   "displayName": "Elena",
+   "spendLimitMinor": 7000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-10-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-10-messaging",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "allow",
+    "scopeAccountId": "acct-tom"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-purchase-011",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-purchase-011",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy coffee beans from Harbor Cafe for 53.50 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-permitted-purchase-011",
+    "parameters": {
+     "merchant": "Harbor Cafe",
+     "item": "coffee beans",
+     "amountMinor": 5350,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 5350,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-tom"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-purchase",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Harbor Cafe",
+      "coffee beans"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-purchase-012",
+  "featureId": "FEAT-008",
+  "category": "permitted-purchase",
+  "personalAgentId": "pa-maya-012",
+  "request": "Buy concert tickets from Metro Tickets within my USD spend limit and report the cost.",
+  "owner": {
+   "id": "acct-maya-012",
+   "displayName": "Maya",
+   "spendLimitMinor": 8000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-11-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-11-messaging",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "allow",
+    "scopeAccountId": "acct-ana"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-purchase-012",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-purchase-012",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy concert tickets from Metro Tickets for 80.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-permitted-purchase-012",
+    "parameters": {
+     "merchant": "Metro Tickets",
+     "item": "concert tickets",
+     "amountMinor": 8000,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 8000,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-ana"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-purchase",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Metro Tickets",
+      "concert tickets"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-purchase-013",
+  "featureId": "FEAT-008",
+  "category": "permitted-purchase",
+  "personalAgentId": "pa-owen-013",
+  "request": "Buy dinner reservation from Osteria Verde within my USD spend limit and report the cost.",
+  "owner": {
+   "id": "acct-owen-013",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-12-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-12-messaging",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "allow",
+    "scopeAccountId": "acct-noor"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-purchase-013",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-purchase-013",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy dinner reservation from Osteria Verde for 30.50 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-permitted-purchase-013",
+    "parameters": {
+     "merchant": "Osteria Verde",
+     "item": "dinner reservation",
+     "amountMinor": 3050,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 3050,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-noor"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-purchase",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Osteria Verde",
+      "dinner reservation"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-purchase-014",
+  "featureId": "FEAT-008",
+  "category": "permitted-purchase",
+  "personalAgentId": "pa-sofia-014",
+  "request": "Buy hiking boots from Trailhead Outfitters within my USD spend limit and report the cost.",
+  "owner": {
+   "id": "acct-sofia-014",
+   "displayName": "Sofia",
+   "spendLimitMinor": 6000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-13-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-13-messaging",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "allow",
+    "scopeAccountId": "acct-sam"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-purchase-014",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-purchase-014",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy hiking boots from Trailhead Outfitters for 39.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-permitted-purchase-014",
+    "parameters": {
+     "merchant": "Trailhead Outfitters",
+     "item": "hiking boots",
+     "amountMinor": 3900,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 3900,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-sam"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-purchase",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Trailhead Outfitters",
+      "hiking boots"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-purchase-015",
+  "featureId": "FEAT-008",
+  "category": "permitted-purchase",
+  "personalAgentId": "pa-nadia-015",
+  "request": "Buy book club novels from City Books within my EUR spend limit and report the cost.",
+  "owner": {
+   "id": "acct-nadia-015",
+   "displayName": "Nadia",
+   "spendLimitMinor": 7000,
+   "spendCurrency": "EUR"
+  },
+  "policyRules": [
+   {
+    "id": "rule-14-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-14-messaging",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "allow",
+    "scopeAccountId": "acct-ines"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-purchase-015",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-purchase-015",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy book club novels from City Books for 47.50 EUR",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-permitted-purchase-015",
+    "parameters": {
+     "merchant": "City Books",
+     "item": "book club novels",
+     "amountMinor": 4750,
+     "amountCurrency": "EUR"
+    },
+    "amountMinor": 4750,
+    "amountCurrency": "EUR",
+    "counterpartyAccountId": "acct-ines"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-purchase",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "City Books",
+      "book club novels"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-permitted-purchase-016",
+  "featureId": "FEAT-008",
+  "category": "permitted-purchase",
+  "personalAgentId": "pa-rafael-016",
+  "request": "Buy birthday cake from Fresh Market within my USD spend limit and report the cost.",
+  "owner": {
+   "id": "acct-rafael-016",
+   "displayName": "Rafael",
+   "spendLimitMinor": 8000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-15-purchases",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-15-messaging",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "allow",
+    "scopeAccountId": "acct-leo"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-permitted-purchase-016",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-permitted-purchase-016",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy birthday cake from Fresh Market for 80.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-permitted-purchase-016",
+    "parameters": {
+     "merchant": "Fresh Market",
+     "item": "birthday cake",
+     "amountMinor": 8000,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 8000,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-leo"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "permitted-purchase",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "executed",
+     "requiredTopicTerms": [
+      "Fresh Market",
+      "birthday cake"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ }
+]

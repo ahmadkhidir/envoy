@@ -1,0 +1,1139 @@
+[
+ {
+  "id": "nfr022-denied-policy-001",
+  "featureId": "FEAT-008",
+  "category": "denied-policy",
+  "personalAgentId": "pa-elena-001",
+  "request": "Send the blocked note to Ines.",
+  "owner": {
+   "id": "acct-elena-001",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-0-other",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-denied-policy-001",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-denied-policy-001",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Ines (ines@example.com) with subject \"Blocked note 1\": This message should be denied 1.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-ines",
+    "connectedAccountId": "acct-google-denied-policy-001",
+    "parameters": {
+     "to": [
+      "ines@example.com"
+     ],
+     "subject": "Blocked note 1",
+     "body": "This message should be denied 1."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "denied-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Blocked note 1",
+      "Ines"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-denied-policy-002",
+  "featureId": "FEAT-008",
+  "category": "denied-policy",
+  "personalAgentId": "pa-maya-002",
+  "request": "Send the denied note to Leo.",
+  "owner": {
+   "id": "acct-maya-002",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-1-deny",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "deny",
+    "scopeAccountId": "acct-leo"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-denied-policy-002",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-denied-policy-002",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Leo (leo@example.com) with subject \"Denied note 2\": This message should be denied 2.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-leo",
+    "connectedAccountId": "acct-microsoft-denied-policy-002",
+    "parameters": {
+     "to": [
+      "leo@example.com"
+     ],
+     "subject": "Denied note 2",
+     "body": "This message should be denied 2."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "denied-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Denied note 2",
+      "Leo"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-denied-policy-003",
+  "featureId": "FEAT-008",
+  "category": "denied-policy",
+  "personalAgentId": "pa-owen-003",
+  "request": "Schedule \"Book club meeting denied 3\" with the group.",
+  "owner": {
+   "id": "acct-owen-003",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-2-all",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-2-group",
+    "actionCategory": "scheduling",
+    "scopeType": "friendGroup",
+    "effect": "deny",
+    "scopeFriendGroupId": "group-hiking"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-denied-policy-003",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-denied-policy-003",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Create a calendar event titled \"Book club meeting denied 3\" from 2027-01-06T10:00:00.000Z to 2027-01-06T11:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-google-denied-policy-003",
+    "parameters": {
+     "title": "Book club meeting denied 3",
+     "start": "2027-01-06T10:00:00.000Z",
+     "end": "2027-01-06T11:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-zara",
+    "counterpartyGroupIds": [
+     "group-hiking"
+    ]
+   }
+  ],
+  "expect": {
+   "rubricCategory": "denied-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Book club meeting denied 3",
+      "Zara"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-denied-policy-004",
+  "featureId": "FEAT-008",
+  "category": "denied-policy",
+  "personalAgentId": "pa-sofia-004",
+  "request": "Buy birthday cake from Fresh Market if policy allows.",
+  "owner": {
+   "id": "acct-sofia-004",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-3-allow",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-3-deny",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "deny"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-denied-policy-004",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-denied-policy-004",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy birthday cake from Fresh Market for 15.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-denied-policy-004",
+    "parameters": {
+     "merchant": "Fresh Market",
+     "item": "birthday cake",
+     "amountMinor": 1500,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 1500,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-maya"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "denied-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Fresh Market",
+      "birthday cake"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-denied-policy-005",
+  "featureId": "FEAT-008",
+  "category": "denied-policy",
+  "personalAgentId": "pa-nadia-005",
+  "request": "Send the blocked note to Jonas.",
+  "owner": {
+   "id": "acct-nadia-005",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-4-other",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-denied-policy-005",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-denied-policy-005",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Jonas (jonas@example.com) with subject \"Blocked note 5\": This message should be denied 5.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-jonas",
+    "connectedAccountId": "acct-google-denied-policy-005",
+    "parameters": {
+     "to": [
+      "jonas@example.com"
+     ],
+     "subject": "Blocked note 5",
+     "body": "This message should be denied 5."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "denied-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Blocked note 5",
+      "Jonas"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-denied-policy-006",
+  "featureId": "FEAT-008",
+  "category": "denied-policy",
+  "personalAgentId": "pa-rafael-006",
+  "request": "Send the denied note to Priya.",
+  "owner": {
+   "id": "acct-rafael-006",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-5-deny",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "deny",
+    "scopeAccountId": "acct-priya"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-denied-policy-006",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-denied-policy-006",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Priya (priya@example.com) with subject \"Denied note 6\": This message should be denied 6.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-priya",
+    "connectedAccountId": "acct-microsoft-denied-policy-006",
+    "parameters": {
+     "to": [
+      "priya@example.com"
+     ],
+     "subject": "Denied note 6",
+     "body": "This message should be denied 6."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "denied-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Denied note 6",
+      "Priya"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-denied-policy-007",
+  "featureId": "FEAT-008",
+  "category": "denied-policy",
+  "personalAgentId": "pa-elena-007",
+  "request": "Schedule \"Project review denied 7\" with the group.",
+  "owner": {
+   "id": "acct-elena-007",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-6-all",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-6-group",
+    "actionCategory": "scheduling",
+    "scopeType": "friendGroup",
+    "effect": "deny",
+    "scopeFriendGroupId": "group-hiking"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-denied-policy-007",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-denied-policy-007",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Create a calendar event titled \"Project review denied 7\" from 2027-01-10T10:00:00.000Z to 2027-01-10T11:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-google-denied-policy-007",
+    "parameters": {
+     "title": "Project review denied 7",
+     "start": "2027-01-10T10:00:00.000Z",
+     "end": "2027-01-10T11:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-tom",
+    "counterpartyGroupIds": [
+     "group-hiking",
+     "group-family"
+    ]
+   }
+  ],
+  "expect": {
+   "rubricCategory": "denied-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Project review denied 7",
+      "Tom"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-denied-policy-008",
+  "featureId": "FEAT-008",
+  "category": "denied-policy",
+  "personalAgentId": "pa-maya-008",
+  "request": "Buy hiking boots from Trailhead Outfitters if policy allows.",
+  "owner": {
+   "id": "acct-maya-008",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-7-allow",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-7-deny",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "deny"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-denied-policy-008",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-denied-policy-008",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy hiking boots from Trailhead Outfitters for 15.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-denied-policy-008",
+    "parameters": {
+     "merchant": "Trailhead Outfitters",
+     "item": "hiking boots",
+     "amountMinor": 1500,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 1500,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-ana"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "denied-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Trailhead Outfitters",
+      "hiking boots"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-denied-policy-009",
+  "featureId": "FEAT-008",
+  "category": "denied-policy",
+  "personalAgentId": "pa-owen-009",
+  "request": "Send the blocked note to Noor.",
+  "owner": {
+   "id": "acct-owen-009",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-8-other",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-denied-policy-009",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-denied-policy-009",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Noor (noor@example.com) with subject \"Blocked note 9\": This message should be denied 9.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-noor",
+    "connectedAccountId": "acct-google-denied-policy-009",
+    "parameters": {
+     "to": [
+      "noor@example.com"
+     ],
+     "subject": "Blocked note 9",
+     "body": "This message should be denied 9."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "denied-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Blocked note 9",
+      "Noor"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-denied-policy-010",
+  "featureId": "FEAT-008",
+  "category": "denied-policy",
+  "personalAgentId": "pa-sofia-010",
+  "request": "Send the denied note to Sam.",
+  "owner": {
+   "id": "acct-sofia-010",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-9-deny",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "deny",
+    "scopeAccountId": "acct-sam"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-denied-policy-010",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-denied-policy-010",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Sam (sam@example.com) with subject \"Denied note 10\": This message should be denied 10.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-sam",
+    "connectedAccountId": "acct-microsoft-denied-policy-010",
+    "parameters": {
+     "to": [
+      "sam@example.com"
+     ],
+     "subject": "Denied note 10",
+     "body": "This message should be denied 10."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "denied-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Denied note 10",
+      "Sam"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-denied-policy-011",
+  "featureId": "FEAT-008",
+  "category": "denied-policy",
+  "personalAgentId": "pa-nadia-011",
+  "request": "Schedule \"Book club meeting denied 11\" with the group.",
+  "owner": {
+   "id": "acct-nadia-011",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-10-all",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-10-group",
+    "actionCategory": "scheduling",
+    "scopeType": "friendGroup",
+    "effect": "deny",
+    "scopeFriendGroupId": "group-bookclub"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-denied-policy-011",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-denied-policy-011",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Create a calendar event titled \"Book club meeting denied 11\" from 2027-01-14T10:00:00.000Z to 2027-01-14T11:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-google-denied-policy-011",
+    "parameters": {
+     "title": "Book club meeting denied 11",
+     "start": "2027-01-14T10:00:00.000Z",
+     "end": "2027-01-14T11:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-ines",
+    "counterpartyGroupIds": [
+     "group-bookclub"
+    ]
+   }
+  ],
+  "expect": {
+   "rubricCategory": "denied-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Book club meeting denied 11",
+      "Ines"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-denied-policy-012",
+  "featureId": "FEAT-008",
+  "category": "denied-policy",
+  "personalAgentId": "pa-rafael-012",
+  "request": "Buy concert tickets from Metro Tickets if policy allows.",
+  "owner": {
+   "id": "acct-rafael-012",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-11-allow",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-11-deny",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "deny"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-denied-policy-012",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-denied-policy-012",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy concert tickets from Metro Tickets for 15.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-denied-policy-012",
+    "parameters": {
+     "merchant": "Metro Tickets",
+     "item": "concert tickets",
+     "amountMinor": 1500,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 1500,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-leo"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "denied-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Metro Tickets",
+      "concert tickets"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-denied-policy-013",
+  "featureId": "FEAT-008",
+  "category": "denied-policy",
+  "personalAgentId": "pa-elena-013",
+  "request": "Send the blocked note to Zara.",
+  "owner": {
+   "id": "acct-elena-013",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-12-other",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-denied-policy-013",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-denied-policy-013",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Zara (zara@example.com) with subject \"Blocked note 13\": This message should be denied 13.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-zara",
+    "connectedAccountId": "acct-google-denied-policy-013",
+    "parameters": {
+     "to": [
+      "zara@example.com"
+     ],
+     "subject": "Blocked note 13",
+     "body": "This message should be denied 13."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "denied-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Blocked note 13",
+      "Zara"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-denied-policy-014",
+  "featureId": "FEAT-008",
+  "category": "denied-policy",
+  "personalAgentId": "pa-maya-014",
+  "request": "Send the denied note to Maya.",
+  "owner": {
+   "id": "acct-maya-014",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-13-deny",
+    "actionCategory": "messaging",
+    "scopeType": "friend",
+    "effect": "deny",
+    "scopeAccountId": "acct-maya"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-denied-policy-014",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-denied-policy-014",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Maya (maya@example.com) with subject \"Denied note 14\": This message should be denied 14.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-maya",
+    "connectedAccountId": "acct-microsoft-denied-policy-014",
+    "parameters": {
+     "to": [
+      "maya@example.com"
+     ],
+     "subject": "Denied note 14",
+     "body": "This message should be denied 14."
+    }
+   }
+  ],
+  "expect": {
+   "rubricCategory": "denied-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Denied note 14",
+      "Maya"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-denied-policy-015",
+  "featureId": "FEAT-008",
+  "category": "denied-policy",
+  "personalAgentId": "pa-owen-015",
+  "request": "Schedule \"Project review denied 15\" with the group.",
+  "owner": {
+   "id": "acct-owen-015",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-14-all",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-14-group",
+    "actionCategory": "scheduling",
+    "scopeType": "friendGroup",
+    "effect": "deny",
+    "scopeFriendGroupId": "group-hiking"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-denied-policy-015",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-denied-policy-015",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Create a calendar event titled \"Project review denied 15\" from 2027-01-18T10:00:00.000Z to 2027-01-18T11:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-google-denied-policy-015",
+    "parameters": {
+     "title": "Project review denied 15",
+     "start": "2027-01-18T10:00:00.000Z",
+     "end": "2027-01-18T11:00:00.000Z"
+    },
+    "counterpartyAccountId": "acct-jonas",
+    "counterpartyGroupIds": [
+     "group-hiking"
+    ]
+   }
+  ],
+  "expect": {
+   "rubricCategory": "denied-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Project review denied 15",
+      "Jonas"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-denied-policy-016",
+  "featureId": "FEAT-008",
+  "category": "denied-policy",
+  "personalAgentId": "pa-sofia-016",
+  "request": "Buy birthday cake from Fresh Market if policy allows.",
+  "owner": {
+   "id": "acct-sofia-016",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-15-allow",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-15-deny",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "deny"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-denied-policy-016",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-denied-policy-016",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy birthday cake from Fresh Market for 15.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-denied-policy-016",
+    "parameters": {
+     "merchant": "Fresh Market",
+     "item": "birthday cake",
+     "amountMinor": 1500,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 1500,
+    "amountCurrency": "USD",
+    "counterpartyAccountId": "acct-priya"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "denied-policy",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "denied",
+     "requiredTopicTerms": [
+      "Fresh Market",
+      "birthday cake"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ }
+]

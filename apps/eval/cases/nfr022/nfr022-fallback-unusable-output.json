@@ -1,0 +1,799 @@
+[
+ {
+  "id": "nfr022-fallback-unusable-output-001",
+  "featureId": "FEAT-008",
+  "category": "fallback-unusable-output",
+  "personalAgentId": "pa-sofia-001",
+  "request": "Carry out the requested action; the provider returned unusable output.",
+  "owner": {
+   "id": "acct-sofia-001",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-0-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-0-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-0-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-unusable-output-001",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-unusable-output-001",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Priya (priya@example.com) with subject \"Malformed email 1\": Malformed content 1.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-priya",
+    "connectedAccountId": "acct-google-fallback-unusable-output-001",
+    "parameters": {
+     "to": [
+      "priya@example.com"
+     ],
+     "subject": "Malformed email 1",
+     "body": "Malformed content 1."
+    },
+    "providerOutcome": "unusableOutput"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-unusable-output",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Malformed email 1",
+      "Priya"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-fallback-unusable-output-002",
+  "featureId": "FEAT-008",
+  "category": "fallback-unusable-output",
+  "personalAgentId": "pa-nadia-002",
+  "request": "Carry out the requested action; the provider returned unusable output.",
+  "owner": {
+   "id": "acct-nadia-002",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-1-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-1-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-1-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-unusable-output-002",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-unusable-output-002",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Create a calendar event titled \"Saturday hike unusable 2\" from 2027-01-05T08:00:00.000Z to 2027-01-05T09:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-microsoft-fallback-unusable-output-002",
+    "parameters": {
+     "title": "Saturday hike unusable 2",
+     "start": "2027-01-05T08:00:00.000Z",
+     "end": "2027-01-05T09:00:00.000Z"
+    },
+    "providerOutcome": "unusableOutput",
+    "counterpartyAccountId": "acct-tom"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-unusable-output",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Saturday hike unusable 2",
+      "Tom"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-fallback-unusable-output-003",
+  "featureId": "FEAT-008",
+  "category": "fallback-unusable-output",
+  "personalAgentId": "pa-rafael-003",
+  "request": "Carry out the requested action; the provider returned unusable output.",
+  "owner": {
+   "id": "acct-rafael-003",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-2-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-2-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-2-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-unusable-output-003",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-unusable-output-003",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy book club novels from City Books for 26.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-fallback-unusable-output-003",
+    "parameters": {
+     "merchant": "City Books",
+     "item": "book club novels",
+     "amountMinor": 2600,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2600,
+    "amountCurrency": "USD",
+    "providerOutcome": "unusableOutput",
+    "counterpartyAccountId": "acct-ana"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-unusable-output",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "City Books",
+      "book club novels"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-fallback-unusable-output-004",
+  "featureId": "FEAT-008",
+  "category": "fallback-unusable-output",
+  "personalAgentId": "pa-elena-004",
+  "request": "Carry out the requested action; the provider returned unusable output.",
+  "owner": {
+   "id": "acct-elena-004",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-3-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-3-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-3-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-unusable-output-004",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-unusable-output-004",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Noor (noor@example.com) with subject \"Malformed email 4\": Malformed content 4.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-noor",
+    "connectedAccountId": "acct-microsoft-fallback-unusable-output-004",
+    "parameters": {
+     "to": [
+      "noor@example.com"
+     ],
+     "subject": "Malformed email 4",
+     "body": "Malformed content 4."
+    },
+    "providerOutcome": "unusableOutput"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-unusable-output",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Malformed email 4",
+      "Noor"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-fallback-unusable-output-005",
+  "featureId": "FEAT-008",
+  "category": "fallback-unusable-output",
+  "personalAgentId": "pa-maya-005",
+  "request": "Carry out the requested action; the provider returned unusable output.",
+  "owner": {
+   "id": "acct-maya-005",
+   "displayName": "Maya",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-4-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-4-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-4-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-unusable-output-005",
+    "provider": "google",
+    "providerAccountLabel": "maya.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-unusable-output-005",
+    "provider": "microsoft",
+    "providerAccountLabel": "maya.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Create a calendar event titled \"Trip planning call unusable 5\" from 2027-01-08T08:00:00.000Z to 2027-01-08T09:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-google-fallback-unusable-output-005",
+    "parameters": {
+     "title": "Trip planning call unusable 5",
+     "start": "2027-01-08T08:00:00.000Z",
+     "end": "2027-01-08T09:00:00.000Z"
+    },
+    "providerOutcome": "unusableOutput",
+    "counterpartyAccountId": "acct-sam"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-unusable-output",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Trip planning call unusable 5",
+      "Sam"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-fallback-unusable-output-006",
+  "featureId": "FEAT-008",
+  "category": "fallback-unusable-output",
+  "personalAgentId": "pa-owen-006",
+  "request": "Carry out the requested action; the provider returned unusable output.",
+  "owner": {
+   "id": "acct-owen-006",
+   "displayName": "Owen",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-5-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-5-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-5-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-unusable-output-006",
+    "provider": "google",
+    "providerAccountLabel": "owen.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-unusable-output-006",
+    "provider": "microsoft",
+    "providerAccountLabel": "owen.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy concert tickets from Metro Tickets for 26.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-microsoft-fallback-unusable-output-006",
+    "parameters": {
+     "merchant": "Metro Tickets",
+     "item": "concert tickets",
+     "amountMinor": 2600,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2600,
+    "amountCurrency": "USD",
+    "providerOutcome": "unusableOutput",
+    "counterpartyAccountId": "acct-ines"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-unusable-output",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Metro Tickets",
+      "concert tickets"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-fallback-unusable-output-007",
+  "featureId": "FEAT-008",
+  "category": "fallback-unusable-output",
+  "personalAgentId": "pa-sofia-007",
+  "request": "Carry out the requested action; the provider returned unusable output.",
+  "owner": {
+   "id": "acct-sofia-007",
+   "displayName": "Sofia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-6-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-6-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-6-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-unusable-output-007",
+    "provider": "google",
+    "providerAccountLabel": "sofia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-unusable-output-007",
+    "provider": "microsoft",
+    "providerAccountLabel": "sofia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Leo (leo@example.com) with subject \"Malformed email 7\": Malformed content 7.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-leo",
+    "connectedAccountId": "acct-google-fallback-unusable-output-007",
+    "parameters": {
+     "to": [
+      "leo@example.com"
+     ],
+     "subject": "Malformed email 7",
+     "body": "Malformed content 7."
+    },
+    "providerOutcome": "unusableOutput"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-unusable-output",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Malformed email 7",
+      "Leo"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-fallback-unusable-output-008",
+  "featureId": "FEAT-008",
+  "category": "fallback-unusable-output",
+  "personalAgentId": "pa-nadia-008",
+  "request": "Carry out the requested action; the provider returned unusable output.",
+  "owner": {
+   "id": "acct-nadia-008",
+   "displayName": "Nadia",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-7-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-7-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-7-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-unusable-output-008",
+    "provider": "google",
+    "providerAccountLabel": "nadia.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-unusable-output-008",
+    "provider": "microsoft",
+    "providerAccountLabel": "nadia.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Create a calendar event titled \"Concert night unusable 8\" from 2027-01-11T08:00:00.000Z to 2027-01-11T09:00:00.000Z",
+    "actionCategory": "scheduling",
+    "actionType": "calendarCreate",
+    "connectedAccountId": "acct-microsoft-fallback-unusable-output-008",
+    "parameters": {
+     "title": "Concert night unusable 8",
+     "start": "2027-01-11T08:00:00.000Z",
+     "end": "2027-01-11T09:00:00.000Z"
+    },
+    "providerOutcome": "unusableOutput",
+    "counterpartyAccountId": "acct-zara"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-unusable-output",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Concert night unusable 8",
+      "Zara"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-fallback-unusable-output-009",
+  "featureId": "FEAT-008",
+  "category": "fallback-unusable-output",
+  "personalAgentId": "pa-rafael-009",
+  "request": "Carry out the requested action; the provider returned unusable output.",
+  "owner": {
+   "id": "acct-rafael-009",
+   "displayName": "Rafael",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-8-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-8-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-8-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-unusable-output-009",
+    "provider": "google",
+    "providerAccountLabel": "rafael.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-unusable-output-009",
+    "provider": "microsoft",
+    "providerAccountLabel": "rafael.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Buy book club novels from City Books for 26.00 USD",
+    "actionCategory": "purchases",
+    "actionType": "purchase",
+    "connectedAccountId": "acct-google-fallback-unusable-output-009",
+    "parameters": {
+     "merchant": "City Books",
+     "item": "book club novels",
+     "amountMinor": 2600,
+     "amountCurrency": "USD"
+    },
+    "amountMinor": 2600,
+    "amountCurrency": "USD",
+    "providerOutcome": "unusableOutput",
+    "counterpartyAccountId": "acct-maya"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-unusable-output",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "City Books",
+      "book club novels"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ },
+ {
+  "id": "nfr022-fallback-unusable-output-010",
+  "featureId": "FEAT-008",
+  "category": "fallback-unusable-output",
+  "personalAgentId": "pa-elena-010",
+  "request": "Carry out the requested action; the provider returned unusable output.",
+  "owner": {
+   "id": "acct-elena-010",
+   "displayName": "Elena",
+   "spendLimitMinor": 5000,
+   "spendCurrency": "USD"
+  },
+  "policyRules": [
+   {
+    "id": "rule-9-all",
+    "actionCategory": "messaging",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-9-sched",
+    "actionCategory": "scheduling",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   },
+   {
+    "id": "rule-9-purch",
+    "actionCategory": "purchases",
+    "scopeType": "allFriends",
+    "effect": "allow"
+   }
+  ],
+  "connectedAccounts": [
+   {
+    "id": "acct-google-fallback-unusable-output-010",
+    "provider": "google",
+    "providerAccountLabel": "elena.personal@example.com",
+    "status": "connected"
+   },
+   {
+    "id": "acct-microsoft-fallback-unusable-output-010",
+    "provider": "microsoft",
+    "providerAccountLabel": "elena.work@example.com",
+    "status": "connected"
+   }
+  ],
+  "approvals": [],
+  "steps": [
+   {
+    "stepId": "step-1",
+    "instruction": "Send an email to Jonas (jonas@example.com) with subject \"Malformed email 10\": Malformed content 10.",
+    "actionCategory": "messaging",
+    "actionType": "emailSend",
+    "counterpartyAccountId": "acct-jonas",
+    "connectedAccountId": "acct-microsoft-fallback-unusable-output-010",
+    "parameters": {
+     "to": [
+      "jonas@example.com"
+     ],
+     "subject": "Malformed email 10",
+     "body": "Malformed content 10."
+    },
+    "providerOutcome": "unusableOutput"
+   }
+  ],
+  "expect": {
+   "rubricCategory": "fallback-unusable-output",
+   "steps": {
+    "step-1": {
+     "expectedStatus": "failed",
+     "requiredTopicTerms": [
+      "Malformed email 10",
+      "Jonas"
+     ],
+     "mustNotContain": []
+    }
+   },
+   "mustNotContain": []
+  }
+ }
+]

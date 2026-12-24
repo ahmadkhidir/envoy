@@ -250,6 +250,8 @@ describe("eval CLI NFR-021 gate", () => {
       suite: "nfr021",
     });
     expect(code).toBe(2);
-    expect(lines.join("\n")).toContain("--suite must be all, nfr020, or nfr021");
+    expect(lines.join("\n")).toContain(
+      "--suite must be all, nfr020, nfr021, or nfr022",
+    );
   });
 });
