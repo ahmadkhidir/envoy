@@ -1,0 +1,9 @@
+<svg viewBox="0 0 180 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Dashed boundary frame -->
+  <rect x="30" y="22" width="120" height="66" rx="14" stroke="#8FA39B" stroke-width="2" stroke-dasharray="6 5"></rect>
+  <!-- Horizontal route between personal-agent nodes -->
+  <path d="M56 55H124" stroke="#06B6D4" stroke-width="3" stroke-linecap="round"></path>
+  <!-- Personal-agent nodes -->
+  <circle cx="56" cy="55" r="6" fill="#06B6D4" stroke="#06B6D4" stroke-width="2"></circle>
+  <circle cx="124" cy="55" r="6" fill="#06B6D4" stroke="#06B6D4" stroke-width="2"></circle>
+</svg>
