@@ -8,6 +8,8 @@ import {
   type CoreStore,
   type FriendGroupMemberRecord,
   type FriendGroupRecord,
+  type FriendThreadPatch,
+  type FriendThreadRecord,
   type FriendshipRecord,
   type OwnerSessionRecord,
   type PersonalAgentRecord,
@@ -15,6 +17,9 @@ import {
   type ResponseDesignRecord,
   type SafetyReportRecord,
   type SessionMessageRecord,
+  type ThreadMessageRecord,
+  type ThreadParticipantPatch,
+  type ThreadParticipantRecord,
 } from "./repository.js";
 
 /**
@@ -35,13 +40,9 @@ export class InMemoryCoreStore implements CoreStore {
   readonly safetyReports = new Map<string, SafetyReportRecord>();
   readonly actionLogEntries = new Map<string, ActionLogRecord>();
   readonly authSessions = new Map<string, AuthSessionRecord>();
-  readonly friendThreads = new Map<string, { id: string }>();
-  readonly threadMessages = new Map<
-    string,
-    { id: string; friendThreadId: string }
-  >();
-  readonly threadParticipants: { friendThreadId: string; accountId: string }[] =
-    [];
+  readonly friendThreads = new Map<string, FriendThreadRecord>();
+  readonly threadMessages = new Map<string, ThreadMessageRecord>();
+  readonly threadParticipants: ThreadParticipantRecord[] = [];
   readonly ownerSessions = new Map<string, OwnerSessionRecord>();
   readonly sessionMessages = new Map<string, SessionMessageRecord>();
   readonly policyRules = new Map<string, PolicyRuleRecord>();
@@ -51,14 +52,41 @@ export class InMemoryCoreStore implements CoreStore {
 
   /** Test seed: registers a thread and its participants (later-phase data). */
   seedThread(friendThreadId: string, accountIds: string[]): void {
-    this.friendThreads.set(friendThreadId, { id: friendThreadId });
+    const at = new Date("2026-12-20T00:00:00.000Z");
+    this.friendThreads.set(friendThreadId, {
+      id: friendThreadId,
+      purpose: "Seeded thread",
+      status: "active",
+      negotiationStatus: "proposed",
+      createdAt: at,
+      updatedAt: at,
+    });
     for (const accountId of accountIds) {
-      this.threadParticipants.push({ friendThreadId, accountId });
+      this.threadParticipants.push({
+        id: `seed-${friendThreadId}-${accountId}`,
+        friendThreadId,
+        accountId,
+        personalAgentId: `seed-agent-${accountId}`,
+        joiningStatus: "confirmed",
+        controlMode: "agentActive",
+        confirmedAt: at,
+        createdAt: at,
+        updatedAt: at,
+      });
     }
   }
 
   seedThreadMessage(id: string, friendThreadId: string): void {
-    this.threadMessages.set(id, { id, friendThreadId });
+    const at = new Date("2026-12-20T00:00:01.000Z");
+    this.threadMessages.set(id, {
+      id,
+      friendThreadId,
+      senderKind: "personalAgent",
+      senderAccountId: "seed-account",
+      senderPersonalAgentId: "seed-agent",
+      body: "Seeded message",
+      createdAt: at,
+    });
   }
 
   private byCreated<T extends { createdAt: Date; id: string }>(
@@ -266,6 +294,221 @@ export class InMemoryCoreStore implements CoreStore {
       (row) =>
         row.friendThreadId === friendThreadId && row.accountId === accountId,
     );
+  }
+
+  async insertFriendThreadWithParticipants(
+    thread: FriendThreadRecord,
+    participants: ThreadParticipantRecord[],
+    audit?: ActionLogRecord,
+  ) {
+    this.friendThreads.set(thread.id, thread);
+    for (const participant of participants) {
+      this.threadParticipants.push(participant);
+    }
+    if (audit) this.actionLogEntries.set(audit.id, audit);
+    return thread;
+  }
+
+  async updateFriendThread(
+    friendThreadId: string,
+    patch: FriendThreadPatch,
+  ) {
+    const row = this.friendThreads.get(friendThreadId);
+    if (!row) return null;
+    const next: FriendThreadRecord = {
+      ...row,
+      ...(patch.status !== undefined ? { status: patch.status } : {}),
+      ...(patch.negotiationStatus !== undefined
+        ? { negotiationStatus: patch.negotiationStatus }
+        : {}),
+      updatedAt: patch.updatedAt,
+    };
+    this.friendThreads.set(friendThreadId, next);
+    return next;
+  }
+
+  async updateFriendThreadForParticipant(
+    friendThreadId: string,
+    accountId: string,
+    patch: FriendThreadPatch,
+  ) {
+    if (!(await this.isThreadParticipant(friendThreadId, accountId))) {
+      return null;
+    }
+    return this.updateFriendThread(friendThreadId, patch);
+  }
+
+  async listFriendThreadsForAccount(accountId: string) {
+    const ids = new Set(
+      this.threadParticipants
+        .filter(
+          (row) =>
+            row.accountId === accountId &&
+            (row.joiningStatus === "invited" ||
+              row.joiningStatus === "confirmed"),
+        )
+        .map((row) => row.friendThreadId),
+    );
+    return this.byCreated(
+      [...this.friendThreads.values()].filter((row) => ids.has(row.id)),
+    );
+  }
+
+  async findFriendThreadForAccount(
+    friendThreadId: string,
+    accountId: string,
+  ) {
+    if (!(await this.isThreadParticipant(friendThreadId, accountId))) {
+      return null;
+    }
+    return this.friendThreads.get(friendThreadId) ?? null;
+  }
+
+  async listThreadParticipants(friendThreadId: string) {
+    return this.byCreated(
+      this.threadParticipants.filter(
+        (row) => row.friendThreadId === friendThreadId,
+      ),
+    );
+  }
+
+  async listThreadParticipantsForAccount(
+    friendThreadId: string,
+    accountId: string,
+  ) {
+    if (!(await this.isThreadParticipant(friendThreadId, accountId))) {
+      return null;
+    }
+    return this.listThreadParticipants(friendThreadId);
+  }
+
+  async findThreadParticipantForAccount(
+    friendThreadId: string,
+    accountId: string,
+  ) {
+    return (
+      this.threadParticipants.find(
+        (row) =>
+          row.friendThreadId === friendThreadId && row.accountId === accountId,
+      ) ?? null
+    );
+  }
+
+  async insertThreadParticipant(record: ThreadParticipantRecord) {
+    const exists = this.threadParticipants.some(
+      (row) =>
+        row.friendThreadId === record.friendThreadId &&
+        (row.personalAgentId === record.personalAgentId ||
+          row.accountId === record.accountId),
+    );
+    if (exists) throw new Error("thread participant already exists");
+    this.threadParticipants.push(record);
+    return record;
+  }
+
+  async insertThreadParticipantWithAudit(
+    record: ThreadParticipantRecord,
+    audit: ActionLogRecord,
+    threadPatch?: FriendThreadPatch,
+  ) {
+    await this.insertThreadParticipant(record);
+    if (threadPatch) {
+      await this.updateFriendThread(record.friendThreadId, threadPatch);
+    }
+    this.actionLogEntries.set(audit.id, audit);
+    return record;
+  }
+
+  private updateParticipant(
+    friendThreadId: string,
+    accountId: string,
+    patch: ThreadParticipantPatch,
+  ): ThreadParticipantRecord | null {
+    const index = this.threadParticipants.findIndex(
+      (row) =>
+        row.friendThreadId === friendThreadId && row.accountId === accountId,
+    );
+    if (index === -1) return null;
+    const row = this.threadParticipants[index] as ThreadParticipantRecord;
+    const next: ThreadParticipantRecord = {
+      ...row,
+      ...(patch.joiningStatus !== undefined
+        ? { joiningStatus: patch.joiningStatus }
+        : {}),
+      ...(patch.controlMode !== undefined
+        ? { controlMode: patch.controlMode }
+        : {}),
+      ...(patch.confirmedAt !== undefined
+        ? { confirmedAt: patch.confirmedAt }
+        : {}),
+      updatedAt: patch.updatedAt,
+    };
+    this.threadParticipants[index] = next;
+    return next;
+  }
+
+  async updateThreadParticipantForAccount(
+    friendThreadId: string,
+    accountId: string,
+    patch: ThreadParticipantPatch,
+  ) {
+    return this.updateParticipant(friendThreadId, accountId, patch);
+  }
+
+  async updateThreadParticipantForAccountWithAudit(
+    friendThreadId: string,
+    accountId: string,
+    patch: ThreadParticipantPatch,
+    audit: ActionLogRecord | null,
+    threadPatch?: FriendThreadPatch,
+  ) {
+    const updated = this.updateParticipant(friendThreadId, accountId, patch);
+    if (!updated) return null;
+    if (threadPatch) {
+      await this.updateFriendThread(friendThreadId, threadPatch);
+    }
+    if (audit) this.actionLogEntries.set(audit.id, audit);
+    return updated;
+  }
+
+  async listThreadMessages(friendThreadId: string) {
+    return this.byCreated(
+      [...this.threadMessages.values()].filter(
+        (row) => row.friendThreadId === friendThreadId,
+      ),
+    );
+  }
+
+  async listThreadMessagesForAccount(
+    friendThreadId: string,
+    accountId: string,
+  ) {
+    const actor = await this.findThreadParticipantForAccount(
+      friendThreadId,
+      accountId,
+    );
+    if (!actor) return null;
+    if (actor.confirmedAt === null) return [];
+    return this.byCreated(
+      [...this.threadMessages.values()].filter(
+        (row) =>
+          row.friendThreadId === friendThreadId &&
+          row.createdAt.getTime() > (actor.confirmedAt as Date).getTime(),
+      ),
+    );
+  }
+
+  async insertThreadMessage(record: ThreadMessageRecord) {
+    this.threadMessages.set(record.id, record);
+    return record;
+  }
+
+  async findApprovalRequestById(approvalRequestId: string) {
+    return this.approvalRequests.get(approvalRequestId) ?? null;
+  }
+
+  async findActionLogEntryById(entryId: string) {
+    return this.actionLogEntries.get(entryId) ?? null;
   }
 
   async insertSafetyReportWithAudit(

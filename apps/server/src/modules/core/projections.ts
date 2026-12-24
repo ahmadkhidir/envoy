@@ -3,6 +3,7 @@ import type {
   ApprovalRequestRecord,
   ConfirmedMemoryRecord,
   FriendGroupRecord,
+  FriendThreadRecord,
   FriendshipRecord,
   OwnerSessionRecord,
   PersonalAgentRecord,
@@ -10,6 +11,8 @@ import type {
   ResponseDesignRecord,
   SafetyReportRecord,
   SessionMessageRecord,
+  ThreadMessageRecord,
+  ThreadParticipantRecord,
 } from "./repository.js";
 
 /**
@@ -353,6 +356,84 @@ export function toApprovalRequestProjection(
     ...(record.decidedAt !== null
       ? { decidedAt: record.decidedAt.toISOString() }
       : {}),
+    createdAt: record.createdAt.toISOString(),
+  };
+}
+
+export interface FriendThreadProjection {
+  id: string;
+  purpose: string;
+  status: string;
+  negotiationStatus: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export function toFriendThreadProjection(
+  record: FriendThreadRecord,
+): FriendThreadProjection {
+  return {
+    id: record.id,
+    purpose: record.purpose,
+    status: record.status,
+    negotiationStatus: record.negotiationStatus,
+    createdAt: record.createdAt.toISOString(),
+    updatedAt: record.updatedAt.toISOString(),
+  };
+}
+
+export interface ThreadParticipantProjection {
+  id: string;
+  friendThreadId: string;
+  accountId: string;
+  personalAgentId: string;
+  joiningStatus: string;
+  controlMode: string;
+  confirmedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export function toThreadParticipantProjection(
+  record: ThreadParticipantRecord,
+): ThreadParticipantProjection {
+  return {
+    id: record.id,
+    friendThreadId: record.friendThreadId,
+    accountId: record.accountId,
+    personalAgentId: record.personalAgentId,
+    joiningStatus: record.joiningStatus,
+    controlMode: record.controlMode,
+    ...(record.confirmedAt !== null
+      ? { confirmedAt: record.confirmedAt.toISOString() }
+      : {}),
+    createdAt: record.createdAt.toISOString(),
+    updatedAt: record.updatedAt.toISOString(),
+  };
+}
+
+export interface ThreadMessageProjection {
+  id: string;
+  friendThreadId: string;
+  senderKind: string;
+  senderAccountId: string;
+  senderPersonalAgentId?: string;
+  body: string;
+  createdAt: string;
+}
+
+export function toThreadMessageProjection(
+  record: ThreadMessageRecord,
+): ThreadMessageProjection {
+  return {
+    id: record.id,
+    friendThreadId: record.friendThreadId,
+    senderKind: record.senderKind,
+    senderAccountId: record.senderAccountId,
+    ...(record.senderPersonalAgentId !== null
+      ? { senderPersonalAgentId: record.senderPersonalAgentId }
+      : {}),
+    body: record.body,
     createdAt: record.createdAt.toISOString(),
   };
 }

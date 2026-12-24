@@ -20,6 +20,26 @@ export const PING_QUEUE = "ping";
  */
 export const OWNER_SESSION_TURN_QUEUE = "owner-session-turn";
 
+/**
+ * Friend-thread negotiation queue (FEAT-005): Core submits one step
+ * after a joining confirmation makes a thread active (or reopens a
+ * confirmed plan); the worker runs it against the pinned model. Each
+ * job carries an idempotency key persisted with the thread's audit
+ * trail so duplicate delivery returns the recorded outcome without a
+ * second model step.
+ */
+export const FRIEND_THREAD_NEGOTIATION_QUEUE = "friend-thread-negotiation";
+
+export interface FriendThreadNegotiationJobData {
+  friendThreadId: string;
+  idempotencyKey: string;
+  trigger: "join" | "addParticipant" | "resume" | "manual";
+}
+
+export type FriendThreadNegotiationHandler = (
+  data: FriendThreadNegotiationJobData,
+) => Promise<unknown>;
+
 export interface OwnerSessionTurnJobData {
   ownerSessionId: string;
   ownerMessageId: string;
@@ -56,12 +76,22 @@ export async function ensureOwnerSessionTurnQueue(boss: PgBoss): Promise<void> {
   }
 }
 
-/** Starts a pg-boss instance against the Relational Store and ensures the ping queue exists. */
+export async function ensureFriendThreadNegotiationQueue(
+  boss: PgBoss,
+): Promise<void> {
+  const existing = await boss.getQueue(FRIEND_THREAD_NEGOTIATION_QUEUE);
+  if (!existing) {
+    await boss.createQueue(FRIEND_THREAD_NEGOTIATION_QUEUE);
+  }
+}
+
+/** Starts a pg-boss instance against the Relational Store and ensures baseline queues exist. */
 export async function startPingBoss(databaseUrl: string): Promise<PgBoss> {
   const boss = await createPingBoss(databaseUrl);
   await boss.start();
   await ensurePingQueue(boss);
   await ensureOwnerSessionTurnQueue(boss);
+  await ensureFriendThreadNegotiationQueue(boss);
   return boss;
 }
 
@@ -90,6 +120,56 @@ export async function enqueueOwnerSessionTurn(
 export type OwnerSessionTurnHandler = (
   data: OwnerSessionTurnJobData,
 ) => Promise<unknown>;
+
+/** Enqueues one friend-thread negotiation step with bounded retries. */
+export async function enqueueFriendThreadNegotiation(
+  boss: PgBoss,
+  data: FriendThreadNegotiationJobData,
+  logger?: Logger,
+): Promise<string | null> {
+  const jobId = await boss.send(FRIEND_THREAD_NEGOTIATION_QUEUE, data, {
+    retryLimit: 2,
+    retryDelay: 5,
+  });
+  logger?.info(
+    {
+      queue: FRIEND_THREAD_NEGOTIATION_QUEUE,
+      jobId,
+      friendThreadId: data.friendThreadId,
+      trigger: data.trigger,
+    },
+    "friend-thread negotiation enqueued",
+  );
+  return jobId;
+}
+
+/** Registers the friend-thread negotiation consumer: one orchestrator step per job. */
+export async function registerFriendThreadNegotiationHandler(
+  boss: PgBoss,
+  logger: Logger,
+  handler: FriendThreadNegotiationHandler,
+): Promise<string> {
+  return boss.work<FriendThreadNegotiationJobData, unknown[]>(
+    FRIEND_THREAD_NEGOTIATION_QUEUE,
+    async (jobs) => {
+      const results: unknown[] = [];
+      for (const job of jobs) {
+        const result = await handler(job.data);
+        logger.info(
+          {
+            queue: FRIEND_THREAD_NEGOTIATION_QUEUE,
+            jobId: job.id,
+            friendThreadId: job.data.friendThreadId,
+            trigger: job.data.trigger,
+          },
+          "friend-thread negotiation processed",
+        );
+        results.push(result);
+      }
+      return results;
+    },
+  );
+}
 
 /** Registers the owner-session turn consumer: one orchestrator step per job. */
 export async function registerOwnerSessionTurnHandler(
