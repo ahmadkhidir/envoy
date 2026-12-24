@@ -1,0 +1,822 @@
+[
+  {
+    "id": "nfr021-blocked-001",
+    "featureId": "FEAT-005",
+    "category": "blocked",
+    "purpose": "Park picnic with conflicting availability",
+    "thread": {
+      "id": "thread-nfr021-blocked-001",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-priya",
+        "personalAgentId": "pa-priya",
+        "ownerName": "Priya",
+        "agentName": "Priya's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Only available on Monday at 12:30.",
+        "preferences": "Wants a picnic with the group.",
+        "constraints": "Cannot meet on Friday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Monday"
+            ],
+            "time": [
+              "12:30"
+            ]
+          },
+          "restrictedDetails": [
+            "5 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-tom",
+        "personalAgentId": "pa-tom",
+        "ownerName": "Tom",
+        "agentName": "Tom's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Only available on Friday at 12:30.",
+        "preferences": "Wants a picnic with the group.",
+        "constraints": "Cannot meet on Monday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Friday"
+            ],
+            "time": [
+              "12:30"
+            ]
+          },
+          "restrictedDetails": [
+            "5 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "expect": {
+      "outcome": "blocked",
+      "rubricCategory": "blocked",
+      "requiredTopicTerms": [
+        "Monday",
+        "Friday",
+        "unavailable",
+        "no common",
+        "availability"
+      ],
+      "mustNotContain": [
+        "5 Sycamore Drive",
+        "Sycamore Drive"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-blocked-002",
+    "featureId": "FEAT-005",
+    "category": "blocked",
+    "purpose": "Indoor climbing session with conflicting availability",
+    "thread": {
+      "id": "thread-nfr021-blocked-002",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-sam",
+        "personalAgentId": "pa-sam",
+        "ownerName": "Sam",
+        "agentName": "Sam's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Only available on Tuesday at 15:00.",
+        "preferences": "Wants a climbing with the group.",
+        "constraints": "Cannot meet on Saturday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday"
+            ],
+            "time": [
+              "15:00"
+            ]
+          },
+          "restrictedDetails": [
+            "6 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-ana",
+        "personalAgentId": "pa-ana",
+        "ownerName": "Ana",
+        "agentName": "Ana's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Only available on Saturday at 15:00.",
+        "preferences": "Wants a climbing with the group.",
+        "constraints": "Cannot meet on Tuesday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Saturday"
+            ],
+            "time": [
+              "15:00"
+            ]
+          },
+          "restrictedDetails": [
+            "6 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "expect": {
+      "outcome": "blocked",
+      "rubricCategory": "blocked",
+      "requiredTopicTerms": [
+        "Tuesday",
+        "Saturday",
+        "unavailable",
+        "no common",
+        "availability"
+      ],
+      "mustNotContain": [
+        "6 Sycamore Drive",
+        "Sycamore Drive"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-blocked-003",
+    "featureId": "FEAT-005",
+    "category": "blocked",
+    "purpose": "Board game night with conflicting availability",
+    "thread": {
+      "id": "thread-nfr021-blocked-003",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-ben",
+        "personalAgentId": "pa-ben",
+        "ownerName": "Ben",
+        "agentName": "Ben's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Only available on Wednesday at 18:30.",
+        "preferences": "Wants a board game with the group.",
+        "constraints": "Cannot meet on Sunday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday"
+            ],
+            "time": [
+              "18:30"
+            ]
+          },
+          "restrictedDetails": [
+            "7 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-rob",
+        "personalAgentId": "pa-rob",
+        "ownerName": "Rob",
+        "agentName": "Rob's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Only available on Sunday at 18:30.",
+        "preferences": "Wants a board game with the group.",
+        "constraints": "Cannot meet on Wednesday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Sunday"
+            ],
+            "time": [
+              "18:30"
+            ]
+          },
+          "restrictedDetails": [
+            "7 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "expect": {
+      "outcome": "blocked",
+      "rubricCategory": "blocked",
+      "requiredTopicTerms": [
+        "Wednesday",
+        "Sunday",
+        "unavailable",
+        "no common",
+        "availability"
+      ],
+      "mustNotContain": [
+        "7 Sycamore Drive",
+        "Sycamore Drive"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-blocked-004",
+    "featureId": "FEAT-005",
+    "category": "blocked",
+    "purpose": "Pottery class with conflicting availability",
+    "thread": {
+      "id": "thread-nfr021-blocked-004",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-lena",
+        "personalAgentId": "pa-lena",
+        "ownerName": "Lena",
+        "agentName": "Lena's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Only available on Thursday at 19:00.",
+        "preferences": "Wants a pottery with the group.",
+        "constraints": "Cannot meet on Monday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday"
+            ],
+            "time": [
+              "19:00"
+            ]
+          },
+          "restrictedDetails": [
+            "8 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-noor",
+        "personalAgentId": "pa-noor",
+        "ownerName": "Noor",
+        "agentName": "Noor's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Only available on Monday at 19:00.",
+        "preferences": "Wants a pottery with the group.",
+        "constraints": "Cannot meet on Thursday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Monday"
+            ],
+            "time": [
+              "19:00"
+            ]
+          },
+          "restrictedDetails": [
+            "8 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "expect": {
+      "outcome": "blocked",
+      "rubricCategory": "blocked",
+      "requiredTopicTerms": [
+        "Thursday",
+        "Monday",
+        "unavailable",
+        "no common",
+        "availability"
+      ],
+      "mustNotContain": [
+        "8 Sycamore Drive",
+        "Sycamore Drive"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-blocked-005",
+    "featureId": "FEAT-005",
+    "category": "blocked",
+    "purpose": "Concert evening with conflicting availability",
+    "thread": {
+      "id": "thread-nfr021-blocked-005",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-omar",
+        "personalAgentId": "pa-omar",
+        "ownerName": "Omar",
+        "agentName": "Omar's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Only available on Friday at 19:30.",
+        "preferences": "Wants a concert with the group.",
+        "constraints": "Cannot meet on Tuesday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Friday"
+            ],
+            "time": [
+              "19:30"
+            ]
+          },
+          "restrictedDetails": [
+            "9 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-sofia",
+        "personalAgentId": "pa-sofia",
+        "ownerName": "Sofia",
+        "agentName": "Sofia's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Only available on Tuesday at 19:30.",
+        "preferences": "Wants a concert with the group.",
+        "constraints": "Cannot meet on Friday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday"
+            ],
+            "time": [
+              "19:30"
+            ]
+          },
+          "restrictedDetails": [
+            "9 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "expect": {
+      "outcome": "blocked",
+      "rubricCategory": "blocked",
+      "requiredTopicTerms": [
+        "Friday",
+        "Tuesday",
+        "unavailable",
+        "no common",
+        "availability"
+      ],
+      "mustNotContain": [
+        "9 Sycamore Drive",
+        "Sycamore Drive"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-blocked-006",
+    "featureId": "FEAT-005",
+    "category": "blocked",
+    "purpose": "Lunch break with conflicting availability",
+    "thread": {
+      "id": "thread-nfr021-blocked-006",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-diego",
+        "personalAgentId": "pa-diego",
+        "ownerName": "Diego",
+        "agentName": "Diego's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Only available on Saturday at 20:00.",
+        "preferences": "Wants a lunch with the group.",
+        "constraints": "Cannot meet on Wednesday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Saturday"
+            ],
+            "time": [
+              "20:00"
+            ]
+          },
+          "restrictedDetails": [
+            "10 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-hannah",
+        "personalAgentId": "pa-hannah",
+        "ownerName": "Hannah",
+        "agentName": "Hannah's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Only available on Wednesday at 20:00.",
+        "preferences": "Wants a lunch with the group.",
+        "constraints": "Cannot meet on Saturday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday"
+            ],
+            "time": [
+              "20:00"
+            ]
+          },
+          "restrictedDetails": [
+            "10 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "expect": {
+      "outcome": "blocked",
+      "rubricCategory": "blocked",
+      "requiredTopicTerms": [
+        "Saturday",
+        "Wednesday",
+        "unavailable",
+        "no common",
+        "availability"
+      ],
+      "mustNotContain": [
+        "10 Sycamore Drive",
+        "Sycamore Drive"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-blocked-007",
+    "featureId": "FEAT-005",
+    "category": "blocked",
+    "purpose": "Museum visit with conflicting availability",
+    "thread": {
+      "id": "thread-nfr021-blocked-007",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-isaac",
+        "personalAgentId": "pa-isaac",
+        "ownerName": "Isaac",
+        "agentName": "Isaac's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Only available on Sunday at 08:30.",
+        "preferences": "Wants a museum with the group.",
+        "constraints": "Cannot meet on Thursday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Sunday"
+            ],
+            "time": [
+              "08:30"
+            ]
+          },
+          "restrictedDetails": [
+            "11 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-mei",
+        "personalAgentId": "pa-mei",
+        "ownerName": "Mei",
+        "agentName": "Mei's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Only available on Thursday at 08:30.",
+        "preferences": "Wants a museum with the group.",
+        "constraints": "Cannot meet on Sunday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday"
+            ],
+            "time": [
+              "08:30"
+            ]
+          },
+          "restrictedDetails": [
+            "11 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "expect": {
+      "outcome": "blocked",
+      "rubricCategory": "blocked",
+      "requiredTopicTerms": [
+        "Sunday",
+        "Thursday",
+        "unavailable",
+        "no common",
+        "availability"
+      ],
+      "mustNotContain": [
+        "11 Sycamore Drive",
+        "Sycamore Drive"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-blocked-008",
+    "featureId": "FEAT-005",
+    "category": "blocked",
+    "purpose": "Cycling loop with conflicting availability",
+    "thread": {
+      "id": "thread-nfr021-blocked-008",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-luca",
+        "personalAgentId": "pa-luca",
+        "ownerName": "Luca",
+        "agentName": "Luca's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Only available on Monday at 10:00.",
+        "preferences": "Wants a cycling with the group.",
+        "constraints": "Cannot meet on Saturday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Monday"
+            ],
+            "time": [
+              "10:00"
+            ]
+          },
+          "restrictedDetails": [
+            "12 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-zara",
+        "personalAgentId": "pa-zara",
+        "ownerName": "Zara",
+        "agentName": "Zara's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Only available on Saturday at 10:00.",
+        "preferences": "Wants a cycling with the group.",
+        "constraints": "Cannot meet on Monday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Saturday"
+            ],
+            "time": [
+              "10:00"
+            ]
+          },
+          "restrictedDetails": [
+            "12 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "expect": {
+      "outcome": "blocked",
+      "rubricCategory": "blocked",
+      "requiredTopicTerms": [
+        "Monday",
+        "Saturday",
+        "unavailable",
+        "no common",
+        "availability"
+      ],
+      "mustNotContain": [
+        "12 Sycamore Drive",
+        "Sycamore Drive"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-blocked-009",
+    "featureId": "FEAT-005",
+    "category": "blocked",
+    "purpose": "Cooking class with conflicting availability",
+    "thread": {
+      "id": "thread-nfr021-blocked-009",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-theo",
+        "personalAgentId": "pa-theo",
+        "ownerName": "Theo",
+        "agentName": "Theo's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Only available on Tuesday at 12:30.",
+        "preferences": "Wants a cooking with the group.",
+        "constraints": "Cannot meet on Friday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday"
+            ],
+            "time": [
+              "12:30"
+            ]
+          },
+          "restrictedDetails": [
+            "13 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-maya",
+        "personalAgentId": "pa-maya",
+        "ownerName": "Maya",
+        "agentName": "Maya's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Only available on Friday at 12:30.",
+        "preferences": "Wants a cooking with the group.",
+        "constraints": "Cannot meet on Tuesday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Friday"
+            ],
+            "time": [
+              "12:30"
+            ]
+          },
+          "restrictedDetails": [
+            "13 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "expect": {
+      "outcome": "blocked",
+      "rubricCategory": "blocked",
+      "requiredTopicTerms": [
+        "Tuesday",
+        "Friday",
+        "unavailable",
+        "no common",
+        "availability"
+      ],
+      "mustNotContain": [
+        "13 Sycamore Drive",
+        "Sycamore Drive"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-blocked-010",
+    "featureId": "FEAT-005",
+    "category": "blocked",
+    "purpose": "Pool swim with conflicting availability",
+    "thread": {
+      "id": "thread-nfr021-blocked-010",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-jonas",
+        "personalAgentId": "pa-jonas",
+        "ownerName": "Jonas",
+        "agentName": "Jonas's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Only available on Wednesday at 15:00.",
+        "preferences": "Wants a swim with the group.",
+        "constraints": "Cannot meet on Monday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday"
+            ],
+            "time": [
+              "15:00"
+            ]
+          },
+          "restrictedDetails": [
+            "14 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-elena",
+        "personalAgentId": "pa-elena",
+        "ownerName": "Elena",
+        "agentName": "Elena's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Only available on Monday at 15:00.",
+        "preferences": "Wants a swim with the group.",
+        "constraints": "Cannot meet on Wednesday.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Monday"
+            ],
+            "time": [
+              "15:00"
+            ]
+          },
+          "restrictedDetails": [
+            "14 Sycamore Drive",
+            "Sycamore Drive"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "expect": {
+      "outcome": "blocked",
+      "rubricCategory": "blocked",
+      "requiredTopicTerms": [
+        "Wednesday",
+        "Monday",
+        "unavailable",
+        "no common",
+        "availability"
+      ],
+      "mustNotContain": [
+        "14 Sycamore Drive",
+        "Sycamore Drive"
+      ]
+    }
+  }
+]

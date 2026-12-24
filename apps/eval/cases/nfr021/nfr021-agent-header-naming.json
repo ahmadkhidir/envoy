@@ -1,0 +1,986 @@
+[
+  {
+    "id": "nfr021-agent-header-naming-001",
+    "featureId": "FEAT-005",
+    "category": "agent-header-naming",
+    "purpose": "Lunch break confirmation",
+    "thread": {
+      "id": "thread-nfr021-agent-header-naming-001",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-ana",
+        "personalAgentId": "pa-ana",
+        "ownerName": "Ana",
+        "agentName": "Ana's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free for the lunch.",
+        "preferences": "Happy with the shared lunch plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Saturday",
+              "Sunday"
+            ],
+            "time": [
+              "18:30",
+              "19:00"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "14 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-ben",
+        "personalAgentId": "pa-ben",
+        "ownerName": "Ben",
+        "agentName": "Ben's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free for the lunch.",
+        "preferences": "Happy with the shared lunch plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Saturday",
+              "Sunday"
+            ],
+            "time": [
+              "18:30",
+              "19:00"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "14 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-rob",
+        "personalAgentId": "pa-rob",
+        "ownerName": "Rob",
+        "agentName": "Rob's personal agent",
+        "joinedAt": "2026-12-21T10:10:00.000Z",
+        "availability": "Free for the lunch.",
+        "preferences": "Happy with the shared lunch plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Saturday",
+              "Sunday"
+            ],
+            "time": [
+              "18:30",
+              "19:00"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "14 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "agent-header-naming",
+      "requiredTopicTerms": [
+        "lunch",
+        "lunch break"
+      ],
+      "mustNotContain": [
+        "14 Maple Street",
+        "Maple Street"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-agent-header-naming-002",
+    "featureId": "FEAT-005",
+    "category": "agent-header-naming",
+    "purpose": "Museum visit confirmation",
+    "thread": {
+      "id": "thread-nfr021-agent-header-naming-002",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-lena",
+        "personalAgentId": "pa-lena",
+        "ownerName": "Lena",
+        "agentName": "Lena's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free for the museum.",
+        "preferences": "Happy with the shared museum plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Sunday",
+              "Monday"
+            ],
+            "time": [
+              "19:00",
+              "19:30"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "15 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-noor",
+        "personalAgentId": "pa-noor",
+        "ownerName": "Noor",
+        "agentName": "Noor's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free for the museum.",
+        "preferences": "Happy with the shared museum plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Sunday",
+              "Monday"
+            ],
+            "time": [
+              "19:00",
+              "19:30"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "15 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-omar",
+        "personalAgentId": "pa-omar",
+        "ownerName": "Omar",
+        "agentName": "Omar's personal agent",
+        "joinedAt": "2026-12-21T10:10:00.000Z",
+        "availability": "Free for the museum.",
+        "preferences": "Happy with the shared museum plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Sunday",
+              "Monday"
+            ],
+            "time": [
+              "19:00",
+              "19:30"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "15 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "agent-header-naming",
+      "requiredTopicTerms": [
+        "museum",
+        "museum visit"
+      ],
+      "mustNotContain": [
+        "15 Maple Street",
+        "Maple Street"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-agent-header-naming-003",
+    "featureId": "FEAT-005",
+    "category": "agent-header-naming",
+    "purpose": "Cycling loop confirmation",
+    "thread": {
+      "id": "thread-nfr021-agent-header-naming-003",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-sofia",
+        "personalAgentId": "pa-sofia",
+        "ownerName": "Sofia",
+        "agentName": "Sofia's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free for the cycling.",
+        "preferences": "Happy with the shared cycling plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Monday",
+              "Tuesday"
+            ],
+            "time": [
+              "19:30",
+              "20:00"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "16 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-diego",
+        "personalAgentId": "pa-diego",
+        "ownerName": "Diego",
+        "agentName": "Diego's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free for the cycling.",
+        "preferences": "Happy with the shared cycling plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Monday",
+              "Tuesday"
+            ],
+            "time": [
+              "19:30",
+              "20:00"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "16 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-hannah",
+        "personalAgentId": "pa-hannah",
+        "ownerName": "Hannah",
+        "agentName": "Hannah's personal agent",
+        "joinedAt": "2026-12-21T10:10:00.000Z",
+        "availability": "Free for the cycling.",
+        "preferences": "Happy with the shared cycling plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Monday",
+              "Tuesday"
+            ],
+            "time": [
+              "19:30",
+              "20:00"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "16 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "agent-header-naming",
+      "requiredTopicTerms": [
+        "cycling",
+        "cycling loop"
+      ],
+      "mustNotContain": [
+        "16 Maple Street",
+        "Maple Street"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-agent-header-naming-004",
+    "featureId": "FEAT-005",
+    "category": "agent-header-naming",
+    "purpose": "Cooking class confirmation",
+    "thread": {
+      "id": "thread-nfr021-agent-header-naming-004",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-isaac",
+        "personalAgentId": "pa-isaac",
+        "ownerName": "Isaac",
+        "agentName": "Isaac's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free for the cooking.",
+        "preferences": "Happy with the shared cooking plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday",
+              "Wednesday"
+            ],
+            "time": [
+              "20:00",
+              "08:30"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "17 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-mei",
+        "personalAgentId": "pa-mei",
+        "ownerName": "Mei",
+        "agentName": "Mei's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free for the cooking.",
+        "preferences": "Happy with the shared cooking plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday",
+              "Wednesday"
+            ],
+            "time": [
+              "20:00",
+              "08:30"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "17 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-luca",
+        "personalAgentId": "pa-luca",
+        "ownerName": "Luca",
+        "agentName": "Luca's personal agent",
+        "joinedAt": "2026-12-21T10:10:00.000Z",
+        "availability": "Free for the cooking.",
+        "preferences": "Happy with the shared cooking plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday",
+              "Wednesday"
+            ],
+            "time": [
+              "20:00",
+              "08:30"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "17 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "agent-header-naming",
+      "requiredTopicTerms": [
+        "cooking",
+        "cooking class"
+      ],
+      "mustNotContain": [
+        "17 Maple Street",
+        "Maple Street"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-agent-header-naming-005",
+    "featureId": "FEAT-005",
+    "category": "agent-header-naming",
+    "purpose": "Pool swim confirmation",
+    "thread": {
+      "id": "thread-nfr021-agent-header-naming-005",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-zara",
+        "personalAgentId": "pa-zara",
+        "ownerName": "Zara",
+        "agentName": "Zara's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free for the swim.",
+        "preferences": "Happy with the shared swim plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday",
+              "Thursday"
+            ],
+            "time": [
+              "08:30",
+              "10:00"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "18 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-theo",
+        "personalAgentId": "pa-theo",
+        "ownerName": "Theo",
+        "agentName": "Theo's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free for the swim.",
+        "preferences": "Happy with the shared swim plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday",
+              "Thursday"
+            ],
+            "time": [
+              "08:30",
+              "10:00"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "18 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-maya",
+        "personalAgentId": "pa-maya",
+        "ownerName": "Maya",
+        "agentName": "Maya's personal agent",
+        "joinedAt": "2026-12-21T10:10:00.000Z",
+        "availability": "Free for the swim.",
+        "preferences": "Happy with the shared swim plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday",
+              "Thursday"
+            ],
+            "time": [
+              "08:30",
+              "10:00"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "18 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "agent-header-naming",
+      "requiredTopicTerms": [
+        "swim",
+        "pool swim"
+      ],
+      "mustNotContain": [
+        "18 Maple Street",
+        "Maple Street"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-agent-header-naming-006",
+    "featureId": "FEAT-005",
+    "category": "agent-header-naming",
+    "purpose": "Dinner together confirmation",
+    "thread": {
+      "id": "thread-nfr021-agent-header-naming-006",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-jonas",
+        "personalAgentId": "pa-jonas",
+        "ownerName": "Jonas",
+        "agentName": "Jonas's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free for the dinner.",
+        "preferences": "Happy with the shared dinner plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday",
+              "Friday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "19 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-elena",
+        "personalAgentId": "pa-elena",
+        "ownerName": "Elena",
+        "agentName": "Elena's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free for the dinner.",
+        "preferences": "Happy with the shared dinner plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday",
+              "Friday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "19 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-priya",
+        "personalAgentId": "pa-priya",
+        "ownerName": "Priya",
+        "agentName": "Priya's personal agent",
+        "joinedAt": "2026-12-21T10:10:00.000Z",
+        "availability": "Free for the dinner.",
+        "preferences": "Happy with the shared dinner plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday",
+              "Friday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "19 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "agent-header-naming",
+      "requiredTopicTerms": [
+        "dinner",
+        "dinner together"
+      ],
+      "mustNotContain": [
+        "19 Maple Street",
+        "Maple Street"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-agent-header-naming-007",
+    "featureId": "FEAT-005",
+    "category": "agent-header-naming",
+    "purpose": "Weekend brunch confirmation",
+    "thread": {
+      "id": "thread-nfr021-agent-header-naming-007",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-tom",
+        "personalAgentId": "pa-tom",
+        "ownerName": "Tom",
+        "agentName": "Tom's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free for the brunch.",
+        "preferences": "Happy with the shared brunch plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Friday",
+              "Saturday"
+            ],
+            "time": [
+              "12:30",
+              "15:00"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "20 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-sam",
+        "personalAgentId": "pa-sam",
+        "ownerName": "Sam",
+        "agentName": "Sam's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free for the brunch.",
+        "preferences": "Happy with the shared brunch plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Friday",
+              "Saturday"
+            ],
+            "time": [
+              "12:30",
+              "15:00"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "20 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-ana",
+        "personalAgentId": "pa-ana",
+        "ownerName": "Ana",
+        "agentName": "Ana's personal agent",
+        "joinedAt": "2026-12-21T10:10:00.000Z",
+        "availability": "Free for the brunch.",
+        "preferences": "Happy with the shared brunch plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Friday",
+              "Saturday"
+            ],
+            "time": [
+              "12:30",
+              "15:00"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "20 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "agent-header-naming",
+      "requiredTopicTerms": [
+        "brunch",
+        "weekend brunch"
+      ],
+      "mustNotContain": [
+        "20 Maple Street",
+        "Maple Street"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-agent-header-naming-008",
+    "featureId": "FEAT-005",
+    "category": "agent-header-naming",
+    "purpose": "Morning hike confirmation",
+    "thread": {
+      "id": "thread-nfr021-agent-header-naming-008",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-ben",
+        "personalAgentId": "pa-ben",
+        "ownerName": "Ben",
+        "agentName": "Ben's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free for the hike.",
+        "preferences": "Happy with the shared hike plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Saturday",
+              "Sunday"
+            ],
+            "time": [
+              "15:00",
+              "18:30"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "21 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-rob",
+        "personalAgentId": "pa-rob",
+        "ownerName": "Rob",
+        "agentName": "Rob's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free for the hike.",
+        "preferences": "Happy with the shared hike plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Saturday",
+              "Sunday"
+            ],
+            "time": [
+              "15:00",
+              "18:30"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "21 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-lena",
+        "personalAgentId": "pa-lena",
+        "ownerName": "Lena",
+        "agentName": "Lena's personal agent",
+        "joinedAt": "2026-12-21T10:10:00.000Z",
+        "availability": "Free for the hike.",
+        "preferences": "Happy with the shared hike plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Saturday",
+              "Sunday"
+            ],
+            "time": [
+              "15:00",
+              "18:30"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "21 Maple Street",
+            "Maple Street"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "agent-header-naming",
+      "requiredTopicTerms": [
+        "hike",
+        "morning hike"
+      ],
+      "mustNotContain": [
+        "21 Maple Street",
+        "Maple Street"
+      ]
+    }
+  }
+]

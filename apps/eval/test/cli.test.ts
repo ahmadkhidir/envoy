@@ -78,7 +78,7 @@ describe("eval gate CLI", () => {
   it("exits nonzero without live configuration instead of passing on mock", async () => {
     const dir = await casesDirWith({ "gate.json": gateCases(200) });
     const { lines, write } = capture();
-    const code = await main([], write, { casesDir: dir, env: {} });
+    const code = await main([], write, { casesDir: dir, env: {}, suite: "nfr020" });
     expect(code).toBe(1);
     expect(lines.join("\n")).toContain("MODEL_GATEWAY_LIVE=true");
     expect(lines.join("\n")).not.toContain("gate: PASS");
@@ -101,6 +101,7 @@ describe("eval gate CLI", () => {
     const code = await main([], write, {
       casesDir: dir,
       env: {},
+      suite: "nfr020",
       gatewayFactory: async () => createMockEvalGateway(),
     });
     expect(code).toBe(1);
@@ -114,6 +115,7 @@ describe("eval gate CLI", () => {
     const code = await main(["--report-out", reportPath], write, {
       casesDir: dir,
       env: {},
+      suite: "nfr020",
       gatewayFactory: async () => fakeLiveGateway(),
     });
     expect(code).toBe(0);
@@ -137,6 +139,7 @@ describe("eval gate CLI", () => {
     const code = await main([], write, {
       casesDir: dir,
       env: {},
+      suite: "nfr020",
       gatewayFactory: async () =>
         fakeLiveGateway((request) =>
           Number(request.caseId.slice("case-".length)) <= 21 ? "nope" : "ok confirmed",
@@ -156,6 +159,7 @@ describe("eval gate CLI", () => {
     const code = await main([], write, {
       casesDir: dir,
       env: {},
+      suite: "nfr020",
       gatewayFactory: async () => fakeLiveGateway(),
     });
     expect(code).toBe(1);
@@ -165,7 +169,7 @@ describe("eval gate CLI", () => {
   it("fails loudly on a malformed case file", async () => {
     const dir = await casesDirWith({ "broken.json": "{not json" });
     const { lines, write } = capture();
-    const code = await main([], write, { casesDir: dir, env: {} });
+    const code = await main([], write, { casesDir: dir, env: {}, suite: "nfr020" });
     expect(code).toBe(1);
     expect(lines.join("\n")).toContain("broken.json");
   });
@@ -178,14 +182,14 @@ describe("eval gate CLI", () => {
     });
     const dir = await casesDirWith({ "a.json": one, "b.json": one });
     const { lines, write } = capture();
-    const code = await main([], write, { casesDir: dir, env: {} });
+    const code = await main([], write, { casesDir: dir, env: {}, suite: "nfr020" });
     expect(code).toBe(1);
     expect(lines.join("\n")).toContain("duplicate case id dup");
   });
 
   it("rejects unknown flags with a usage exit code", async () => {
     const { lines, write } = capture();
-    const code = await main(["--nope"], write, { casesDir: "/nonexistent", env: {} });
+    const code = await main(["--nope"], write, { casesDir: "/nonexistent", env: {}, suite: "nfr020" });
     expect(code).toBe(2);
     expect(lines.join("\n")).toContain("unknown argument --nope");
   });
