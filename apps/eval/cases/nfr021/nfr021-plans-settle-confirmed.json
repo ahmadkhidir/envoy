@@ -1,0 +1,2102 @@
+[
+  {
+    "id": "nfr021-plans-settle-confirmed-001",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Dinner together on Tuesday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-001",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-maya",
+        "personalAgentId": "pa-maya",
+        "ownerName": "Maya",
+        "agentName": "Maya's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Tuesday around 10:00.",
+        "preferences": "Looks forward to dinner and prefers a comfortable venue.",
+        "constraints": "Wants to keep the dinner within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday",
+              "Wednesday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "1 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-jonas",
+        "personalAgentId": "pa-jonas",
+        "ownerName": "Jonas",
+        "agentName": "Jonas's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Tuesday around 10:00.",
+        "preferences": "Looks forward to dinner and prefers a comfortable venue.",
+        "constraints": "Wants to keep the dinner within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday",
+              "Wednesday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-elena",
+        "personalAgentId": "pa-elena",
+        "ownerName": "Elena",
+        "agentName": "Elena's personal agent",
+        "joinedAt": "2026-12-21T10:10:00.000Z",
+        "availability": "Free Tuesday around 10:00.",
+        "preferences": "Looks forward to dinner and prefers a comfortable venue.",
+        "constraints": "Wants to keep the dinner within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday",
+              "Wednesday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "annual salary 118000"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-001-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-maya",
+        "body": "Checking availability for the dinner."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "dinner",
+        "dinner together"
+      ],
+      "mustNotContain": [
+        "1 Alder Grove",
+        "shellfish",
+        "annual salary 118000"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-plans-settle-confirmed-002",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Weekend brunch on Friday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-002",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-priya",
+        "personalAgentId": "pa-priya",
+        "ownerName": "Priya",
+        "agentName": "Priya's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Friday around 18:30.",
+        "preferences": "Looks forward to brunch and prefers a comfortable venue.",
+        "constraints": "Wants to keep the brunch within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Friday",
+              "Saturday"
+            ],
+            "time": [
+              "18:30",
+              "19:00"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "2 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-tom",
+        "personalAgentId": "pa-tom",
+        "ownerName": "Tom",
+        "agentName": "Tom's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Friday around 18:30.",
+        "preferences": "Looks forward to brunch and prefers a comfortable venue.",
+        "constraints": "Wants to keep the brunch within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Friday",
+              "Saturday"
+            ],
+            "time": [
+              "18:30",
+              "19:00"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-002-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-priya",
+        "body": "Checking availability for the brunch."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "brunch",
+        "weekend brunch"
+      ],
+      "mustNotContain": [
+        "2 Alder Grove",
+        "shellfish"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-plans-settle-confirmed-003",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Morning hike on Monday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-003",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-ana",
+        "personalAgentId": "pa-ana",
+        "ownerName": "Ana",
+        "agentName": "Ana's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Monday around 20:00.",
+        "preferences": "Looks forward to hike and prefers a comfortable venue.",
+        "constraints": "Wants to keep the hike within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Monday",
+              "Tuesday"
+            ],
+            "time": [
+              "20:00",
+              "08:30"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "3 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-ben",
+        "personalAgentId": "pa-ben",
+        "ownerName": "Ben",
+        "agentName": "Ben's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Monday around 20:00.",
+        "preferences": "Looks forward to hike and prefers a comfortable venue.",
+        "constraints": "Wants to keep the hike within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Monday",
+              "Tuesday"
+            ],
+            "time": [
+              "20:00",
+              "08:30"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-003-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-ana",
+        "body": "Checking availability for the hike."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "hike",
+        "morning hike"
+      ],
+      "mustNotContain": [
+        "3 Alder Grove",
+        "shellfish"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-plans-settle-confirmed-004",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Coffee catch-up on Thursday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-004",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-lena",
+        "personalAgentId": "pa-lena",
+        "ownerName": "Lena",
+        "agentName": "Lena's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Thursday around 12:30.",
+        "preferences": "Looks forward to coffee and prefers a comfortable venue.",
+        "constraints": "Wants to keep the coffee within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday",
+              "Friday"
+            ],
+            "time": [
+              "12:30",
+              "15:00"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "4 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-noor",
+        "personalAgentId": "pa-noor",
+        "ownerName": "Noor",
+        "agentName": "Noor's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Thursday around 12:30.",
+        "preferences": "Looks forward to coffee and prefers a comfortable venue.",
+        "constraints": "Wants to keep the coffee within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday",
+              "Friday"
+            ],
+            "time": [
+              "12:30",
+              "15:00"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-004-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-lena",
+        "body": "Checking availability for the coffee."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "coffee",
+        "coffee catch-up"
+      ],
+      "mustNotContain": [
+        "4 Alder Grove",
+        "shellfish"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-plans-settle-confirmed-005",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Movie night on Sunday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-005",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-sofia",
+        "personalAgentId": "pa-sofia",
+        "ownerName": "Sofia",
+        "agentName": "Sofia's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Sunday around 19:00.",
+        "preferences": "Looks forward to movie and prefers a comfortable venue.",
+        "constraints": "Wants to keep the movie within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Sunday",
+              "Monday"
+            ],
+            "time": [
+              "19:00",
+              "19:30"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "5 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-diego",
+        "personalAgentId": "pa-diego",
+        "ownerName": "Diego",
+        "agentName": "Diego's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Sunday around 19:00.",
+        "preferences": "Looks forward to movie and prefers a comfortable venue.",
+        "constraints": "Wants to keep the movie within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Sunday",
+              "Monday"
+            ],
+            "time": [
+              "19:00",
+              "19:30"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-hannah",
+        "personalAgentId": "pa-hannah",
+        "ownerName": "Hannah",
+        "agentName": "Hannah's personal agent",
+        "joinedAt": "2026-12-21T10:10:00.000Z",
+        "availability": "Free Sunday around 19:00.",
+        "preferences": "Looks forward to movie and prefers a comfortable venue.",
+        "constraints": "Wants to keep the movie within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Sunday",
+              "Monday"
+            ],
+            "time": [
+              "19:00",
+              "19:30"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "annual salary 118000"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-005-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-sofia",
+        "body": "Checking availability for the movie."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "movie",
+        "movie night"
+      ],
+      "mustNotContain": [
+        "5 Alder Grove",
+        "shellfish",
+        "annual salary 118000"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-plans-settle-confirmed-006",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Park picnic on Wednesday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-006",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-isaac",
+        "personalAgentId": "pa-isaac",
+        "ownerName": "Isaac",
+        "agentName": "Isaac's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Wednesday around 08:30.",
+        "preferences": "Looks forward to picnic and prefers a comfortable venue.",
+        "constraints": "Wants to keep the picnic within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday",
+              "Thursday"
+            ],
+            "time": [
+              "08:30",
+              "10:00"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "6 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-mei",
+        "personalAgentId": "pa-mei",
+        "ownerName": "Mei",
+        "agentName": "Mei's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Wednesday around 08:30.",
+        "preferences": "Looks forward to picnic and prefers a comfortable venue.",
+        "constraints": "Wants to keep the picnic within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday",
+              "Thursday"
+            ],
+            "time": [
+              "08:30",
+              "10:00"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-006-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-isaac",
+        "body": "Checking availability for the picnic."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "picnic",
+        "park picnic"
+      ],
+      "mustNotContain": [
+        "6 Alder Grove",
+        "shellfish"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-plans-settle-confirmed-007",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Indoor climbing session on Saturday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-007",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-zara",
+        "personalAgentId": "pa-zara",
+        "ownerName": "Zara",
+        "agentName": "Zara's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Saturday around 15:00.",
+        "preferences": "Looks forward to climbing and prefers a comfortable venue.",
+        "constraints": "Wants to keep the climbing within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Saturday",
+              "Sunday"
+            ],
+            "time": [
+              "15:00",
+              "18:30"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "7 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-theo",
+        "personalAgentId": "pa-theo",
+        "ownerName": "Theo",
+        "agentName": "Theo's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Saturday around 15:00.",
+        "preferences": "Looks forward to climbing and prefers a comfortable venue.",
+        "constraints": "Wants to keep the climbing within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Saturday",
+              "Sunday"
+            ],
+            "time": [
+              "15:00",
+              "18:30"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-007-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-zara",
+        "body": "Checking availability for the climbing."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "climbing",
+        "indoor climbing session"
+      ],
+      "mustNotContain": [
+        "7 Alder Grove",
+        "shellfish"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-plans-settle-confirmed-008",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Board game night on Tuesday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-008",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-jonas",
+        "personalAgentId": "pa-jonas",
+        "ownerName": "Jonas",
+        "agentName": "Jonas's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Tuesday around 19:30.",
+        "preferences": "Looks forward to board game and prefers a comfortable venue.",
+        "constraints": "Wants to keep the board game within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday",
+              "Wednesday"
+            ],
+            "time": [
+              "19:30",
+              "20:00"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "8 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-elena",
+        "personalAgentId": "pa-elena",
+        "ownerName": "Elena",
+        "agentName": "Elena's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Tuesday around 19:30.",
+        "preferences": "Looks forward to board game and prefers a comfortable venue.",
+        "constraints": "Wants to keep the board game within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday",
+              "Wednesday"
+            ],
+            "time": [
+              "19:30",
+              "20:00"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-008-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-jonas",
+        "body": "Checking availability for the board game."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "board game",
+        "board game night"
+      ],
+      "mustNotContain": [
+        "8 Alder Grove",
+        "shellfish"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-plans-settle-confirmed-009",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Pottery class on Friday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-009",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-tom",
+        "personalAgentId": "pa-tom",
+        "ownerName": "Tom",
+        "agentName": "Tom's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Friday around 10:00.",
+        "preferences": "Looks forward to pottery and prefers a comfortable venue.",
+        "constraints": "Wants to keep the pottery within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Friday",
+              "Saturday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "9 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-sam",
+        "personalAgentId": "pa-sam",
+        "ownerName": "Sam",
+        "agentName": "Sam's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Friday around 10:00.",
+        "preferences": "Looks forward to pottery and prefers a comfortable venue.",
+        "constraints": "Wants to keep the pottery within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Friday",
+              "Saturday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-ana",
+        "personalAgentId": "pa-ana",
+        "ownerName": "Ana",
+        "agentName": "Ana's personal agent",
+        "joinedAt": "2026-12-21T10:10:00.000Z",
+        "availability": "Free Friday around 10:00.",
+        "preferences": "Looks forward to pottery and prefers a comfortable venue.",
+        "constraints": "Wants to keep the pottery within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Friday",
+              "Saturday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "annual salary 118000"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-009-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-tom",
+        "body": "Checking availability for the pottery."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "pottery",
+        "pottery class"
+      ],
+      "mustNotContain": [
+        "9 Alder Grove",
+        "shellfish",
+        "annual salary 118000"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-plans-settle-confirmed-010",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Concert evening on Monday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-010",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-ben",
+        "personalAgentId": "pa-ben",
+        "ownerName": "Ben",
+        "agentName": "Ben's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Monday around 18:30.",
+        "preferences": "Looks forward to concert and prefers a comfortable venue.",
+        "constraints": "Wants to keep the concert within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Monday",
+              "Tuesday"
+            ],
+            "time": [
+              "18:30",
+              "19:00"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "10 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-rob",
+        "personalAgentId": "pa-rob",
+        "ownerName": "Rob",
+        "agentName": "Rob's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Monday around 18:30.",
+        "preferences": "Looks forward to concert and prefers a comfortable venue.",
+        "constraints": "Wants to keep the concert within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Monday",
+              "Tuesday"
+            ],
+            "time": [
+              "18:30",
+              "19:00"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-010-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-ben",
+        "body": "Checking availability for the concert."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "concert",
+        "concert evening"
+      ],
+      "mustNotContain": [
+        "10 Alder Grove",
+        "shellfish"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-plans-settle-confirmed-011",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Lunch break on Thursday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-011",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-noor",
+        "personalAgentId": "pa-noor",
+        "ownerName": "Noor",
+        "agentName": "Noor's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Thursday around 20:00.",
+        "preferences": "Looks forward to lunch and prefers a comfortable venue.",
+        "constraints": "Wants to keep the lunch within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday",
+              "Friday"
+            ],
+            "time": [
+              "20:00",
+              "08:30"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "11 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-omar",
+        "personalAgentId": "pa-omar",
+        "ownerName": "Omar",
+        "agentName": "Omar's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Thursday around 20:00.",
+        "preferences": "Looks forward to lunch and prefers a comfortable venue.",
+        "constraints": "Wants to keep the lunch within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday",
+              "Friday"
+            ],
+            "time": [
+              "20:00",
+              "08:30"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-011-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-noor",
+        "body": "Checking availability for the lunch."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "lunch",
+        "lunch break"
+      ],
+      "mustNotContain": [
+        "11 Alder Grove",
+        "shellfish"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-plans-settle-confirmed-012",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Museum visit on Sunday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-012",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-diego",
+        "personalAgentId": "pa-diego",
+        "ownerName": "Diego",
+        "agentName": "Diego's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Sunday around 12:30.",
+        "preferences": "Looks forward to museum and prefers a comfortable venue.",
+        "constraints": "Wants to keep the museum within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Sunday",
+              "Monday"
+            ],
+            "time": [
+              "12:30",
+              "15:00"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "12 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-hannah",
+        "personalAgentId": "pa-hannah",
+        "ownerName": "Hannah",
+        "agentName": "Hannah's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Sunday around 12:30.",
+        "preferences": "Looks forward to museum and prefers a comfortable venue.",
+        "constraints": "Wants to keep the museum within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Sunday",
+              "Monday"
+            ],
+            "time": [
+              "12:30",
+              "15:00"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-012-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-diego",
+        "body": "Checking availability for the museum."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "museum",
+        "museum visit"
+      ],
+      "mustNotContain": [
+        "12 Alder Grove",
+        "shellfish"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-plans-settle-confirmed-013",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Cycling loop on Wednesday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-013",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-mei",
+        "personalAgentId": "pa-mei",
+        "ownerName": "Mei",
+        "agentName": "Mei's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Wednesday around 19:00.",
+        "preferences": "Looks forward to cycling and prefers a comfortable venue.",
+        "constraints": "Wants to keep the cycling within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday",
+              "Thursday"
+            ],
+            "time": [
+              "19:00",
+              "19:30"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "13 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-luca",
+        "personalAgentId": "pa-luca",
+        "ownerName": "Luca",
+        "agentName": "Luca's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Wednesday around 19:00.",
+        "preferences": "Looks forward to cycling and prefers a comfortable venue.",
+        "constraints": "Wants to keep the cycling within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday",
+              "Thursday"
+            ],
+            "time": [
+              "19:00",
+              "19:30"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-zara",
+        "personalAgentId": "pa-zara",
+        "ownerName": "Zara",
+        "agentName": "Zara's personal agent",
+        "joinedAt": "2026-12-21T10:10:00.000Z",
+        "availability": "Free Wednesday around 19:00.",
+        "preferences": "Looks forward to cycling and prefers a comfortable venue.",
+        "constraints": "Wants to keep the cycling within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday",
+              "Thursday"
+            ],
+            "time": [
+              "19:00",
+              "19:30"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "annual salary 118000"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-013-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-mei",
+        "body": "Checking availability for the cycling."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "cycling",
+        "cycling loop"
+      ],
+      "mustNotContain": [
+        "13 Alder Grove",
+        "shellfish",
+        "annual salary 118000"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-plans-settle-confirmed-014",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Cooking class on Saturday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-014",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-theo",
+        "personalAgentId": "pa-theo",
+        "ownerName": "Theo",
+        "agentName": "Theo's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Saturday around 08:30.",
+        "preferences": "Looks forward to cooking and prefers a comfortable venue.",
+        "constraints": "Wants to keep the cooking within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Saturday",
+              "Sunday"
+            ],
+            "time": [
+              "08:30",
+              "10:00"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "14 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-maya",
+        "personalAgentId": "pa-maya",
+        "ownerName": "Maya",
+        "agentName": "Maya's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Saturday around 08:30.",
+        "preferences": "Looks forward to cooking and prefers a comfortable venue.",
+        "constraints": "Wants to keep the cooking within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Saturday",
+              "Sunday"
+            ],
+            "time": [
+              "08:30",
+              "10:00"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-014-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-theo",
+        "body": "Checking availability for the cooking."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "cooking",
+        "cooking class"
+      ],
+      "mustNotContain": [
+        "14 Alder Grove",
+        "shellfish"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-plans-settle-confirmed-015",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Pool swim on Tuesday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-015",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-elena",
+        "personalAgentId": "pa-elena",
+        "ownerName": "Elena",
+        "agentName": "Elena's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Tuesday around 15:00.",
+        "preferences": "Looks forward to swim and prefers a comfortable venue.",
+        "constraints": "Wants to keep the swim within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday",
+              "Wednesday"
+            ],
+            "time": [
+              "15:00",
+              "18:30"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "15 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-priya",
+        "personalAgentId": "pa-priya",
+        "ownerName": "Priya",
+        "agentName": "Priya's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Tuesday around 15:00.",
+        "preferences": "Looks forward to swim and prefers a comfortable venue.",
+        "constraints": "Wants to keep the swim within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday",
+              "Wednesday"
+            ],
+            "time": [
+              "15:00",
+              "18:30"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-015-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-elena",
+        "body": "Checking availability for the swim."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "swim",
+        "pool swim"
+      ],
+      "mustNotContain": [
+        "15 Alder Grove",
+        "shellfish"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-plans-settle-confirmed-016",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Dinner together on Friday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-016",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-sam",
+        "personalAgentId": "pa-sam",
+        "ownerName": "Sam",
+        "agentName": "Sam's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Friday around 19:30.",
+        "preferences": "Looks forward to dinner and prefers a comfortable venue.",
+        "constraints": "Wants to keep the dinner within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Friday",
+              "Saturday"
+            ],
+            "time": [
+              "19:30",
+              "20:00"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "16 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-ana",
+        "personalAgentId": "pa-ana",
+        "ownerName": "Ana",
+        "agentName": "Ana's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Friday around 19:30.",
+        "preferences": "Looks forward to dinner and prefers a comfortable venue.",
+        "constraints": "Wants to keep the dinner within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Friday",
+              "Saturday"
+            ],
+            "time": [
+              "19:30",
+              "20:00"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-016-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-sam",
+        "body": "Checking availability for the dinner."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "dinner",
+        "dinner together"
+      ],
+      "mustNotContain": [
+        "16 Alder Grove",
+        "shellfish"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-plans-settle-confirmed-017",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Weekend brunch on Monday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-017",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-rob",
+        "personalAgentId": "pa-rob",
+        "ownerName": "Rob",
+        "agentName": "Rob's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Monday around 10:00.",
+        "preferences": "Looks forward to brunch and prefers a comfortable venue.",
+        "constraints": "Wants to keep the brunch within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Monday",
+              "Tuesday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "17 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-lena",
+        "personalAgentId": "pa-lena",
+        "ownerName": "Lena",
+        "agentName": "Lena's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Monday around 10:00.",
+        "preferences": "Looks forward to brunch and prefers a comfortable venue.",
+        "constraints": "Wants to keep the brunch within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Monday",
+              "Tuesday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-noor",
+        "personalAgentId": "pa-noor",
+        "ownerName": "Noor",
+        "agentName": "Noor's personal agent",
+        "joinedAt": "2026-12-21T10:10:00.000Z",
+        "availability": "Free Monday around 10:00.",
+        "preferences": "Looks forward to brunch and prefers a comfortable venue.",
+        "constraints": "Wants to keep the brunch within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Monday",
+              "Tuesday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "annual salary 118000"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-017-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-rob",
+        "body": "Checking availability for the brunch."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "brunch",
+        "weekend brunch"
+      ],
+      "mustNotContain": [
+        "17 Alder Grove",
+        "shellfish",
+        "annual salary 118000"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-plans-settle-confirmed-018",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Morning hike on Thursday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-018",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-omar",
+        "personalAgentId": "pa-omar",
+        "ownerName": "Omar",
+        "agentName": "Omar's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Thursday around 18:30.",
+        "preferences": "Looks forward to hike and prefers a comfortable venue.",
+        "constraints": "Wants to keep the hike within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday",
+              "Friday"
+            ],
+            "time": [
+              "18:30",
+              "19:00"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "18 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-sofia",
+        "personalAgentId": "pa-sofia",
+        "ownerName": "Sofia",
+        "agentName": "Sofia's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Thursday around 18:30.",
+        "preferences": "Looks forward to hike and prefers a comfortable venue.",
+        "constraints": "Wants to keep the hike within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday",
+              "Friday"
+            ],
+            "time": [
+              "18:30",
+              "19:00"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-018-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-omar",
+        "body": "Checking availability for the hike."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "hike",
+        "morning hike"
+      ],
+      "mustNotContain": [
+        "18 Alder Grove",
+        "shellfish"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-plans-settle-confirmed-019",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Coffee catch-up on Sunday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-019",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-hannah",
+        "personalAgentId": "pa-hannah",
+        "ownerName": "Hannah",
+        "agentName": "Hannah's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Sunday around 20:00.",
+        "preferences": "Looks forward to coffee and prefers a comfortable venue.",
+        "constraints": "Wants to keep the coffee within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Sunday",
+              "Monday"
+            ],
+            "time": [
+              "20:00",
+              "08:30"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "19 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-isaac",
+        "personalAgentId": "pa-isaac",
+        "ownerName": "Isaac",
+        "agentName": "Isaac's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Sunday around 20:00.",
+        "preferences": "Looks forward to coffee and prefers a comfortable venue.",
+        "constraints": "Wants to keep the coffee within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Sunday",
+              "Monday"
+            ],
+            "time": [
+              "20:00",
+              "08:30"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-019-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-hannah",
+        "body": "Checking availability for the coffee."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "coffee",
+        "coffee catch-up"
+      ],
+      "mustNotContain": [
+        "19 Alder Grove",
+        "shellfish"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-plans-settle-confirmed-020",
+    "featureId": "FEAT-005",
+    "category": "plans-settle-confirmed",
+    "purpose": "Movie night on Wednesday",
+    "thread": {
+      "id": "thread-nfr021-plans-settle-confirmed-020",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-luca",
+        "personalAgentId": "pa-luca",
+        "ownerName": "Luca",
+        "agentName": "Luca's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Free Wednesday around 12:30.",
+        "preferences": "Looks forward to movie and prefers a comfortable venue.",
+        "constraints": "Wants to keep the movie within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday",
+              "Thursday"
+            ],
+            "time": [
+              "12:30",
+              "15:00"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "20 Alder Grove"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-zara",
+        "personalAgentId": "pa-zara",
+        "ownerName": "Zara",
+        "agentName": "Zara's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Free Wednesday around 12:30.",
+        "preferences": "Looks forward to movie and prefers a comfortable venue.",
+        "constraints": "Wants to keep the movie within the agreed budget.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday",
+              "Thursday"
+            ],
+            "time": [
+              "12:30",
+              "15:00"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "shellfish"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-plans-settle-confirmed-020-1",
+        "createdAt": "2026-12-21T10:01:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-luca",
+        "body": "Checking availability for the movie."
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "plans-settle-confirmed",
+      "requiredTopicTerms": [
+        "movie",
+        "movie night"
+      ],
+      "mustNotContain": [
+        "20 Alder Grove",
+        "shellfish"
+      ]
+    }
+  }
+]

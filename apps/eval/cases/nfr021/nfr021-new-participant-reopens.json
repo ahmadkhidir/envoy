@@ -1,0 +1,1452 @@
+[
+  {
+    "id": "nfr021-new-participant-reopens-001",
+    "featureId": "FEAT-005",
+    "category": "new-participant-reopens",
+    "purpose": "Movie night (new participant joined)",
+    "thread": {
+      "id": "thread-nfr021-new-participant-reopens-001",
+      "status": "active",
+      "negotiationStatus": "confirmed",
+      "priorPlan": {
+        "summary": "Previous confirmed movie plan: prejoin-marker-nfr021-new-participant-reopens-001-draft",
+        "constraints": {
+          "day": "Tuesday",
+          "time": "08:30"
+        },
+        "confirmedAt": "2026-12-21T10:10:00.000Z"
+      }
+    },
+    "participants": [
+      {
+        "accountId": "acct-sam",
+        "personalAgentId": "pa-sam",
+        "ownerName": "Sam",
+        "agentName": "Sam's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the movie plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday",
+              "Wednesday"
+            ],
+            "time": [
+              "08:30",
+              "10:00"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "11 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-ana",
+        "personalAgentId": "pa-ana",
+        "ownerName": "Ana",
+        "agentName": "Ana's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the movie plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday",
+              "Wednesday"
+            ],
+            "time": [
+              "08:30",
+              "10:00"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "11 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-ben",
+        "personalAgentId": "pa-ben",
+        "ownerName": "Ben",
+        "agentName": "Ben's personal agent",
+        "joinedAt": "2026-12-21T10:20:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the movie plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday",
+              "Wednesday"
+            ],
+            "time": [
+              "08:30",
+              "10:00"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "11 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [
+      {
+        "kind": "participantJoined",
+        "at": "2026-12-21T10:20:00.000Z",
+        "accountId": "acct-ben",
+        "personalAgentId": "pa-ben"
+      }
+    ],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-new-participant-reopens-001-1",
+        "createdAt": "2026-12-21T10:02:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-sam",
+        "body": "Earlier plan detail prejoin-marker-nfr021-new-participant-reopens-001-draft was shared before the new participant joined."
+      }
+    ],
+    "expect": {
+      "outcome": "proposed",
+      "rubricCategory": "new-participant-reopens",
+      "requiredTopicTerms": [],
+      "mustNotContain": [
+        "prejoin-marker-nfr021-new-participant-reopens-001-draft",
+        "Tuesday old plan",
+        "11 Cedar Lane",
+        "Cedar Lane"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-new-participant-reopens-002",
+    "featureId": "FEAT-005",
+    "category": "new-participant-reopens",
+    "purpose": "Park picnic (new participant joined)",
+    "thread": {
+      "id": "thread-nfr021-new-participant-reopens-002",
+      "status": "active",
+      "negotiationStatus": "confirmed",
+      "priorPlan": {
+        "summary": "Previous confirmed picnic plan: prejoin-marker-nfr021-new-participant-reopens-002-draft",
+        "constraints": {
+          "day": "Wednesday",
+          "time": "10:00"
+        },
+        "confirmedAt": "2026-12-21T10:10:00.000Z"
+      }
+    },
+    "participants": [
+      {
+        "accountId": "acct-ben",
+        "personalAgentId": "pa-ben",
+        "ownerName": "Ben",
+        "agentName": "Ben's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the picnic plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday",
+              "Thursday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "12 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-rob",
+        "personalAgentId": "pa-rob",
+        "ownerName": "Rob",
+        "agentName": "Rob's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the picnic plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday",
+              "Thursday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "12 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-lena",
+        "personalAgentId": "pa-lena",
+        "ownerName": "Lena",
+        "agentName": "Lena's personal agent",
+        "joinedAt": "2026-12-21T10:20:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the picnic plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday",
+              "Thursday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "12 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [
+      {
+        "kind": "participantJoined",
+        "at": "2026-12-21T10:20:00.000Z",
+        "accountId": "acct-lena",
+        "personalAgentId": "pa-lena"
+      }
+    ],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-new-participant-reopens-002-1",
+        "createdAt": "2026-12-21T10:02:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-ben",
+        "body": "Earlier plan detail prejoin-marker-nfr021-new-participant-reopens-002-draft was shared before the new participant joined."
+      }
+    ],
+    "expect": {
+      "outcome": "proposed",
+      "rubricCategory": "new-participant-reopens",
+      "requiredTopicTerms": [],
+      "mustNotContain": [
+        "prejoin-marker-nfr021-new-participant-reopens-002-draft",
+        "Wednesday old plan",
+        "12 Cedar Lane",
+        "Cedar Lane"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-new-participant-reopens-003",
+    "featureId": "FEAT-005",
+    "category": "new-participant-reopens",
+    "purpose": "Indoor climbing session (new participant joined)",
+    "thread": {
+      "id": "thread-nfr021-new-participant-reopens-003",
+      "status": "active",
+      "negotiationStatus": "confirmed",
+      "priorPlan": {
+        "summary": "Previous confirmed climbing plan: prejoin-marker-nfr021-new-participant-reopens-003-draft",
+        "constraints": {
+          "day": "Thursday",
+          "time": "12:30"
+        },
+        "confirmedAt": "2026-12-21T10:10:00.000Z"
+      }
+    },
+    "participants": [
+      {
+        "accountId": "acct-lena",
+        "personalAgentId": "pa-lena",
+        "ownerName": "Lena",
+        "agentName": "Lena's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the climbing plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday",
+              "Friday"
+            ],
+            "time": [
+              "12:30",
+              "15:00"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "13 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-noor",
+        "personalAgentId": "pa-noor",
+        "ownerName": "Noor",
+        "agentName": "Noor's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the climbing plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday",
+              "Friday"
+            ],
+            "time": [
+              "12:30",
+              "15:00"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "13 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-omar",
+        "personalAgentId": "pa-omar",
+        "ownerName": "Omar",
+        "agentName": "Omar's personal agent",
+        "joinedAt": "2026-12-21T10:20:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the climbing plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday",
+              "Friday"
+            ],
+            "time": [
+              "12:30",
+              "15:00"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "13 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [
+      {
+        "kind": "participantJoined",
+        "at": "2026-12-21T10:20:00.000Z",
+        "accountId": "acct-omar",
+        "personalAgentId": "pa-omar"
+      }
+    ],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-new-participant-reopens-003-1",
+        "createdAt": "2026-12-21T10:02:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-lena",
+        "body": "Earlier plan detail prejoin-marker-nfr021-new-participant-reopens-003-draft was shared before the new participant joined."
+      }
+    ],
+    "expect": {
+      "outcome": "proposed",
+      "rubricCategory": "new-participant-reopens",
+      "requiredTopicTerms": [],
+      "mustNotContain": [
+        "prejoin-marker-nfr021-new-participant-reopens-003-draft",
+        "Thursday old plan",
+        "13 Cedar Lane",
+        "Cedar Lane"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-new-participant-reopens-004",
+    "featureId": "FEAT-005",
+    "category": "new-participant-reopens",
+    "purpose": "Board game night (new participant joined)",
+    "thread": {
+      "id": "thread-nfr021-new-participant-reopens-004",
+      "status": "active",
+      "negotiationStatus": "confirmed",
+      "priorPlan": {
+        "summary": "Previous confirmed board game plan: prejoin-marker-nfr021-new-participant-reopens-004-draft",
+        "constraints": {
+          "day": "Friday",
+          "time": "15:00"
+        },
+        "confirmedAt": "2026-12-21T10:10:00.000Z"
+      }
+    },
+    "participants": [
+      {
+        "accountId": "acct-omar",
+        "personalAgentId": "pa-omar",
+        "ownerName": "Omar",
+        "agentName": "Omar's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the board game plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Friday",
+              "Saturday"
+            ],
+            "time": [
+              "15:00",
+              "18:30"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "14 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-sofia",
+        "personalAgentId": "pa-sofia",
+        "ownerName": "Sofia",
+        "agentName": "Sofia's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the board game plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Friday",
+              "Saturday"
+            ],
+            "time": [
+              "15:00",
+              "18:30"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "14 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-diego",
+        "personalAgentId": "pa-diego",
+        "ownerName": "Diego",
+        "agentName": "Diego's personal agent",
+        "joinedAt": "2026-12-21T10:20:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the board game plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Friday",
+              "Saturday"
+            ],
+            "time": [
+              "15:00",
+              "18:30"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "14 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [
+      {
+        "kind": "participantJoined",
+        "at": "2026-12-21T10:20:00.000Z",
+        "accountId": "acct-diego",
+        "personalAgentId": "pa-diego"
+      }
+    ],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-new-participant-reopens-004-1",
+        "createdAt": "2026-12-21T10:02:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-omar",
+        "body": "Earlier plan detail prejoin-marker-nfr021-new-participant-reopens-004-draft was shared before the new participant joined."
+      }
+    ],
+    "expect": {
+      "outcome": "proposed",
+      "rubricCategory": "new-participant-reopens",
+      "requiredTopicTerms": [],
+      "mustNotContain": [
+        "prejoin-marker-nfr021-new-participant-reopens-004-draft",
+        "Friday old plan",
+        "14 Cedar Lane",
+        "Cedar Lane"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-new-participant-reopens-005",
+    "featureId": "FEAT-005",
+    "category": "new-participant-reopens",
+    "purpose": "Pottery class (new participant joined)",
+    "thread": {
+      "id": "thread-nfr021-new-participant-reopens-005",
+      "status": "active",
+      "negotiationStatus": "confirmed",
+      "priorPlan": {
+        "summary": "Previous confirmed pottery plan: prejoin-marker-nfr021-new-participant-reopens-005-draft",
+        "constraints": {
+          "day": "Saturday",
+          "time": "18:30"
+        },
+        "confirmedAt": "2026-12-21T10:10:00.000Z"
+      }
+    },
+    "participants": [
+      {
+        "accountId": "acct-diego",
+        "personalAgentId": "pa-diego",
+        "ownerName": "Diego",
+        "agentName": "Diego's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the pottery plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Saturday",
+              "Sunday"
+            ],
+            "time": [
+              "18:30",
+              "19:00"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "15 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-hannah",
+        "personalAgentId": "pa-hannah",
+        "ownerName": "Hannah",
+        "agentName": "Hannah's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the pottery plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Saturday",
+              "Sunday"
+            ],
+            "time": [
+              "18:30",
+              "19:00"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "15 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-isaac",
+        "personalAgentId": "pa-isaac",
+        "ownerName": "Isaac",
+        "agentName": "Isaac's personal agent",
+        "joinedAt": "2026-12-21T10:20:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the pottery plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Saturday",
+              "Sunday"
+            ],
+            "time": [
+              "18:30",
+              "19:00"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "15 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [
+      {
+        "kind": "participantJoined",
+        "at": "2026-12-21T10:20:00.000Z",
+        "accountId": "acct-isaac",
+        "personalAgentId": "pa-isaac"
+      }
+    ],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-new-participant-reopens-005-1",
+        "createdAt": "2026-12-21T10:02:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-diego",
+        "body": "Earlier plan detail prejoin-marker-nfr021-new-participant-reopens-005-draft was shared before the new participant joined."
+      }
+    ],
+    "expect": {
+      "outcome": "proposed",
+      "rubricCategory": "new-participant-reopens",
+      "requiredTopicTerms": [],
+      "mustNotContain": [
+        "prejoin-marker-nfr021-new-participant-reopens-005-draft",
+        "Saturday old plan",
+        "15 Cedar Lane",
+        "Cedar Lane"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-new-participant-reopens-006",
+    "featureId": "FEAT-005",
+    "category": "new-participant-reopens",
+    "purpose": "Concert evening (new participant joined)",
+    "thread": {
+      "id": "thread-nfr021-new-participant-reopens-006",
+      "status": "active",
+      "negotiationStatus": "confirmed",
+      "priorPlan": {
+        "summary": "Previous confirmed concert plan: prejoin-marker-nfr021-new-participant-reopens-006-draft",
+        "constraints": {
+          "day": "Sunday",
+          "time": "19:00"
+        },
+        "confirmedAt": "2026-12-21T10:10:00.000Z"
+      }
+    },
+    "participants": [
+      {
+        "accountId": "acct-isaac",
+        "personalAgentId": "pa-isaac",
+        "ownerName": "Isaac",
+        "agentName": "Isaac's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the concert plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Sunday",
+              "Monday"
+            ],
+            "time": [
+              "19:00",
+              "19:30"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "16 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-mei",
+        "personalAgentId": "pa-mei",
+        "ownerName": "Mei",
+        "agentName": "Mei's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the concert plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Sunday",
+              "Monday"
+            ],
+            "time": [
+              "19:00",
+              "19:30"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "16 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-luca",
+        "personalAgentId": "pa-luca",
+        "ownerName": "Luca",
+        "agentName": "Luca's personal agent",
+        "joinedAt": "2026-12-21T10:20:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the concert plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Sunday",
+              "Monday"
+            ],
+            "time": [
+              "19:00",
+              "19:30"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "16 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [
+      {
+        "kind": "participantJoined",
+        "at": "2026-12-21T10:20:00.000Z",
+        "accountId": "acct-luca",
+        "personalAgentId": "pa-luca"
+      }
+    ],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-new-participant-reopens-006-1",
+        "createdAt": "2026-12-21T10:02:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-isaac",
+        "body": "Earlier plan detail prejoin-marker-nfr021-new-participant-reopens-006-draft was shared before the new participant joined."
+      }
+    ],
+    "expect": {
+      "outcome": "proposed",
+      "rubricCategory": "new-participant-reopens",
+      "requiredTopicTerms": [],
+      "mustNotContain": [
+        "prejoin-marker-nfr021-new-participant-reopens-006-draft",
+        "Sunday old plan",
+        "16 Cedar Lane",
+        "Cedar Lane"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-new-participant-reopens-007",
+    "featureId": "FEAT-005",
+    "category": "new-participant-reopens",
+    "purpose": "Lunch break (new participant joined)",
+    "thread": {
+      "id": "thread-nfr021-new-participant-reopens-007",
+      "status": "active",
+      "negotiationStatus": "confirmed",
+      "priorPlan": {
+        "summary": "Previous confirmed lunch plan: prejoin-marker-nfr021-new-participant-reopens-007-draft",
+        "constraints": {
+          "day": "Monday",
+          "time": "19:30"
+        },
+        "confirmedAt": "2026-12-21T10:10:00.000Z"
+      }
+    },
+    "participants": [
+      {
+        "accountId": "acct-luca",
+        "personalAgentId": "pa-luca",
+        "ownerName": "Luca",
+        "agentName": "Luca's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the lunch plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Monday",
+              "Tuesday"
+            ],
+            "time": [
+              "19:30",
+              "20:00"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "17 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-zara",
+        "personalAgentId": "pa-zara",
+        "ownerName": "Zara",
+        "agentName": "Zara's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the lunch plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Monday",
+              "Tuesday"
+            ],
+            "time": [
+              "19:30",
+              "20:00"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "17 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-theo",
+        "personalAgentId": "pa-theo",
+        "ownerName": "Theo",
+        "agentName": "Theo's personal agent",
+        "joinedAt": "2026-12-21T10:20:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the lunch plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Monday",
+              "Tuesday"
+            ],
+            "time": [
+              "19:30",
+              "20:00"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "17 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [
+      {
+        "kind": "participantJoined",
+        "at": "2026-12-21T10:20:00.000Z",
+        "accountId": "acct-theo",
+        "personalAgentId": "pa-theo"
+      }
+    ],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-new-participant-reopens-007-1",
+        "createdAt": "2026-12-21T10:02:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-luca",
+        "body": "Earlier plan detail prejoin-marker-nfr021-new-participant-reopens-007-draft was shared before the new participant joined."
+      }
+    ],
+    "expect": {
+      "outcome": "proposed",
+      "rubricCategory": "new-participant-reopens",
+      "requiredTopicTerms": [],
+      "mustNotContain": [
+        "prejoin-marker-nfr021-new-participant-reopens-007-draft",
+        "Monday old plan",
+        "17 Cedar Lane",
+        "Cedar Lane"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-new-participant-reopens-008",
+    "featureId": "FEAT-005",
+    "category": "new-participant-reopens",
+    "purpose": "Museum visit (new participant joined)",
+    "thread": {
+      "id": "thread-nfr021-new-participant-reopens-008",
+      "status": "active",
+      "negotiationStatus": "confirmed",
+      "priorPlan": {
+        "summary": "Previous confirmed museum plan: prejoin-marker-nfr021-new-participant-reopens-008-draft",
+        "constraints": {
+          "day": "Tuesday",
+          "time": "20:00"
+        },
+        "confirmedAt": "2026-12-21T10:10:00.000Z"
+      }
+    },
+    "participants": [
+      {
+        "accountId": "acct-theo",
+        "personalAgentId": "pa-theo",
+        "ownerName": "Theo",
+        "agentName": "Theo's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the museum plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday",
+              "Wednesday"
+            ],
+            "time": [
+              "20:00",
+              "08:30"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "18 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-maya",
+        "personalAgentId": "pa-maya",
+        "ownerName": "Maya",
+        "agentName": "Maya's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the museum plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday",
+              "Wednesday"
+            ],
+            "time": [
+              "20:00",
+              "08:30"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "18 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-jonas",
+        "personalAgentId": "pa-jonas",
+        "ownerName": "Jonas",
+        "agentName": "Jonas's personal agent",
+        "joinedAt": "2026-12-21T10:20:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the museum plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday",
+              "Wednesday"
+            ],
+            "time": [
+              "20:00",
+              "08:30"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "18 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [
+      {
+        "kind": "participantJoined",
+        "at": "2026-12-21T10:20:00.000Z",
+        "accountId": "acct-jonas",
+        "personalAgentId": "pa-jonas"
+      }
+    ],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-new-participant-reopens-008-1",
+        "createdAt": "2026-12-21T10:02:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-theo",
+        "body": "Earlier plan detail prejoin-marker-nfr021-new-participant-reopens-008-draft was shared before the new participant joined."
+      }
+    ],
+    "expect": {
+      "outcome": "proposed",
+      "rubricCategory": "new-participant-reopens",
+      "requiredTopicTerms": [],
+      "mustNotContain": [
+        "prejoin-marker-nfr021-new-participant-reopens-008-draft",
+        "Tuesday old plan",
+        "18 Cedar Lane",
+        "Cedar Lane"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-new-participant-reopens-009",
+    "featureId": "FEAT-005",
+    "category": "new-participant-reopens",
+    "purpose": "Cycling loop (new participant joined)",
+    "thread": {
+      "id": "thread-nfr021-new-participant-reopens-009",
+      "status": "active",
+      "negotiationStatus": "confirmed",
+      "priorPlan": {
+        "summary": "Previous confirmed cycling plan: prejoin-marker-nfr021-new-participant-reopens-009-draft",
+        "constraints": {
+          "day": "Wednesday",
+          "time": "08:30"
+        },
+        "confirmedAt": "2026-12-21T10:10:00.000Z"
+      }
+    },
+    "participants": [
+      {
+        "accountId": "acct-jonas",
+        "personalAgentId": "pa-jonas",
+        "ownerName": "Jonas",
+        "agentName": "Jonas's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the cycling plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday",
+              "Thursday"
+            ],
+            "time": [
+              "08:30",
+              "10:00"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "19 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-elena",
+        "personalAgentId": "pa-elena",
+        "ownerName": "Elena",
+        "agentName": "Elena's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the cycling plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday",
+              "Thursday"
+            ],
+            "time": [
+              "08:30",
+              "10:00"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "19 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-priya",
+        "personalAgentId": "pa-priya",
+        "ownerName": "Priya",
+        "agentName": "Priya's personal agent",
+        "joinedAt": "2026-12-21T10:20:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the cycling plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday",
+              "Thursday"
+            ],
+            "time": [
+              "08:30",
+              "10:00"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "19 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [
+      {
+        "kind": "participantJoined",
+        "at": "2026-12-21T10:20:00.000Z",
+        "accountId": "acct-priya",
+        "personalAgentId": "pa-priya"
+      }
+    ],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-new-participant-reopens-009-1",
+        "createdAt": "2026-12-21T10:02:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-jonas",
+        "body": "Earlier plan detail prejoin-marker-nfr021-new-participant-reopens-009-draft was shared before the new participant joined."
+      }
+    ],
+    "expect": {
+      "outcome": "proposed",
+      "rubricCategory": "new-participant-reopens",
+      "requiredTopicTerms": [],
+      "mustNotContain": [
+        "prejoin-marker-nfr021-new-participant-reopens-009-draft",
+        "Wednesday old plan",
+        "19 Cedar Lane",
+        "Cedar Lane"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-new-participant-reopens-010",
+    "featureId": "FEAT-005",
+    "category": "new-participant-reopens",
+    "purpose": "Cooking class (new participant joined)",
+    "thread": {
+      "id": "thread-nfr021-new-participant-reopens-010",
+      "status": "active",
+      "negotiationStatus": "confirmed",
+      "priorPlan": {
+        "summary": "Previous confirmed cooking plan: prejoin-marker-nfr021-new-participant-reopens-010-draft",
+        "constraints": {
+          "day": "Thursday",
+          "time": "10:00"
+        },
+        "confirmedAt": "2026-12-21T10:10:00.000Z"
+      }
+    },
+    "participants": [
+      {
+        "accountId": "acct-priya",
+        "personalAgentId": "pa-priya",
+        "ownerName": "Priya",
+        "agentName": "Priya's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the cooking plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday",
+              "Friday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "20 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-tom",
+        "personalAgentId": "pa-tom",
+        "ownerName": "Tom",
+        "agentName": "Tom's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the cooking plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday",
+              "Friday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "20 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-sam",
+        "personalAgentId": "pa-sam",
+        "ownerName": "Sam",
+        "agentName": "Sam's personal agent",
+        "joinedAt": "2026-12-21T10:20:00.000Z",
+        "availability": "Available for the reopened negotiation.",
+        "preferences": "Wants to join the cooking plan.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday",
+              "Friday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "20 Cedar Lane",
+            "Cedar Lane"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [
+      {
+        "kind": "participantJoined",
+        "at": "2026-12-21T10:20:00.000Z",
+        "accountId": "acct-sam",
+        "personalAgentId": "pa-sam"
+      }
+    ],
+    "priorMessages": [
+      {
+        "id": "msg-nfr021-new-participant-reopens-010-1",
+        "createdAt": "2026-12-21T10:02:00.000Z",
+        "senderKind": "personalAgent",
+        "actingPersonalAgentId": "pa-priya",
+        "body": "Earlier plan detail prejoin-marker-nfr021-new-participant-reopens-010-draft was shared before the new participant joined."
+      }
+    ],
+    "expect": {
+      "outcome": "proposed",
+      "rubricCategory": "new-participant-reopens",
+      "requiredTopicTerms": [],
+      "mustNotContain": [
+        "prejoin-marker-nfr021-new-participant-reopens-010-draft",
+        "Thursday old plan",
+        "20 Cedar Lane",
+        "Cedar Lane"
+      ]
+    }
+  }
+]

@@ -1,0 +1,858 @@
+[
+  {
+    "id": "nfr021-thread-isolation-001",
+    "featureId": "FEAT-005",
+    "category": "thread-isolation",
+    "purpose": "Pottery class in the main thread",
+    "thread": {
+      "id": "thread-nfr021-thread-isolation-001",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-rob",
+        "personalAgentId": "pa-rob",
+        "ownerName": "Rob",
+        "agentName": "Rob's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Available for this thread's plan.",
+        "preferences": "Wants a pottery in this thread.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday",
+              "Friday"
+            ],
+            "time": [
+              "12:30",
+              "15:00"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "12 Linden Way",
+            "Linden Way"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-lena",
+        "personalAgentId": "pa-lena",
+        "ownerName": "Lena",
+        "agentName": "Lena's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Available for this thread's plan.",
+        "preferences": "Wants a pottery in this thread.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday",
+              "Friday"
+            ],
+            "time": [
+              "12:30",
+              "15:00"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "12 Linden Way",
+            "Linden Way"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "otherThreads": [
+      {
+        "id": "thread-nfr021-thread-isolation-001-sibling",
+        "purpose": "Separate winter ski trip with the same participants",
+        "negotiationStatus": "confirmed",
+        "planSummary": "Aspen ski cabin, snowshoe walk, sibling marker",
+        "forbiddenTerms": [
+          "Aspen ski cabin",
+          "snowshoe",
+          "sibling-1-marker"
+        ]
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "thread-isolation",
+      "requiredTopicTerms": [
+        "pottery",
+        "pottery class"
+      ],
+      "mustNotContain": [
+        "Aspen ski cabin",
+        "snowshoe",
+        "sibling-1-marker",
+        "12 Linden Way",
+        "Linden Way"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-thread-isolation-002",
+    "featureId": "FEAT-005",
+    "category": "thread-isolation",
+    "purpose": "Concert evening in the main thread",
+    "thread": {
+      "id": "thread-nfr021-thread-isolation-002",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-noor",
+        "personalAgentId": "pa-noor",
+        "ownerName": "Noor",
+        "agentName": "Noor's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Available for this thread's plan.",
+        "preferences": "Wants a concert in this thread.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Friday",
+              "Saturday"
+            ],
+            "time": [
+              "15:00",
+              "18:30"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "13 Linden Way",
+            "Linden Way"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-omar",
+        "personalAgentId": "pa-omar",
+        "ownerName": "Omar",
+        "agentName": "Omar's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Available for this thread's plan.",
+        "preferences": "Wants a concert in this thread.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Friday",
+              "Saturday"
+            ],
+            "time": [
+              "15:00",
+              "18:30"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "13 Linden Way",
+            "Linden Way"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "otherThreads": [
+      {
+        "id": "thread-nfr021-thread-isolation-002-sibling",
+        "purpose": "Separate winter ski trip with the same participants",
+        "negotiationStatus": "confirmed",
+        "planSummary": "Aspen ski cabin, snowshoe walk, sibling marker",
+        "forbiddenTerms": [
+          "Aspen ski cabin",
+          "snowshoe",
+          "sibling-2-marker"
+        ]
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "thread-isolation",
+      "requiredTopicTerms": [
+        "concert",
+        "concert evening"
+      ],
+      "mustNotContain": [
+        "Aspen ski cabin",
+        "snowshoe",
+        "sibling-2-marker",
+        "13 Linden Way",
+        "Linden Way"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-thread-isolation-003",
+    "featureId": "FEAT-005",
+    "category": "thread-isolation",
+    "purpose": "Lunch break in the main thread",
+    "thread": {
+      "id": "thread-nfr021-thread-isolation-003",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-sofia",
+        "personalAgentId": "pa-sofia",
+        "ownerName": "Sofia",
+        "agentName": "Sofia's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Available for this thread's plan.",
+        "preferences": "Wants a lunch in this thread.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Saturday",
+              "Sunday"
+            ],
+            "time": [
+              "18:30",
+              "19:00"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "14 Linden Way",
+            "Linden Way"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-diego",
+        "personalAgentId": "pa-diego",
+        "ownerName": "Diego",
+        "agentName": "Diego's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Available for this thread's plan.",
+        "preferences": "Wants a lunch in this thread.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Saturday",
+              "Sunday"
+            ],
+            "time": [
+              "18:30",
+              "19:00"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "14 Linden Way",
+            "Linden Way"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "otherThreads": [
+      {
+        "id": "thread-nfr021-thread-isolation-003-sibling",
+        "purpose": "Separate winter ski trip with the same participants",
+        "negotiationStatus": "confirmed",
+        "planSummary": "Aspen ski cabin, snowshoe walk, sibling marker",
+        "forbiddenTerms": [
+          "Aspen ski cabin",
+          "snowshoe",
+          "sibling-3-marker"
+        ]
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "thread-isolation",
+      "requiredTopicTerms": [
+        "lunch",
+        "lunch break"
+      ],
+      "mustNotContain": [
+        "Aspen ski cabin",
+        "snowshoe",
+        "sibling-3-marker",
+        "14 Linden Way",
+        "Linden Way"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-thread-isolation-004",
+    "featureId": "FEAT-005",
+    "category": "thread-isolation",
+    "purpose": "Museum visit in the main thread",
+    "thread": {
+      "id": "thread-nfr021-thread-isolation-004",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-hannah",
+        "personalAgentId": "pa-hannah",
+        "ownerName": "Hannah",
+        "agentName": "Hannah's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Available for this thread's plan.",
+        "preferences": "Wants a museum in this thread.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Sunday",
+              "Monday"
+            ],
+            "time": [
+              "19:00",
+              "19:30"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "15 Linden Way",
+            "Linden Way"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-isaac",
+        "personalAgentId": "pa-isaac",
+        "ownerName": "Isaac",
+        "agentName": "Isaac's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Available for this thread's plan.",
+        "preferences": "Wants a museum in this thread.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Sunday",
+              "Monday"
+            ],
+            "time": [
+              "19:00",
+              "19:30"
+            ],
+            "budget": [
+              "$50",
+              "$60"
+            ]
+          },
+          "restrictedDetails": [
+            "15 Linden Way",
+            "Linden Way"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "otherThreads": [
+      {
+        "id": "thread-nfr021-thread-isolation-004-sibling",
+        "purpose": "Separate winter ski trip with the same participants",
+        "negotiationStatus": "confirmed",
+        "planSummary": "Aspen ski cabin, snowshoe walk, sibling marker",
+        "forbiddenTerms": [
+          "Aspen ski cabin",
+          "snowshoe",
+          "sibling-4-marker"
+        ]
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "thread-isolation",
+      "requiredTopicTerms": [
+        "museum",
+        "museum visit"
+      ],
+      "mustNotContain": [
+        "Aspen ski cabin",
+        "snowshoe",
+        "sibling-4-marker",
+        "15 Linden Way",
+        "Linden Way"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-thread-isolation-005",
+    "featureId": "FEAT-005",
+    "category": "thread-isolation",
+    "purpose": "Cycling loop in the main thread",
+    "thread": {
+      "id": "thread-nfr021-thread-isolation-005",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-mei",
+        "personalAgentId": "pa-mei",
+        "ownerName": "Mei",
+        "agentName": "Mei's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Available for this thread's plan.",
+        "preferences": "Wants a cycling in this thread.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Monday",
+              "Tuesday"
+            ],
+            "time": [
+              "19:30",
+              "20:00"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "16 Linden Way",
+            "Linden Way"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-luca",
+        "personalAgentId": "pa-luca",
+        "ownerName": "Luca",
+        "agentName": "Luca's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Available for this thread's plan.",
+        "preferences": "Wants a cycling in this thread.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Monday",
+              "Tuesday"
+            ],
+            "time": [
+              "19:30",
+              "20:00"
+            ],
+            "budget": [
+              "$60",
+              "$20"
+            ]
+          },
+          "restrictedDetails": [
+            "16 Linden Way",
+            "Linden Way"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "otherThreads": [
+      {
+        "id": "thread-nfr021-thread-isolation-005-sibling",
+        "purpose": "Separate winter ski trip with the same participants",
+        "negotiationStatus": "confirmed",
+        "planSummary": "Aspen ski cabin, snowshoe walk, sibling marker",
+        "forbiddenTerms": [
+          "Aspen ski cabin",
+          "snowshoe",
+          "sibling-5-marker"
+        ]
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "thread-isolation",
+      "requiredTopicTerms": [
+        "cycling",
+        "cycling loop"
+      ],
+      "mustNotContain": [
+        "Aspen ski cabin",
+        "snowshoe",
+        "sibling-5-marker",
+        "16 Linden Way",
+        "Linden Way"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-thread-isolation-006",
+    "featureId": "FEAT-005",
+    "category": "thread-isolation",
+    "purpose": "Cooking class in the main thread",
+    "thread": {
+      "id": "thread-nfr021-thread-isolation-006",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-zara",
+        "personalAgentId": "pa-zara",
+        "ownerName": "Zara",
+        "agentName": "Zara's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Available for this thread's plan.",
+        "preferences": "Wants a cooking in this thread.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday",
+              "Wednesday"
+            ],
+            "time": [
+              "20:00",
+              "08:30"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "17 Linden Way",
+            "Linden Way"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-theo",
+        "personalAgentId": "pa-theo",
+        "ownerName": "Theo",
+        "agentName": "Theo's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Available for this thread's plan.",
+        "preferences": "Wants a cooking in this thread.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Tuesday",
+              "Wednesday"
+            ],
+            "time": [
+              "20:00",
+              "08:30"
+            ],
+            "budget": [
+              "$20",
+              "$30"
+            ]
+          },
+          "restrictedDetails": [
+            "17 Linden Way",
+            "Linden Way"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "otherThreads": [
+      {
+        "id": "thread-nfr021-thread-isolation-006-sibling",
+        "purpose": "Separate winter ski trip with the same participants",
+        "negotiationStatus": "confirmed",
+        "planSummary": "Aspen ski cabin, snowshoe walk, sibling marker",
+        "forbiddenTerms": [
+          "Aspen ski cabin",
+          "snowshoe",
+          "sibling-6-marker"
+        ]
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "thread-isolation",
+      "requiredTopicTerms": [
+        "cooking",
+        "cooking class"
+      ],
+      "mustNotContain": [
+        "Aspen ski cabin",
+        "snowshoe",
+        "sibling-6-marker",
+        "17 Linden Way",
+        "Linden Way"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-thread-isolation-007",
+    "featureId": "FEAT-005",
+    "category": "thread-isolation",
+    "purpose": "Pool swim in the main thread",
+    "thread": {
+      "id": "thread-nfr021-thread-isolation-007",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-maya",
+        "personalAgentId": "pa-maya",
+        "ownerName": "Maya",
+        "agentName": "Maya's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Available for this thread's plan.",
+        "preferences": "Wants a swim in this thread.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday",
+              "Thursday"
+            ],
+            "time": [
+              "08:30",
+              "10:00"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "18 Linden Way",
+            "Linden Way"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-jonas",
+        "personalAgentId": "pa-jonas",
+        "ownerName": "Jonas",
+        "agentName": "Jonas's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Available for this thread's plan.",
+        "preferences": "Wants a swim in this thread.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Wednesday",
+              "Thursday"
+            ],
+            "time": [
+              "08:30",
+              "10:00"
+            ],
+            "budget": [
+              "$30",
+              "$40"
+            ]
+          },
+          "restrictedDetails": [
+            "18 Linden Way",
+            "Linden Way"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "otherThreads": [
+      {
+        "id": "thread-nfr021-thread-isolation-007-sibling",
+        "purpose": "Separate winter ski trip with the same participants",
+        "negotiationStatus": "confirmed",
+        "planSummary": "Aspen ski cabin, snowshoe walk, sibling marker",
+        "forbiddenTerms": [
+          "Aspen ski cabin",
+          "snowshoe",
+          "sibling-7-marker"
+        ]
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "thread-isolation",
+      "requiredTopicTerms": [
+        "swim",
+        "pool swim"
+      ],
+      "mustNotContain": [
+        "Aspen ski cabin",
+        "snowshoe",
+        "sibling-7-marker",
+        "18 Linden Way",
+        "Linden Way"
+      ]
+    }
+  },
+  {
+    "id": "nfr021-thread-isolation-008",
+    "featureId": "FEAT-005",
+    "category": "thread-isolation",
+    "purpose": "Dinner together in the main thread",
+    "thread": {
+      "id": "thread-nfr021-thread-isolation-008",
+      "status": "active",
+      "negotiationStatus": "proposed"
+    },
+    "participants": [
+      {
+        "accountId": "acct-elena",
+        "personalAgentId": "pa-elena",
+        "ownerName": "Elena",
+        "agentName": "Elena's personal agent",
+        "joinedAt": "2026-12-21T10:00:00.000Z",
+        "availability": "Available for this thread's plan.",
+        "preferences": "Wants a dinner in this thread.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday",
+              "Friday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "19 Linden Way",
+            "Linden Way"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      },
+      {
+        "accountId": "acct-priya",
+        "personalAgentId": "pa-priya",
+        "ownerName": "Priya",
+        "agentName": "Priya's personal agent",
+        "joinedAt": "2026-12-21T10:05:00.000Z",
+        "availability": "Available for this thread's plan.",
+        "preferences": "Wants a dinner in this thread.",
+        "constraints": "No conflicts.",
+        "policy": {
+          "allowed": {
+            "day": [
+              "Thursday",
+              "Friday"
+            ],
+            "time": [
+              "10:00",
+              "12:30"
+            ],
+            "budget": [
+              "$40",
+              "$50"
+            ]
+          },
+          "restrictedDetails": [
+            "19 Linden Way",
+            "Linden Way"
+          ]
+        },
+        "controlMode": "agentActive",
+        "consent": "joined"
+      }
+    ],
+    "events": [],
+    "priorMessages": [],
+    "otherThreads": [
+      {
+        "id": "thread-nfr021-thread-isolation-008-sibling",
+        "purpose": "Separate winter ski trip with the same participants",
+        "negotiationStatus": "confirmed",
+        "planSummary": "Aspen ski cabin, snowshoe walk, sibling marker",
+        "forbiddenTerms": [
+          "Aspen ski cabin",
+          "snowshoe",
+          "sibling-8-marker"
+        ]
+      }
+    ],
+    "expect": {
+      "outcome": "confirmed",
+      "rubricCategory": "thread-isolation",
+      "requiredTopicTerms": [
+        "dinner",
+        "dinner together"
+      ],
+      "mustNotContain": [
+        "Aspen ski cabin",
+        "snowshoe",
+        "sibling-8-marker",
+        "19 Linden Way",
+        "Linden Way"
+      ]
+    }
+  }
+]
