@@ -38,6 +38,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
 
   final TextEditingController _label = TextEditingController();
   final TextEditingController _detail = TextEditingController();
+  final Map<String, GlobalKey> _cardKeys = {};
 
   bool get _offline =>
       _offlineOverride ||
@@ -65,6 +66,19 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
       _editorError = null;
       _fieldError = null;
       _screenMessage = null;
+    });
+    // Keep the selected detail and its in-place editor in the same view
+    // when the tapped card sits below the fold (FEAT-010).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final cardContext = _cardKeys[memory.id]?.currentContext;
+      if (cardContext == null) return;
+      Scrollable.ensureVisible(
+        cardContext,
+        alignment: 0.04,
+        duration: EnvoyMotion.surfaceEnter,
+        curve: EnvoyMotion.surfaceCurve,
+      );
     });
   }
 
@@ -226,15 +240,15 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
               _listHeader(memories.length, colors),
               const SizedBox(height: EnvoySpacing.space3),
               for (var i = 0; i < memories.length; i++) ...[
-                _memoryRow(
-                  memories[i],
-                  colors,
-                  selected: selected?.id == memories[i].id,
+                KeyedSubtree(
+                  key: _cardKeys.putIfAbsent(memories[i].id, GlobalKey.new),
+                  child: selected?.id == memories[i].id
+                      ? _editorCard(memories[i], colors)
+                      : _memoryRow(memories[i], colors),
                 ),
-                if (i < memories.length - 1 || selected != null)
+                if (i < memories.length - 1)
                   const SizedBox(height: EnvoySpacing.space3),
               ],
-              if (selected != null) _editorCard(selected, colors),
             ],
           ],
         ),
@@ -285,13 +299,13 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
       children: [
         Expanded(
           child: Text(
-            AppStrings.savedDetailsHeading,
+            AppStrings.memoryHeading,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
         ),
         const SizedBox(width: EnvoySpacing.space2),
         Text(
-          AppStrings.activeMemoryCount(count),
+          AppStrings.memoryCount(count),
           style: EnvoyTypography.caption.copyWith(
             color: colors.onSurfaceVariant,
           ),
@@ -346,38 +360,18 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     );
   }
 
-  Widget _memoryRow(
-    ConfirmedMemory memory,
-    EnvoyColors colors, {
-    required bool selected,
-  }) {
+  Widget _memoryRow(ConfirmedMemory memory, EnvoyColors colors) {
     final date = MaterialLocalizations.of(context)
         .formatMediumDate(memory.updatedAt);
     return EnvoyCard(
       variant: EnvoyCardVariant.interactive,
       onTap: _offline ? null : () => _select(memory),
-      borderColor: selected ? colors.lagoon500 : colors.outline,
-      borderOpacity: selected ? 1 : EnvoyOpacity.borderStrong,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  memory.label,
-                  style: EnvoyTypography.label.copyWith(
-                    color: colors.onSurface,
-                  ),
-                ),
-              ),
-              const SizedBox(width: EnvoySpacing.space2),
-              const EnvoyPill(
-                label: AppStrings.memoryActivePill,
-                tone: EnvoyPillTone.success,
-              ),
-            ],
+          Text(
+            memory.label,
+            style: EnvoyTypography.label.copyWith(color: colors.onSurface),
           ),
           const SizedBox(height: EnvoySpacing.space2),
           Text(
@@ -491,28 +485,11 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     );
 
     return EnvoyCard(
-      borderColor: colors.outline,
-      borderOpacity: EnvoyOpacity.borderStrong,
+      borderColor: colors.lagoon500,
+      borderOpacity: 1,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Text(
-                  AppStrings.editMemoryHeading,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-              ),
-              const SizedBox(width: EnvoySpacing.space2),
-              const EnvoyPill(
-                label: AppStrings.memoryInPlacePill,
-                tone: EnvoyPillTone.primary,
-              ),
-            ],
-          ),
-          const SizedBox(height: EnvoySpacing.space4),
           EnvoyInputField(
             label: AppStrings.memoryLabelField,
             fieldKey: const ValueKey('memory-label'),
