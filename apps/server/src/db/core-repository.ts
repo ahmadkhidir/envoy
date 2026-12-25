@@ -122,6 +122,21 @@ export function createDrizzleCoreStore(database: Database): CoreStore {
       return row ?? null;
     },
 
+    async findPersonalAgentOwnerDisplayName(personalAgentId, ownerAccountId) {
+      const [row] = await db
+        .select({ displayName: accounts.displayName })
+        .from(personalAgents)
+        .innerJoin(accounts, eq(accounts.id, personalAgents.accountId))
+        .where(
+          and(
+            eq(personalAgents.id, personalAgentId),
+            eq(accounts.id, ownerAccountId),
+          ),
+        )
+        .limit(1);
+      return row?.displayName ?? null;
+    },
+
     async ensurePersonalAgent(record) {
       const inserted = await db
         .insert(personalAgents)

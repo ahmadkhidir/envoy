@@ -319,6 +319,7 @@ describeIntegration("phase 4 connected actions + action log (Postgres)", () => {
     expect(actionEntry).toMatchObject({
       accountId: signed.account.id,
       actorKind: "personalAgent",
+      actorDisplayName: "Phase Four",
       outcome: "completed",
       undoStatus: "available",
     });
@@ -334,6 +335,7 @@ describeIntegration("phase 4 connected actions + action log (Postgres)", () => {
       outcome: "undone",
       undoStatus: "undone",
     });
+    expect(undoResponse.json()).not.toHaveProperty("actorDisplayName");
     const logRows = await database.db
       .select()
       .from(actionLogEntries)
@@ -349,7 +351,42 @@ describeIntegration("phase 4 connected actions + action log (Postgres)", () => {
     expect(original.json()).toMatchObject({
       outcome: "completed",
       undoStatus: "available",
+      actorDisplayName: "Phase Four",
     });
+    const systemEntryId = `phase4-system-${suffix}`;
+    await database.db.insert(actionLogEntries).values({
+      id: systemEntryId,
+      accountId: signed.account.id,
+      personalAgentId: null,
+      actorKind: "system",
+      ownerSessionId: null,
+      friendThreadId: null,
+      approvalRequestId: null,
+      connectedActionId: null,
+      summary: "Session refresh token reuse detected; session revoked.",
+      outcome: "denied",
+      undoStatus: "notApplicable",
+      relatedEntryId: null,
+      createdAt: new Date("2026-12-25T12:20:00.000Z"),
+    });
+    const systemList = await app.inject({
+      method: "GET",
+      url: "/action-log",
+      headers: auth,
+    });
+    expect(systemList.statusCode).toBe(200);
+    const systemEntry = (
+      systemList.json() as Record<string, unknown>[]
+    ).find((entry) => entry["id"] === systemEntryId);
+    expect(systemEntry).toBeTruthy();
+    expect(systemEntry).not.toHaveProperty("actorDisplayName");
+    const systemDetail = await app.inject({
+      method: "GET",
+      url: `/action-log/${systemEntryId}`,
+      headers: auth,
+    });
+    expect(systemDetail.statusCode).toBe(200);
+    expect(systemDetail.json()).not.toHaveProperty("actorDisplayName");
     expect(fetchCalls.some((call) => call.method === "DELETE")).toBe(true);
 
     // Disconnect deletes the secret immediately and marks the row revoked.

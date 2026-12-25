@@ -1342,4 +1342,107 @@ describe("phase 4 connected accounts, actions, action log, and undo (FEAT-008/00
       Date.parse(after[1]?.createdAt as string),
     );
   });
+
+  it("C-049/C-050 project owner-scoped actorDisplayName and omit it for system entries; C-051 stays bare", async () => {
+    const harness = await makeHarness({
+      fetchHandler: () => json(404, {}),
+    });
+    apps.push(harness.app);
+    const maya = await harness.signIn("maya@example.com", "Maya");
+    const jonas = await harness.signIn("jonas@example.com", "Jonas");
+    const sessionId = body<{ id: string }>(
+      await harness.app.inject({
+        method: "POST",
+        url: "/owner-sessions",
+        headers: auth(maya.accessToken),
+      }),
+    ).id;
+    await harness.app.inject({
+      method: "POST",
+      url: `/owner-sessions/${sessionId}/messages`,
+      headers: auth(maya.accessToken),
+      payload: { body: "What did we decide about the picnic?" },
+    });
+    const listed = body<Record<string, unknown>[]>(
+      await harness.app.inject({
+        method: "GET",
+        url: "/action-log",
+        headers: auth(maya.accessToken),
+      }),
+    );
+    const agentEntry = listed.find(
+      (entry) => entry["actorKind"] === "personalAgent",
+    );
+    expect(agentEntry).toMatchObject({
+      actorDisplayName: "Maya",
+      accountId: maya.account.id,
+    });
+    expect(typeof agentEntry?.["personalAgentId"]).toBe("string");
+    const detail = await harness.app.inject({
+      method: "GET",
+      url: `/action-log/${agentEntry?.id}`,
+      headers: auth(maya.accessToken),
+    });
+    expect(detail.statusCode).toBe(200);
+    expect(body<Record<string, unknown>>(detail)).toMatchObject({
+      actorDisplayName: "Maya",
+    });
+    const foreignList = body<unknown[]>(
+      await harness.app.inject({
+        method: "GET",
+        url: "/action-log",
+        headers: auth(jonas.accessToken),
+      }),
+    );
+    expect(foreignList).toHaveLength(0);
+
+    // System/support entries without personalAgentId carry no actor name.
+    harness.store.actionLogEntries.set("system-entry-1", {
+      id: "system-entry-1",
+      accountId: maya.account.id,
+      personalAgentId: null,
+      actorKind: "system",
+      ownerSessionId: null,
+      friendThreadId: null,
+      approvalRequestId: null,
+      connectedActionId: null,
+      summary: "Session refresh token reuse detected; session revoked.",
+      outcome: "denied",
+      undoStatus: "notApplicable",
+      relatedEntryId: null,
+      createdAt: harness.now(),
+    });
+    const withSystem = body<Record<string, unknown>[]>(
+      await harness.app.inject({
+        method: "GET",
+        url: "/action-log",
+        headers: auth(maya.accessToken),
+      }),
+    );
+    const systemEntry = withSystem.find(
+      (entry) => entry["id"] === "system-entry-1",
+    );
+    expect(systemEntry).toBeTruthy();
+    expect(systemEntry).not.toHaveProperty("actorDisplayName");
+    const systemDetail = await harness.app.inject({
+      method: "GET",
+      url: "/action-log/system-entry-1",
+      headers: auth(maya.accessToken),
+    });
+    expect(systemDetail.statusCode).toBe(200);
+    expect(body<Record<string, unknown>>(systemDetail)).not.toHaveProperty(
+      "actorDisplayName",
+    );
+
+    // C-051 undo keeps the bare ActionLogEntry response shape.
+    const undo = await harness.app.inject({
+      method: "POST",
+      url: `/action-log/${agentEntry?.id}/undo`,
+      headers: auth(maya.accessToken),
+    });
+    expect(undo.statusCode).toBe(200);
+    expect(body<Record<string, unknown>>(undo)).not.toHaveProperty(
+      "actorDisplayName",
+    );
+  });
 });

@@ -137,7 +137,7 @@ describeIntegration("phase 2 gate (Postgres)", () => {
       url: "/auth/sign-in",
       payload: {
         email: mayaEmail,
-        providerAccessToken: firebase.tokenFor(mayaEmail),
+        providerAccessToken: firebase.tokenFor(mayaEmail, { name: "Maya" }),
       },
     });
     expect(signIn.statusCode).toBe(200);
@@ -223,8 +223,14 @@ describeIntegration("phase 2 gate (Postgres)", () => {
       url: "/approval-requests?status=pending",
       headers: auth,
     });
-    const approvals = approvalsRes.json() as { id: string }[];
+    const approvals = approvalsRes.json() as {
+      id: string;
+      requesterDisplayName?: string;
+      approvalReason?: string;
+    }[];
     expect(approvals).toHaveLength(1);
+    expect(approvals[0]).toMatchObject({ requesterDisplayName: "Maya" });
+    expect(approvals[0]).not.toHaveProperty("approvalReason");
     const decided = await app.inject({
       method: "POST",
       url: `/approval-requests/${approvals[0]?.id}/decision`,
@@ -232,6 +238,37 @@ describeIntegration("phase 2 gate (Postgres)", () => {
       payload: { status: "denied" },
     });
     expect(decided.statusCode).toBe(200);
+    expect(decided.json()).toMatchObject({ requesterDisplayName: "Maya" });
+
+    const limited = await app.inject({
+      method: "PATCH",
+      url: "/me",
+      headers: auth,
+      payload: { spendLimitMinor: 1000, spendCurrency: "USD" },
+    });
+    expect(limited.statusCode).toBe(200);
+    const overLimitSent = await app.inject({
+      method: "POST",
+      url: `/owner-sessions/${session.id}/messages`,
+      headers: auth,
+      payload: { body: "buy a bike for $500" },
+    });
+    expect(overLimitSent.statusCode).toBe(202);
+    const pendingRes = await app.inject({
+      method: "GET",
+      url: "/approval-requests?status=pending",
+      headers: auth,
+    });
+    const pendingApprovals = pendingRes.json() as {
+      id: string;
+      requesterDisplayName?: string;
+      approvalReason?: string;
+    }[];
+    expect(pendingApprovals).toHaveLength(1);
+    expect(pendingApprovals[0]).toMatchObject({
+      requesterDisplayName: "Maya",
+      approvalReason: "overSpendLimit",
+    });
 
     // Persisted rows are really in Postgres, not only in projections.
     const db = database.db;
@@ -245,7 +282,15 @@ describeIntegration("phase 2 gate (Postgres)", () => {
       .select()
       .from(approvalRequests)
       .where(inArray(approvalRequests.accountId, [maya.account.id]));
-    expect(approvalRows[0]?.status).toBe("denied");
+    const deniedRow = approvalRows.find(
+      (row) => row.id === approvals[0]?.id,
+    );
+    expect(deniedRow?.status).toBe("denied");
+    expect(deniedRow?.approvalReason).toBeNull();
+    const overLimitRow = approvalRows.find(
+      (row) => row.id === pendingApprovals[0]?.id,
+    );
+    expect(overLimitRow?.approvalReason).toBe("overSpendLimit");
     const sessionRows = await db
       .select()
       .from(sessionMessages)

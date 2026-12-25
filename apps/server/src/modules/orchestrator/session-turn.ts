@@ -25,6 +25,7 @@ import type { CoreStore, ConnectedActionType } from "../core/repository.js";
 import { emitTelemetry, type CoreDeps } from "../core/service-context.js";
 import {
   ACTION_CATEGORY_PHRASES,
+  approvalReasonForGate,
   classifySessionIntent,
   evaluatePolicy,
   parseSessionAmount,
@@ -448,6 +449,14 @@ export function createSessionTurnProcessor(
               job.accountId,
             );
           if (!approval) {
+            const approvalReason = approvalReasonForGate({
+              decision,
+              isContract: intent.isContract,
+              amountMinor: amount?.amountMinor ?? null,
+              amountCurrency: amount?.amountCurrency ?? null,
+              spendLimitMinor: context.account.spendLimitMinor,
+              spendCurrency: context.account.spendCurrency,
+            });
             approval = await deps.store.insertApprovalRequest({
               id: approvalId,
               accountId: job.accountId,
@@ -465,6 +474,7 @@ export function createSessionTurnProcessor(
                   : "A friend"),
               amountMinor: amount?.amountMinor ?? null,
               amountCurrency: amount?.amountCurrency ?? null,
+              approvalReason,
               status: "pending",
               decidedAt: null,
               createdAt: now(),

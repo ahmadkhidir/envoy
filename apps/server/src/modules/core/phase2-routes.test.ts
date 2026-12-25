@@ -567,7 +567,9 @@ describe("phase 2 owner control (FEAT-003/006/007/010)", () => {
         actionCategory: "purchases",
         actionType: "purchase",
         ownerSessionId: session.id,
+        requesterDisplayName: "Maya",
       });
+      expect(requests[0]).not.toHaveProperty("approvalReason");
       const approvalId = (requests[0] as ApprovalRequestProjection).id;
 
       const decided = await app.inject({
@@ -580,6 +582,8 @@ describe("phase 2 owner control (FEAT-003/006/007/010)", () => {
       const decidedBody = body<ApprovalRequestProjection>(decided);
       expect(decidedBody.status).toBe("approved");
       expect(decidedBody.decidedAt).toBeTruthy();
+      expect(decidedBody.requesterDisplayName).toBe("Maya");
+      expect(decidedBody).not.toHaveProperty("approvalReason");
 
       const audit = [...store.actionLogEntries.values()].find(
         (entry) =>
@@ -632,8 +636,191 @@ describe("phase 2 owner control (FEAT-003/006/007/010)", () => {
       expect(requests[0]).toMatchObject({
         amountMinor: 50_000,
         amountCurrency: "USD",
+        approvalReason: "overSpendLimit",
         status: "pending",
       });
+      const listed = await app.inject({
+        method: "GET",
+        url: "/approval-requests?status=pending",
+        headers: auth(maya.accessToken),
+      });
+      expect(listed.statusCode).toBe(200);
+      const projected = body<ApprovalRequestProjection[]>(listed);
+      expect(projected).toHaveLength(1);
+      expect(projected[0]).toMatchObject({
+        approvalReason: "overSpendLimit",
+        requesterDisplayName: "Maya",
+      });
+    });
+
+    it("contract gate sets approvalReason contract on the created request", async () => {
+      const maya = await signIn("maya@example.com", "Maya");
+      await createRule(maya.accessToken, {
+        actionCategory: "purchases",
+        scopeType: "allFriends",
+        effect: "allow",
+      });
+      const session = await createSession(maya.accessToken);
+      await sendMessage(
+        maya.accessToken,
+        session.id,
+        "sign the contract with the venue",
+      );
+      const listed = await app.inject({
+        method: "GET",
+        url: "/approval-requests?status=pending",
+        headers: auth(maya.accessToken),
+      });
+      expect(listed.statusCode).toBe(200);
+      const requests = body<ApprovalRequestProjection[]>(listed);
+      expect(requests).toHaveLength(1);
+      const request = requests[0] as ApprovalRequestProjection;
+      expect(request).toMatchObject({
+        actionType: "contract",
+        approvalReason: "contract",
+        requesterDisplayName: "Maya",
+      });
+      const fetched = await app.inject({
+        method: "GET",
+        url: `/approval-requests/${request.id}`,
+        headers: auth(maya.accessToken),
+      });
+      expect(fetched.statusCode).toBe(200);
+      expect(body<ApprovalRequestProjection>(fetched)).toMatchObject({
+        approvalReason: "contract",
+        requesterDisplayName: "Maya",
+      });
+      const decided = await app.inject({
+        method: "POST",
+        url: `/approval-requests/${request.id}/decision`,
+        headers: auth(maya.accessToken),
+        payload: { status: "denied" },
+      });
+      expect(decided.statusCode).toBe(200);
+      expect(body<ApprovalRequestProjection>(decided)).toMatchObject({
+        approvalReason: "contract",
+        requesterDisplayName: "Maya",
+        status: "denied",
+      });
+    });
+
+    it("high-risk action gate sets approvalReason highRisk", async () => {
+      const maya = await signIn("maya@example.com", "Maya");
+      await createRule(maya.accessToken, {
+        actionCategory: "scheduling",
+        scopeType: "allFriends",
+        effect: "allow",
+      });
+      const agent = [...store.personalAgents.values()].find(
+        (row) => row.accountId === maya.account.id,
+      );
+      store.connectedAccounts.set("conn-high-risk", {
+        id: "conn-high-risk",
+        accountId: maya.account.id,
+        provider: "google",
+        providerAccountLabel: "maya@example.com",
+        externalAccountId: "google-sub",
+        secretReference: "secret-high-risk",
+        status: "connected",
+        connectedAt: new Date(),
+        revokedAt: null,
+        updatedAt: new Date(),
+      });
+      expect(agent).toBeTruthy();
+      liveCallerImpl = async ({ messages }) => {
+        modelCalls.push({ messages });
+        return {
+          text: JSON.stringify({
+            actionType: "calendarCreate",
+            targetSummary: "Book a dentist appointment for Saturday",
+            parameters: {
+              summary: "Dentist appointment",
+              start: "2026-12-26T10:00:00.000Z",
+              end: "2026-12-26T11:00:00.000Z",
+            },
+            requiresApproval: true,
+          }),
+          finishReason: "stop",
+          usage: { inputTokens: 10, outputTokens: 10 },
+        };
+      };
+      const session = await createSession(maya.accessToken);
+      await sendMessage(
+        maya.accessToken,
+        session.id,
+        "book a dentist appointment for Saturday",
+      );
+      const listed = await app.inject({
+        method: "GET",
+        url: "/approval-requests?status=pending",
+        headers: auth(maya.accessToken),
+      });
+      expect(listed.statusCode).toBe(200);
+      const requests = body<ApprovalRequestProjection[]>(listed);
+      expect(requests).toHaveLength(1);
+      expect(requests[0]).toMatchObject({
+        approvalReason: "highRisk",
+        requesterDisplayName: "Maya",
+        actionType: "calendar",
+      });
+    });
+
+    it("requester display names stay owner-scoped and missing accounts fail closed", async () => {
+      const maya = await signIn("maya@example.com", "Maya");
+      const jonas = await signIn("jonas@example.com", "Jonas");
+      for (const owner of [maya, jonas]) {
+        await createRule(owner.accessToken, {
+          actionCategory: "purchases",
+          scopeType: "allFriends",
+          effect: "approvalRequired",
+        });
+        const session = await createSession(owner.accessToken);
+        await sendMessage(owner.accessToken, session.id, "buy concert tickets");
+      }
+      const mayaList = body<ApprovalRequestProjection[]>(
+        await app.inject({
+          method: "GET",
+          url: "/approval-requests",
+          headers: auth(maya.accessToken),
+        }),
+      );
+      const jonasList = body<ApprovalRequestProjection[]>(
+        await app.inject({
+          method: "GET",
+          url: "/approval-requests",
+          headers: auth(jonas.accessToken),
+        }),
+      );
+      expect(mayaList).toHaveLength(1);
+      expect(jonasList).toHaveLength(1);
+      expect(mayaList[0]?.requesterDisplayName).toBe("Maya");
+      expect(jonasList[0]?.requesterDisplayName).toBe("Jonas");
+
+      const mayaAgent = [...store.personalAgents.values()].find(
+        (row) => row.accountId === maya.account.id,
+      );
+      expect(
+        await store.findPersonalAgentOwnerDisplayName(
+          mayaAgent?.id as string,
+          jonas.account.id,
+        ),
+      ).toBeNull();
+
+      // A broken requester reference fails closed with a structured 500
+      // instead of crashing or serving a missing required display name.
+      const stored = [...store.approvalRequests.values()].find(
+        (row) => row.accountId === maya.account.id,
+      );
+      if (stored) stored.personalAgentId = "missing-personal-agent";
+      const broken = await app.inject({
+        method: "GET",
+        url: "/approval-requests",
+        headers: auth(maya.accessToken),
+      });
+      expect(broken.statusCode).toBe(500);
+      expect(body<{ code: string }>(broken).code).toBe("internal_error");
+      const health = await app.inject({ method: "GET", url: "/healthz" });
+      expect(health.statusCode).toBe(200);
     });
 
     it("approval reads are owner-scoped and pending is not a decision", async () => {

@@ -38,6 +38,28 @@ export function createActionLogService(
 ) {
   const { store, now, createId } = deps;
 
+  /**
+   * C-049/C-050 project the acting PersonalAgent's owner display name
+   * when personalAgentId is present (frozen-revision-1). The lookup is
+   * owner-scoped to the entry's account and fails closed to an absent
+   * optional field when the agent or account is missing.
+   */
+  async function projectEntry(
+    entry: ActionLogRecord,
+  ): Promise<ActionLogEntryProjection> {
+    if (entry.personalAgentId === null) {
+      return toActionLogEntryProjection(entry);
+    }
+    const actorDisplayName = await store.findPersonalAgentOwnerDisplayName(
+      entry.personalAgentId,
+      entry.accountId,
+    );
+    return toActionLogEntryProjection(
+      entry,
+      actorDisplayName ?? undefined,
+    );
+  }
+
   async function appendUndoEntry(
     actor: ActorContext,
     original: ActionLogRecord,
@@ -83,7 +105,7 @@ export function createActionLogService(
           return b.index - a.index;
         })
         .map((row) => row.entry);
-      return ordered.map(toActionLogEntryProjection);
+      return Promise.all(ordered.map((entry) => projectEntry(entry)));
     },
 
     async getActionLogEntry(
@@ -95,7 +117,7 @@ export function createActionLogService(
         actor.account.id,
       );
       if (!entry) throw new NotFoundError();
-      return toActionLogEntryProjection(entry);
+      return projectEntry(entry);
     },
 
     async undoActionLogEntry(

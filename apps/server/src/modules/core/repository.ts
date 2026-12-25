@@ -34,6 +34,7 @@ export type ApprovalActionType =
   | "contract"
   | "other";
 export type ApprovalStatus = "pending" | "approved" | "denied";
+export type ApprovalReason = "highRisk" | "overSpendLimit" | "contract";
 export type ConfirmedMemoryStatus = "active" | "deleted";
 export type ActorKind = "personalAgent" | "owner" | "system" | "support";
 export type ActionLogOutcome =
@@ -195,6 +196,7 @@ export interface ApprovalRequestRecord {
   counterpartyLabel: string;
   amountMinor: number | null;
   amountCurrency: string | null;
+  approvalReason: ApprovalReason | null;
   status: ApprovalStatus;
   decidedAt: Date | null;
   createdAt: Date;
@@ -410,6 +412,17 @@ export interface CoreStore {
     accountId: string,
   ): Promise<PersonalAgentRecord | null>;
   findPersonalAgentById(id: string): Promise<PersonalAgentRecord | null>;
+  /**
+   * Owner-scoped display-name lookup for approval and action-log
+   * projections (C-041..C-043, C-049..C-050): resolves Account.displayName
+   * only when the PersonalAgent belongs to ownerAccountId. Null when the
+   * agent or owner account is missing so callers fail closed without
+   * looking up any unrelated account.
+   */
+  findPersonalAgentOwnerDisplayName(
+    personalAgentId: string,
+    ownerAccountId: string,
+  ): Promise<string | null>;
   /** Exactly one per account (FEAT-001): racing calls keep one agent. */
   ensurePersonalAgent(record: PersonalAgentRecord): Promise<{
     agent: PersonalAgentRecord;

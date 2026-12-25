@@ -23,6 +23,7 @@ import type {
 } from "../core/repository.js";
 import { personalAgentHeader } from "../core/thread-disclosure.js";
 import {
+  approvalReasonForGate,
   evaluatePolicy,
   type PolicyDecision,
 } from "../policy/policy-engine.js";
@@ -876,6 +877,15 @@ export function createConnectedActionService(
       // the purchase currency, the purchase waits for owner approval.
       decision = { decision: "approvalRequired", reason: "spend-limit" };
     }
+    const approvalReason = approvalReasonForGate({
+      decision,
+      isContract: Boolean(step.isContract),
+      amountMinor,
+      amountCurrency,
+      spendLimitMinor: account.spendLimitMinor,
+      spendCurrency: account.spendCurrency,
+      highRisk: step.highRisk === true,
+    });
 
     if (decision.decision === "deny") {
       const connectedAccount = await resolveConnectedAccount(
@@ -1089,6 +1099,7 @@ export function createConnectedActionService(
             ).slice(0, 200),
             amountMinor,
             amountCurrency,
+            approvalReason,
             status: "pending",
             decidedAt: null,
             createdAt: now(),
