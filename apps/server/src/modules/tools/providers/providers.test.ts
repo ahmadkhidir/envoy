@@ -84,7 +84,11 @@ describe("real provider adapters (FEAT-008)", () => {
       config: googleConfig,
       fetch: stub.fetch,
     });
-    const exchanged = await provider.exchangeAuthorizationCode("code-123");
+    const exchanged = await provider.exchangeAuthorizationCode(
+      "code-123",
+      "google-verifier-123",
+      "com.example.mobile:/oauthredirect",
+    );
     expect(exchanged.identity).toMatchObject({
       externalAccountId: "g-sub",
       label: "elena@example.com",
@@ -93,9 +97,15 @@ describe("real provider adapters (FEAT-008)", () => {
     expect(exchanged.tokens.refreshToken).toBe("gr-token");
     const tokenCall = stub.calls[0];
     expect(tokenCall?.url).toBe(GOOGLE_ENDPOINTS.token);
+    expect(tokenCall?.body).toContain("grant_type=authorization_code");
     expect(tokenCall?.body).toContain("code=code-123");
     expect(tokenCall?.body).toContain("client_id=gid");
     expect(tokenCall?.body).toContain("client_secret=gsecret");
+    expect(tokenCall?.body).toContain("code_verifier=google-verifier-123");
+    expect(tokenCall?.body).toContain(
+      "redirect_uri=com.example.mobile%3A%2Foauthredirect",
+    );
+    expect(tokenCall?.body).not.toContain("localhost");
     expect(stub.calls[1]?.headers.get("authorization")).toBe("Bearer ga-token");
 
     const email = await provider.executeAction({
@@ -149,10 +159,15 @@ describe("real provider adapters (FEAT-008)", () => {
     expect(stub.calls[5]?.body).toContain("token=gr-token");
 
     await expect(
-      provider.exchangeAuthorizationCode("bad-code"),
+      provider.exchangeAuthorizationCode(
+        "bad-code",
+        "google-verifier-123",
+        "com.example.mobile:/oauthredirect",
+      ),
     ).rejects.toMatchObject({
       name: "ProviderError",
       kind: "rejected",
+      statusCode: 400,
     });
   });
 
@@ -174,12 +189,26 @@ describe("real provider adapters (FEAT-008)", () => {
       config: microsoftConfig,
       fetch: stub.fetch,
     });
-    const exchanged = await provider.exchangeAuthorizationCode("ms-code");
+    const exchanged = await provider.exchangeAuthorizationCode(
+      "ms-code",
+      "microsoft-verifier-456",
+      "com.example.mobile:/oauthredirect",
+    );
     expect(exchanged.identity).toMatchObject({
       externalAccountId: "ms-id",
       label: "Elena Microsoft",
     });
-    expect(stub.calls[0]?.url).toBe(endpoints.token);
+    const tokenCall = stub.calls[0];
+    expect(tokenCall?.url).toBe(endpoints.token);
+    expect(tokenCall?.body).toContain("grant_type=authorization_code");
+    expect(tokenCall?.body).toContain("code=ms-code");
+    expect(tokenCall?.body).toContain("client_id=mid");
+    expect(tokenCall?.body).toContain("client_secret=msecret");
+    expect(tokenCall?.body).toContain("code_verifier=microsoft-verifier-456");
+    expect(tokenCall?.body).toContain(
+      "redirect_uri=com.example.mobile%3A%2Foauthredirect",
+    );
+    expect(tokenCall?.body).not.toContain("localhost");
     expect(stub.calls[1]?.url).toBe(endpoints.me);
 
     const sent = await provider.executeAction({
@@ -230,6 +259,32 @@ describe("real provider adapters (FEAT-008)", () => {
 
     await provider.revoke(exchanged.tokens);
     expect(stub.calls[5]?.url).toBe(endpoints.revokeSessions);
+  });
+
+  it("Microsoft token rejection fails cleanly with a ProviderError", async () => {
+    const stub = stubFetch([json(400, { error: "invalid_grant" })]);
+    const provider = createMicrosoftProvider({
+      config: microsoftConfig,
+      fetch: stub.fetch,
+    });
+
+    let caught: unknown;
+    try {
+      await provider.exchangeAuthorizationCode(
+        "ms-bad-code",
+        "microsoft-verifier-456",
+        "com.example.mobile:/oauthredirect",
+      );
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).toBeInstanceOf(ProviderError);
+    expect(caught).toMatchObject({ kind: "rejected", statusCode: 400 });
+    const message = (caught as Error).message;
+    expect(message).not.toContain("microsoft-verifier-456");
+    expect(message).not.toContain("msecret");
+    expect(message).not.toContain("ms-bad-code");
   });
 
   it("Stripe sends amount/currency with an Idempotency-Key, supports refund, and reports unknown outcome on transport failure", async () => {

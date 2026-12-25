@@ -22,7 +22,7 @@ class _FakeAppAuth extends FlutterAppAuth {
 const _configured = OAuthConfig(
   googleClientId: 'google-client-id',
   microsoftClientId: 'microsoft-client-id',
-  redirectUri: 'com.envoy.mobile:/oauthredirect',
+  redirectUri: 'com.example.mobile:/oauthredirect',
 );
 
 void main() {
@@ -47,7 +47,7 @@ void main() {
     final authorizer = FlutterAppAuthOAuthAuthorizer(
       config: const OAuthConfig(
         googleClientId: 'google-client-id',
-        redirectUri: 'com.envoy.mobile:/oauthredirect',
+        redirectUri: 'com.example.mobile:/oauthredirect',
       ),
     );
 
@@ -69,7 +69,7 @@ void main() {
     final request = authorizer.buildRequest(ConnectedAccountProvider.google);
 
     expect(request.clientId, 'google-client-id');
-    expect(request.redirectUrl, 'com.envoy.mobile:/oauthredirect');
+    expect(request.redirectUrl, 'com.example.mobile:/oauthredirect');
     expect(request.issuer, 'https://accounts.google.com');
     expect(
       request.scopes,
@@ -98,23 +98,55 @@ void main() {
     );
   });
 
-  test('authorize returns only the authorization code', () async {
-    AuthorizationRequest? seen;
+  test(
+    'authorize returns the authorization code, PKCE verifier, and redirect URI',
+    () async {
+      AuthorizationRequest? seen;
+      final authorizer = FlutterAppAuthOAuthAuthorizer(
+        config: _configured,
+        appAuth: _FakeAppAuth((request) async {
+          seen = request;
+          return const AuthorizationResponse(
+            authorizationCode: '  auth-code  ',
+            codeVerifier: '  verifier-for-c045  ',
+          );
+        }),
+      );
+
+      final result = await authorizer.authorize(
+        ConnectedAccountProvider.google,
+      );
+
+      expect(seen, isNotNull);
+      expect(result, isNotNull);
+      expect(result?.authorizationCode, 'auth-code');
+      expect(result?.codeVerifier, 'verifier-for-c045');
+      expect(result?.redirectUri, 'com.example.mobile:/oauthredirect');
+      expect(seen?.redirectUrl, 'com.example.mobile:/oauthredirect');
+    },
+  );
+
+  test('authorize rejects a response with no PKCE verifier', () async {
     final authorizer = FlutterAppAuthOAuthAuthorizer(
       config: _configured,
       appAuth: _FakeAppAuth((request) async {
-        seen = request;
         return const AuthorizationResponse(
-          authorizationCode: '  auth-code  ',
-          codeVerifier: 'verifier-never-leaves-device',
+          authorizationCode: 'auth-code',
+          codeVerifier: '   ',
         );
       }),
     );
 
-    final code = await authorizer.authorize(ConnectedAccountProvider.google);
-
-    expect(seen, isNotNull);
-    expect(code, 'auth-code');
+    await expectLater(
+      authorizer.authorize(ConnectedAccountProvider.google),
+      throwsA(
+        isA<OAuthAuthorizationException>().having(
+          (e) => e.message,
+          'message',
+          contains('PKCE verifier'),
+        ),
+      ),
+    );
   });
 
   test('browser cancellation returns null', () async {

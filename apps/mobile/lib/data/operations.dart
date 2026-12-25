@@ -2094,6 +2094,8 @@ class ConnectConnectedAccountRequest {
   const ConnectConnectedAccountRequest({
     required this.provider,
     required this.authorizationCode,
+    required this.codeVerifier,
+    required this.redirectUri,
   });
 
   /// External provider of this connected account.
@@ -2103,15 +2105,29 @@ class ConnectConnectedAccountRequest {
   /// Service.
   final String authorizationCode;
 
+  /// Transport-only: PKCE code verifier returned by the authorization
+  /// response and sent with the authorization code to the provider token
+  /// endpoint; never stored, logged, or returned.
+  final String codeVerifier;
+
+  /// Transport-only: redirect URI used for the authorization request; sent
+  /// with the authorization code to the provider token endpoint and never
+  /// stored, logged, or returned.
+  final String redirectUri;
+
   factory ConnectConnectedAccountRequest.fromJson(Map<String, dynamic> json) =>
       ConnectConnectedAccountRequest(
         provider: ConnectedAccountProvider.fromWire(json['provider'] as String),
         authorizationCode: json['authorizationCode'] as String,
+        codeVerifier: json['codeVerifier'] as String,
+        redirectUri: json['redirectUri'] as String,
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
     'provider': provider.wireValue,
     'authorizationCode': authorizationCode,
+    'codeVerifier': codeVerifier,
+    'redirectUri': redirectUri,
   };
 
   @override
@@ -2119,13 +2135,16 @@ class ConnectConnectedAccountRequest {
       identical(this, other) ||
       other is ConnectConnectedAccountRequest &&
           provider == other.provider &&
-          authorizationCode == other.authorizationCode;
+          authorizationCode == other.authorizationCode &&
+          codeVerifier == other.codeVerifier &&
+          redirectUri == other.redirectUri;
   @override
-  int get hashCode => Object.hashAll([provider, authorizationCode]);
+  int get hashCode =>
+      Object.hashAll([provider, authorizationCode, codeVerifier, redirectUri]);
 
   @override
   String toString() =>
-      'ConnectConnectedAccountRequest(provider: $provider, authorizationCode: $authorizationCode)';
+      'ConnectConnectedAccountRequest(provider: $provider, authorizationCode: $authorizationCode, codeVerifier: $codeVerifier, redirectUri: $redirectUri)';
 }
 
 /// Connect a Google or Microsoft account. (C-045.)

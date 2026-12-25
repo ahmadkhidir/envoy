@@ -17,14 +17,24 @@ describeLive("provider-live connected account handoff (explicit env flag)", () =
   it("Google token endpoint rejects a dummy authorization code with a ProviderError", async () => {
     const provider = createGoogleProviderFromEnv(process.env);
     await expect(
-      provider.exchangeAuthorizationCode("envoy-live-smoke-invalid-code"),
+      provider.exchangeAuthorizationCode(
+        "envoy-live-smoke-invalid-code",
+        "envoy-live-smoke-verifier",
+        process.env["ENVOY_OAUTH_REDIRECT_URI"] ??
+          "com.example.mobile:/oauthredirect",
+      ),
     ).rejects.toMatchObject({ name: "ProviderError", kind: "rejected" });
   });
 
   it("Microsoft token endpoint rejects a dummy authorization code with a ProviderError", async () => {
     const provider = createMicrosoftProviderFromEnv(process.env);
     await expect(
-      provider.exchangeAuthorizationCode("envoy-live-smoke-invalid-code"),
+      provider.exchangeAuthorizationCode(
+        "envoy-live-smoke-invalid-code",
+        "envoy-live-smoke-verifier",
+        process.env["ENVOY_OAUTH_REDIRECT_URI"] ??
+          "com.example.mobile:/oauthredirect",
+      ),
     ).rejects.toMatchObject({ name: "ProviderError", kind: "rejected" });
   });
 

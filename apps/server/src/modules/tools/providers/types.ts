@@ -97,7 +97,16 @@ export interface ProviderActionResult {
 
 export interface OAuthProviderAdapter {
   readonly provider: ConnectedProvider;
-  exchangeAuthorizationCode(authorizationCode: string): Promise<TokenExchangeResult>;
+  /**
+   * Exchanges the authorization code server-side. [codeVerifier] and
+   * [redirectUri] are transport-only PKCE grant parameters from C-045;
+   * adapters never log, store, or return them.
+   */
+  exchangeAuthorizationCode(
+    authorizationCode: string,
+    codeVerifier: string,
+    redirectUri: string,
+  ): Promise<TokenExchangeResult>;
   revoke(tokens: ProviderTokens): Promise<void>;
   executeAction(input: ProviderActionInput): Promise<ProviderActionResult>;
   undoAction(input: ProviderUndoInput): Promise<{ summary: string }>;

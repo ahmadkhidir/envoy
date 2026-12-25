@@ -134,8 +134,7 @@ abstract class EnvoyApi {
   // execution-result read (C-047).
   Future<List<ListConnectedAccountsResponseItem>> listConnectedAccounts();
   Future<ConnectConnectedAccountResponse> connectConnectedAccount(
-    ConnectedAccountProvider provider,
-    String authorizationCode,
+    ConnectConnectedAccountRequest request,
   );
   Future<DisconnectConnectedAccountResponse> disconnectConnectedAccount(
     String connectedAccountId,

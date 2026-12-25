@@ -50,6 +50,8 @@ export interface ConnectedAccountServiceDeps {
 export interface ConnectConnectedAccountInput {
   provider: string;
   authorizationCode: string;
+  codeVerifier: string;
+  redirectUri: string;
 }
 
 function providerErrorToApi(error: unknown): never {
@@ -97,6 +99,14 @@ export function createConnectedAccountService(
       if (code === "") {
         throw new BadRequestError("Authorization was not completed.");
       }
+      const codeVerifier = input.codeVerifier.trim();
+      if (codeVerifier === "") {
+        throw new BadRequestError("Authorization is missing its PKCE verifier.");
+      }
+      const redirectUri = input.redirectUri.trim();
+      if (redirectUri === "") {
+        throw new BadRequestError("Authorization is missing its redirect URI.");
+      }
       const adapter =
         provider === "google"
           ? deps.providers.google
@@ -111,7 +121,11 @@ export function createConnectedAccountService(
 
       let exchanged;
       try {
-        exchanged = await adapter.exchangeAuthorizationCode(code);
+        exchanged = await adapter.exchangeAuthorizationCode(
+          code,
+          codeVerifier,
+          redirectUri,
+        );
       } catch (error) {
         providerErrorToApi(error);
       }

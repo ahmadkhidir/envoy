@@ -70,6 +70,8 @@ async function exchangeCode(
   fetchImpl: TransportFetch,
   config: OAuthConfig,
   authorizationCode: string,
+  codeVerifier: string,
+  redirectUri: string,
 ): Promise<TokenExchangeResult> {
   const endpoints = microsoftEndpoints(config.tenantId || "common");
   const response = await callGraph(fetchImpl, endpoints.token, {
@@ -80,7 +82,8 @@ async function exchangeCode(
       code: authorizationCode,
       client_id: config.clientId,
       client_secret: config.clientSecret,
-      redirect_uri: config.redirectUri,
+      redirect_uri: redirectUri,
+      code_verifier: codeVerifier,
     }).toString(),
   });
   if (!response.ok) {
@@ -369,8 +372,14 @@ export function createMicrosoftProvider(
   const fetchImpl = resolveTransportFetch(options.fetch);
   return {
     provider: "microsoft",
-    exchangeAuthorizationCode(authorizationCode) {
-      return exchangeCode(fetchImpl, options.config, authorizationCode);
+    exchangeAuthorizationCode(authorizationCode, codeVerifier, redirectUri) {
+      return exchangeCode(
+        fetchImpl,
+        options.config,
+        authorizationCode,
+        codeVerifier,
+        redirectUri,
+      );
     },
     async revoke(tokens) {
       const endpoints = microsoftEndpoints(options.config.tenantId || "common");
@@ -410,9 +419,19 @@ export function createMicrosoftProviderFromEnv(
   const fetchImpl = resolveTransportFetch(options.fetch);
   return {
     provider: "microsoft",
-    async exchangeAuthorizationCode(authorizationCode) {
+    async exchangeAuthorizationCode(
+      authorizationCode,
+      codeVerifier,
+      redirectUri,
+    ) {
       config ??= readMicrosoftConfig(env);
-      return exchangeCode(fetchImpl, config, authorizationCode);
+      return exchangeCode(
+        fetchImpl,
+        config,
+        authorizationCode,
+        codeVerifier,
+        redirectUri,
+      );
     },
     async revoke(tokens) {
       const resolved = config ?? readMicrosoftConfig(env);

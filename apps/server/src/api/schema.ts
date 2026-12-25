@@ -601,7 +601,7 @@ export interface paths {
         put?: never;
         /**
          * Connect a Google or Microsoft account.
-         * @description The mobile app holds no connected-account secrets. authorizationCode is transport-only: exchanged server-side with the provider; credential values stay in the Secrets Store and secretReference is server-derived, never sent by the client.
+         * @description The mobile app holds no connected-account secrets. authorizationCode, codeVerifier, and redirectUri are transport-only OAuth grant fields: exchanged server-side with the provider, never stored, logged, or returned; credential values stay in the Secrets Store and secretReference is server-derived, never sent by the client.
          */
         post: operations["connectConnectedAccount"];
         delete?: never;
@@ -2775,6 +2775,10 @@ export interface operations {
                     provider: components["schemas"]["provider"];
                     /** @description Transport-only: provider authorization code exchanged by the Core Service. */
                     authorizationCode: string;
+                    /** @description Transport-only: PKCE code verifier returned by the authorization response and sent with the authorization code to the provider token endpoint; never stored, logged, or returned. */
+                    codeVerifier: string;
+                    /** @description Transport-only: redirect URI used for the authorization request; sent with the authorization code to the provider token endpoint and never stored, logged, or returned. */
+                    redirectUri: string;
                 };
             };
         };

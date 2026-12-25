@@ -81,6 +81,54 @@ once PostgreSQL is up — `GET /healthz` answers on port 3000. `pnpm dev:mobile`
 app on a connected device or emulator. CI proves the mobile shell boots via the launch widget
 test inside `boot-smoke` instead of building for a device.
 
+### Connected-account OAuth setup (FEAT-008, C-045, ADR-007)
+
+Connecting Google or Microsoft email/calendar accounts uses `flutter_appauth` in the system
+browser (authorization code + PKCE). The mobile app sends the authorization code, PKCE
+`codeVerifier`, and `redirectUri` to the Core Service (`POST /connected-accounts`, C-045); the
+Core Service exchanges them server-side with the provider and keeps the tokens only in the
+Secrets Store (NFR-015).
+
+Server provider variables live in the root `.env` (template [`.env.example`](.env.example)),
+never on the device:
+
+- Google: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
+- Microsoft: `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, optional
+  `MICROSOFT_TENANT_ID` (default `common`)
+- Stripe purchases: `STRIPE_SECRET_KEY`, optional `STRIPE_PAYMENT_METHOD_ID`
+- Optional shared local secret store: `SECRETS_STORE_PATH`
+
+A missing provider client id/secret fails the connect request fast naming the variables. The
+exact redirect URI used for each authorization is carried in C-045's required `redirectUri`
+property and sent unchanged to the provider token endpoint; the legacy
+`GOOGLE_REDIRECT_URI`/`MICROSOFT_REDIRECT_URI` entries in `.env.example` are not used for the
+token exchange.
+
+Mobile public client configuration is passed at build/run time with `--dart-define`:
+
+```
+flutter run \
+  --dart-define=ENVOY_GOOGLE_OAUTH_CLIENT_ID=<google-public-client-id> \
+  --dart-define=ENVOY_MICROSOFT_OAUTH_CLIENT_ID=<microsoft-public-client-id> \
+  --dart-define=ENVOY_OAUTH_REDIRECT_URI=com.example.mobile:/oauthredirect
+```
+
+Register the same redirect URI in the Google and Microsoft developer consoles. The platform
+registration in this repository is:
+
+- Android: `applicationId`/`namespace` `com.example.mobile`; `appAuthRedirectScheme`
+  manifest placeholder `com.example.mobile`; `net.openid.appauth.RedirectUriReceiverActivity`
+  registered for scheme `com.example.mobile` in
+  `apps/mobile/android/app/src/main/AndroidManifest.xml`
+- iOS: bundle identifier `com.example.mobile`; `CFBundleURLTypes` URL scheme
+  `com.example.mobile` (and `CFBundleURLName` `com.example.mobile`) in
+  `apps/mobile/ios/Runner/Info.plist`
+- Redirect URI: `com.example.mobile:/oauthredirect` (scheme `com.example.mobile`, path
+  `/oauthredirect`)
+
+If a client id or the redirect URI define is missing, Screen 06 shows an explicit setup-error
+state naming the missing variables and makes no connect request; there is no fake success path.
+
 ## CI
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request and on pushes

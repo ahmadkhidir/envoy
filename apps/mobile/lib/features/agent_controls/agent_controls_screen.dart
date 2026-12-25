@@ -311,8 +311,10 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
       _screenMessage = null;
     });
     try {
-      final code = await ref.read(oauthAuthorizerProvider).authorize(provider);
-      if (code == null) {
+      final authorization = await ref
+          .read(oauthAuthorizerProvider)
+          .authorize(provider);
+      if (authorization == null) {
         if (!mounted) return;
         setState(() {
           _connecting = false;
@@ -322,7 +324,12 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
       }
       await ref
           .read(agentControlsProvider.notifier)
-          .connectAccount(provider, code);
+          .connectAccount(
+            provider,
+            authorization.authorizationCode,
+            authorization.codeVerifier,
+            authorization.redirectUri,
+          );
       if (!mounted) return;
       setState(() {
         _connecting = false;
