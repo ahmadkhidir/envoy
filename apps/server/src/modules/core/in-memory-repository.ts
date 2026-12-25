@@ -160,6 +160,15 @@ export class InMemoryCoreStore implements CoreStore {
     return this.personalAgents.get(id) ?? null;
   }
 
+  async findPersonalAgentOwnerDisplayName(
+    personalAgentId: string,
+    ownerAccountId: string,
+  ) {
+    const agent = this.personalAgents.get(personalAgentId);
+    if (!agent || agent.accountId !== ownerAccountId) return null;
+    return this.accounts.get(ownerAccountId)?.displayName ?? null;
+  }
+
   async ensurePersonalAgent(record: PersonalAgentRecord) {
     const existing = await this.findPersonalAgentByAccountId(record.accountId);
     if (existing) return { agent: existing, created: false };

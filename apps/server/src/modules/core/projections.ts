@@ -330,13 +330,21 @@ export interface ApprovalRequestProjection {
   counterpartyLabel: string;
   amountMinor?: number;
   amountCurrency?: string;
+  approvalReason?: string;
   status: string;
   decidedAt?: string;
   createdAt: string;
+  /**
+   * Transport-only projection (C-041..C-043 frozen-revision-1): the
+   * requesting PersonalAgent's owner Account.displayName, resolved
+   * server-side. Required because Account.displayName is required.
+   */
+  requesterDisplayName: string;
 }
 
 export function toApprovalRequestProjection(
   record: ApprovalRequestRecord,
+  requesterDisplayName: string,
 ): ApprovalRequestProjection {
   return {
     id: record.id,
@@ -355,11 +363,15 @@ export function toApprovalRequestProjection(
     ...(record.amountMinor !== null && record.amountCurrency !== null
       ? { amountMinor: record.amountMinor, amountCurrency: record.amountCurrency }
       : {}),
+    ...(record.approvalReason !== null
+      ? { approvalReason: record.approvalReason }
+      : {}),
     status: record.status,
     ...(record.decidedAt !== null
       ? { decidedAt: record.decidedAt.toISOString() }
       : {}),
     createdAt: record.createdAt.toISOString(),
+    requesterDisplayName,
   };
 }
 
@@ -537,10 +549,18 @@ export interface ActionLogEntryProjection {
   undoStatus: string;
   relatedEntryId?: string;
   createdAt: string;
+  /**
+   * Transport-only projection (C-049/C-050 frozen-revision-1): the
+   * acting PersonalAgent's owner Account.displayName, resolved
+   * server-side. Present only with personalAgentId; C-051's bare
+   * ActionLogEntry response omits it.
+   */
+  actorDisplayName?: string;
 }
 
 export function toActionLogEntryProjection(
   record: ActionLogRecord,
+  actorDisplayName?: string,
 ): ActionLogEntryProjection {
   return {
     id: record.id,
@@ -568,5 +588,8 @@ export function toActionLogEntryProjection(
       ? { relatedEntryId: record.relatedEntryId }
       : {}),
     createdAt: record.createdAt.toISOString(),
+    ...(record.personalAgentId !== null && actorDisplayName !== undefined
+      ? { actorDisplayName }
+      : {}),
   };
 }

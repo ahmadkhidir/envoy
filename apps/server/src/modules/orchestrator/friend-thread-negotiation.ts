@@ -42,6 +42,7 @@ import {
 } from "../core/thread-disclosure.js";
 import { addParticipantInvitationAuditId } from "../core/thread-participant-invitation.js";
 import {
+  approvalReasonForGate,
   classifySessionIntent,
   evaluatePolicy,
   type PolicyDecision,
@@ -1334,6 +1335,17 @@ export function createFriendThreadNegotiationProcessor(
             .filter((row) => row.accountId !== accountId)
             .map((row) => ownerContexts.get(row.accountId)?.account.displayName)
             .filter((name): name is string => typeof name === "string");
+          const failure = policyFailures.find(
+            (row) => row.accountId === accountId,
+          );
+          const approvalReason = approvalReasonForGate({
+            ...(failure ? { decision: failure.decision } : {}),
+            isContract: info.actionType === "contract",
+            amountMinor: info.amountMinor,
+            amountCurrency: info.amountCurrency,
+            spendLimitMinor: context?.account.spendLimitMinor ?? null,
+            spendCurrency: context?.account.spendCurrency ?? null,
+          });
           await deps.store.insertApprovalRequest({
             id: approvalId,
             accountId,
@@ -1348,6 +1360,7 @@ export function createFriendThreadNegotiationProcessor(
             ).slice(0, 200),
             amountMinor: info.amountMinor,
             amountCurrency: info.amountCurrency,
+            approvalReason,
             status: "pending",
             decidedAt: null,
             createdAt: finishedAt,

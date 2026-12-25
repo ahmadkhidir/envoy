@@ -1,6 +1,7 @@
 import type {
   ActionCategory,
   ApprovalActionType,
+  ApprovalReason,
   PolicyEffect,
   PolicyRuleRecord,
 } from "../core/repository.js";
@@ -131,6 +132,45 @@ export function evaluatePolicy(
     return { decision: "approvalRequired", reason: "spend-limit" };
   }
   return decision;
+}
+
+/**
+ * Deterministic ApprovalRequest.approvalReason for a FEAT-007 gate
+ * (schema.md): contract, overSpendLimit, or highRisk. Only actual gate
+ * triggers map; an explicit approvalRequired rule or a model/thread
+ * escalation with no such trigger returns null so no reason is invented.
+ */
+export interface ApprovalGateFacts {
+  decision?: PolicyDecision;
+  isContract?: boolean;
+  amountMinor?: number | null;
+  amountCurrency?: string | null;
+  spendLimitMinor?: number | null;
+  spendCurrency?: string | null;
+  highRisk?: boolean;
+}
+
+export function approvalReasonForGate(
+  facts: ApprovalGateFacts,
+): ApprovalReason | null {
+  if (
+    facts.decision !== undefined &&
+    facts.decision.decision !== "approvalRequired"
+  ) {
+    return null;
+  }
+  const reason = facts.decision?.reason;
+  if (facts.isContract === true || reason === "contract") return "contract";
+  const purchaseAboveLimit =
+    facts.amountMinor != null &&
+    facts.spendLimitMinor != null &&
+    facts.amountCurrency != null &&
+    facts.spendCurrency != null &&
+    facts.amountCurrency === facts.spendCurrency &&
+    facts.amountMinor > facts.spendLimitMinor;
+  if (reason === "spend-limit" || purchaseAboveLimit) return "overSpendLimit";
+  if (facts.highRisk === true) return "highRisk";
+  return null;
 }
 
 /**

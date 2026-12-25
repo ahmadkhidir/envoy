@@ -31,6 +31,27 @@ export function createApprovalService(
 ) {
   const { store, now, createId } = deps;
 
+  /**
+   * Resolves the requester's owner display name from the PersonalAgent's
+   * owning Account, scoped to the request's owner (C-041..C-043
+   * frozen-revision-1). A missing agent or account is a data-integrity
+   * failure: fail closed with a structured 500 instead of crashing or
+   * serving a broken projection.
+   */
+  async function projectApproval(
+    record: ApprovalRequestRecord,
+  ): Promise<ApprovalRequestProjection> {
+    const requesterDisplayName =
+      await store.findPersonalAgentOwnerDisplayName(
+        record.personalAgentId,
+        record.accountId,
+      );
+    if (requesterDisplayName === null) {
+      throw new Error("approval requester account missing");
+    }
+    return toApprovalRequestProjection(record, requesterDisplayName);
+  }
+
   return {
     async listApprovalRequests(
       actor: ActorContext,
@@ -50,7 +71,7 @@ export function createApprovalService(
         actor.account.id,
         status,
       );
-      return requests.map(toApprovalRequestProjection);
+      return Promise.all(requests.map((request) => projectApproval(request)));
     },
 
     async getApprovalRequest(
@@ -62,7 +83,7 @@ export function createApprovalService(
         actor.account.id,
       );
       if (!request) throw new NotFoundError();
-      return toApprovalRequestProjection(request);
+      return projectApproval(request);
     },
 
     async recordApprovalDecision(
@@ -118,7 +139,7 @@ export function createApprovalService(
           // its own failure outcome and never retries automatically.
         }
       }
-      return toApprovalRequestProjection(result.request);
+      return projectApproval(result.request);
     },
   };
 }

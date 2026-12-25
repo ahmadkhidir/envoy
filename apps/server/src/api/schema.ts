@@ -539,7 +539,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List approval requests. */
+        /**
+         * List approval requests.
+         * @description Each item is an ApprovalRequest plus requesterDisplayName, a server-resolved transport projection from Account.displayName (the owner of the requesting PersonalAgent), not a new ApprovalRequest entity property. approvalReason is carried via the emitted ApprovalRequest schema (change-request #124).
+         */
         get: operations["listApprovalRequests"];
         put?: never;
         post?: never;
@@ -556,7 +559,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read one approval request. */
+        /**
+         * Read one approval request.
+         * @description The response is an ApprovalRequest plus requesterDisplayName, a server-resolved transport projection from Account.displayName (the owner of the requesting PersonalAgent), not a new ApprovalRequest entity property. approvalReason is carried via the emitted ApprovalRequest schema (change-request #124).
+         */
         get: operations["getApprovalRequest"];
         put?: never;
         post?: never;
@@ -577,7 +583,7 @@ export interface paths {
         put?: never;
         /**
          * Record approval or denial for the exact action.
-         * @description Accepted values are approved and denied. Approval covers only the exact action presented; pending never expires into approval (FEAT-007).
+         * @description Accepted values are approved and denied. Approval covers only the exact action presented; pending never expires into approval (FEAT-007). The response is an ApprovalRequest plus requesterDisplayName, a server-resolved transport projection from Account.displayName (the owner of the requesting PersonalAgent), not a new ApprovalRequest entity property; approvalReason is carried via the emitted ApprovalRequest schema (change-request #124).
          */
         post: operations["recordApprovalDecision"];
         delete?: never;
@@ -671,7 +677,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the acting owner's action log newest first. */
+        /**
+         * List the acting owner's action log newest first.
+         * @description Each item is an ActionLogEntry plus optional actorDisplayName, a server-resolved transport projection from Account.displayName (the owner of the acting PersonalAgent), not a new ActionLogEntry entity property. actorDisplayName is present when personalAgentId is present and absent for system or support entries without personalAgentId (change-request #124).
+         */
         get: operations["listActionLog"];
         put?: never;
         post?: never;
@@ -688,7 +697,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read one action log entry. */
+        /**
+         * Read one action log entry.
+         * @description The response is an ActionLogEntry plus optional actorDisplayName, a server-resolved transport projection from Account.displayName (the owner of the acting PersonalAgent), not a new ActionLogEntry entity property. actorDisplayName is present when personalAgentId is present and absent for system or support entries without personalAgentId (change-request #124).
+         */
         get: operations["getActionLogEntry"];
         put?: never;
         post?: never;
@@ -1129,57 +1141,44 @@ export interface components {
          * @enum {string}
          */
         "ApprovalRequest_properties-status": "pending" | "approved" | "denied";
-        /**
-         * ApprovalRequest
-         * @description One exact gated action awaiting or holding the owner's recorded approval decision under FEAT-007.
-         */
-        ApprovalRequest: {
-            /** @description Stable identifier. */
-            id: string;
-            /** @description Personal data. References the deciding owner Account. */
-            accountId: string;
-            /** @description References the requesting PersonalAgent. */
-            personalAgentId: string;
-            /** @description References the originating OwnerSession, when the request arose in one. */
-            ownerSessionId?: string;
-            /** @description References the originating FriendThread, when the request arose in one. */
-            friendThreadId?: string;
-            /**
-             * @description Policy action category of the gated action.
-             * @enum {string}
-             */
-            actionCategory: "messaging" | "scheduling" | "dataSharing" | "purchases";
-            /**
-             * @description Kind of gated action presented to the owner.
-             * @enum {string}
-             */
-            actionType: "email" | "calendar" | "purchase" | "contract" | "other";
-            /** @description Personal data. Exact action presented for approval. */
-            actionSummary: string;
-            /** @description Personal data. Counterparty visible to the owner in the approval request. */
-            counterpartyLabel: string;
-            /** @description Personal data. Financial amount in minor currency units, when the action has one. */
-            amountMinor?: number;
-            /** @description Personal data. Currency of amountMinor. Present exactly when amountMinor is present. */
-            amountCurrency?: string;
-            /**
-             * @description Owner decision state. Pending never expires into approval.
-             * @enum {string}
-             */
-            status: "pending" | "approved" | "denied";
-            /**
-             * Format: date-time
-             * @description Personal data. Time of the recorded owner decision. Present exactly when status is approved or denied.
-             */
-            decidedAt?: string;
-            /**
-             * Format: date-time
-             * @description Creation time (UTC).
-             */
-            createdAt: string;
-        };
-        /** @description Personal data. References the owner Account. */
+        /** @description Personal data. References the deciding owner Account. */
         "properties-accountId": string;
+        /** @description References the requesting PersonalAgent. */
+        personalAgentId: string;
+        /** @description References the originating OwnerSession, when the request arose in one. */
+        ownerSessionId: string;
+        /** @description References the originating FriendThread, when the request arose in one. */
+        friendThreadId: string;
+        /**
+         * @description Policy action category of the gated action.
+         * @enum {string}
+         */
+        "properties-actionCategory": "messaging" | "scheduling" | "dataSharing" | "purchases";
+        /**
+         * @description Kind of gated action presented to the owner.
+         * @enum {string}
+         */
+        actionType: "email" | "calendar" | "purchase" | "contract" | "other";
+        /** @description Personal data. Exact action presented for approval. */
+        actionSummary: string;
+        /** @description Personal data. Counterparty visible to the owner in the approval request. */
+        counterpartyLabel: string;
+        /** @description Personal data. Financial amount in minor currency units, when the action has one. */
+        amountMinor: number;
+        /** @description Personal data. Currency of amountMinor. Present exactly when amountMinor is present. */
+        amountCurrency: string;
+        /**
+         * @description Reason the gated action requires owner approval under FEAT-007: high-risk action, purchase above the owner spend limit, or contract. Optional; present when approval is required by one of these gates.
+         * @enum {string}
+         */
+        approvalReason: "highRisk" | "overSpendLimit" | "contract";
+        /**
+         * Format: date-time
+         * @description Personal data. Time of the recorded owner decision. Present exactly when status is approved or denied.
+         */
+        decidedAt: string;
+        /** @description Personal data. References the owner Account. */
+        "ConnectedAccount_properties-accountId": string;
         /**
          * @description External provider of this connected account.
          * @enum {string}
@@ -1207,18 +1206,16 @@ export interface components {
         /** @description References the ApprovalRequest that gated this action. Present when approval was required. */
         approvalRequestId: string;
         /** @description References the PersonalAgent that acted. */
-        personalAgentId: string;
+        "properties-personalAgentId": string;
         /**
          * @description Kind of connected action attempted.
          * @enum {string}
          */
-        actionType: "emailSend" | "calendarCreate" | "calendarUpdate" | "purchase" | "other";
+        "properties-actionType": "emailSend" | "calendarCreate" | "calendarUpdate" | "purchase" | "other";
         /** @description Personal data. Human-readable action target and parameters summary. */
         targetSummary: string;
         /** @description Personal data. Financial amount in minor currency units for purchases. Present exactly when actionType is purchase. */
-        amountMinor: number;
-        /** @description Personal data. Currency of amountMinor. Present exactly when amountMinor is present. */
-        amountCurrency: string;
+        "properties-amountMinor": number;
         /**
          * @description Execution outcome. Unknown purchase results are never retried automatically.
          * @enum {string}
@@ -1231,6 +1228,37 @@ export interface components {
          * @description Completion time (UTC). Present when status is executed, failed, or denied.
          */
         completedAt: string;
+        /** @description Personal data. References the owner Account this entry belongs to. */
+        "ActionLogEntry_properties-accountId": string;
+        /** @description References the acting PersonalAgent. Absent for system or support entries with no agent. */
+        "ActionLogEntry_properties-personalAgentId": string;
+        /**
+         * @description Who or what took the logged action.
+         * @enum {string}
+         */
+        actorKind: "personalAgent" | "owner" | "system" | "support";
+        /** @description References the subject OwnerSession, when applicable. */
+        "properties-ownerSessionId": string;
+        /** @description References the subject FriendThread, when applicable. */
+        "properties-friendThreadId": string;
+        /** @description References the subject ApprovalRequest, when applicable. */
+        "properties-approvalRequestId": string;
+        /** @description References the subject ConnectedAction, when applicable. */
+        connectedActionId: string;
+        /** @description Personal data. Snapshot of what happened, readable after source records are deleted. */
+        summary: string;
+        /**
+         * @description Result of the logged activity.
+         * @enum {string}
+         */
+        outcome: "completed" | "denied" | "failed" | "approvalRequired" | "undone" | "undoUnavailable" | "recorded";
+        /**
+         * @description Undo eligibility for the logged action.
+         * @enum {string}
+         */
+        undoStatus: "notApplicable" | "available" | "undone" | "unavailable" | "failed";
+        /** @description References the ActionLogEntry this entry undoes or compensates. Present on undo entries. */
+        relatedEntryId: string;
         /**
          * ActionLogEntry
          * @description One append-only record of a personal agent exchange, action, outcome, or undo affecting one owner.
@@ -2660,13 +2688,31 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Approval requests. */
+            /** @description Approval requests, each carrying the requesting personal agent owner's display name. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApprovalRequest"][];
+                    "application/json": {
+                        id: components["schemas"]["id"];
+                        accountId: components["schemas"]["properties-accountId"];
+                        personalAgentId: components["schemas"]["personalAgentId"];
+                        ownerSessionId?: components["schemas"]["ownerSessionId"];
+                        friendThreadId?: components["schemas"]["friendThreadId"];
+                        actionCategory: components["schemas"]["properties-actionCategory"];
+                        actionType: components["schemas"]["actionType"];
+                        actionSummary: components["schemas"]["actionSummary"];
+                        counterpartyLabel: components["schemas"]["counterpartyLabel"];
+                        amountMinor?: components["schemas"]["amountMinor"];
+                        amountCurrency?: components["schemas"]["amountCurrency"];
+                        approvalReason?: components["schemas"]["approvalReason"];
+                        status: components["schemas"]["ApprovalRequest_properties-status"];
+                        decidedAt?: components["schemas"]["decidedAt"];
+                        createdAt: components["schemas"]["createdAt"];
+                        /** @description Transport-only projection: server-resolved Account.displayName of the owner whose PersonalAgent requested this approval; not an ApprovalRequest entity property. */
+                        requesterDisplayName: components["schemas"]["displayName"];
+                    }[];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -2684,13 +2730,31 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Approval request. */
+            /** @description Approval request carrying the requesting personal agent owner's display name. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApprovalRequest"];
+                    "application/json": {
+                        id: components["schemas"]["id"];
+                        accountId: components["schemas"]["properties-accountId"];
+                        personalAgentId: components["schemas"]["personalAgentId"];
+                        ownerSessionId?: components["schemas"]["ownerSessionId"];
+                        friendThreadId?: components["schemas"]["friendThreadId"];
+                        actionCategory: components["schemas"]["properties-actionCategory"];
+                        actionType: components["schemas"]["actionType"];
+                        actionSummary: components["schemas"]["actionSummary"];
+                        counterpartyLabel: components["schemas"]["counterpartyLabel"];
+                        amountMinor?: components["schemas"]["amountMinor"];
+                        amountCurrency?: components["schemas"]["amountCurrency"];
+                        approvalReason?: components["schemas"]["approvalReason"];
+                        status: components["schemas"]["ApprovalRequest_properties-status"];
+                        decidedAt?: components["schemas"]["decidedAt"];
+                        createdAt: components["schemas"]["createdAt"];
+                        /** @description Transport-only projection: server-resolved Account.displayName of the owner whose PersonalAgent requested this approval; not an ApprovalRequest entity property. */
+                        requesterDisplayName: components["schemas"]["displayName"];
+                    };
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -2715,13 +2779,31 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Recorded decision. An approved connected action executes asynchronously and is read via C-047/C-049. */
+            /** @description Recorded decision carrying the requesting personal agent owner's display name. An approved connected action executes asynchronously and is read via C-047/C-049. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApprovalRequest"];
+                    "application/json": {
+                        id: components["schemas"]["id"];
+                        accountId: components["schemas"]["properties-accountId"];
+                        personalAgentId: components["schemas"]["personalAgentId"];
+                        ownerSessionId?: components["schemas"]["ownerSessionId"];
+                        friendThreadId?: components["schemas"]["friendThreadId"];
+                        actionCategory: components["schemas"]["properties-actionCategory"];
+                        actionType: components["schemas"]["actionType"];
+                        actionSummary: components["schemas"]["actionSummary"];
+                        counterpartyLabel: components["schemas"]["counterpartyLabel"];
+                        amountMinor?: components["schemas"]["amountMinor"];
+                        amountCurrency?: components["schemas"]["amountCurrency"];
+                        approvalReason?: components["schemas"]["approvalReason"];
+                        status: components["schemas"]["ApprovalRequest_properties-status"];
+                        decidedAt?: components["schemas"]["decidedAt"];
+                        createdAt: components["schemas"]["createdAt"];
+                        /** @description Transport-only projection: server-resolved Account.displayName of the owner whose PersonalAgent requested this approval; not an ApprovalRequest entity property. */
+                        requesterDisplayName: components["schemas"]["displayName"];
+                    };
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -2748,7 +2830,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         id: components["schemas"]["id"];
-                        accountId: components["schemas"]["properties-accountId"];
+                        accountId: components["schemas"]["ConnectedAccount_properties-accountId"];
                         provider: components["schemas"]["provider"];
                         providerAccountLabel: components["schemas"]["providerAccountLabel"];
                         status: components["schemas"]["ConnectedAccount_properties-status"];
@@ -2791,7 +2873,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         id: components["schemas"]["id"];
-                        accountId: components["schemas"]["properties-accountId"];
+                        accountId: components["schemas"]["ConnectedAccount_properties-accountId"];
                         provider: components["schemas"]["provider"];
                         providerAccountLabel: components["schemas"]["providerAccountLabel"];
                         status: components["schemas"]["ConnectedAccount_properties-status"];
@@ -2826,7 +2908,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         id: components["schemas"]["id"];
-                        accountId: components["schemas"]["properties-accountId"];
+                        accountId: components["schemas"]["ConnectedAccount_properties-accountId"];
                         provider: components["schemas"]["provider"];
                         providerAccountLabel: components["schemas"]["providerAccountLabel"];
                         status: components["schemas"]["ConnectedAccount_properties-status"];
@@ -2860,10 +2942,10 @@ export interface operations {
                         id: components["schemas"]["id"];
                         connectedAccountId: components["schemas"]["connectedAccountId"];
                         approvalRequestId?: components["schemas"]["approvalRequestId"];
-                        personalAgentId: components["schemas"]["personalAgentId"];
-                        actionType: components["schemas"]["actionType"];
+                        personalAgentId: components["schemas"]["properties-personalAgentId"];
+                        actionType: components["schemas"]["properties-actionType"];
                         targetSummary: components["schemas"]["targetSummary"];
-                        amountMinor?: components["schemas"]["amountMinor"];
+                        amountMinor?: components["schemas"]["properties-amountMinor"];
                         amountCurrency?: components["schemas"]["amountCurrency"];
                         status: components["schemas"]["ConnectedAction_properties-status"];
                         resultSummary?: components["schemas"]["resultSummary"];
@@ -2897,10 +2979,10 @@ export interface operations {
                         id: components["schemas"]["id"];
                         connectedAccountId: components["schemas"]["connectedAccountId"];
                         approvalRequestId?: components["schemas"]["approvalRequestId"];
-                        personalAgentId: components["schemas"]["personalAgentId"];
-                        actionType: components["schemas"]["actionType"];
+                        personalAgentId: components["schemas"]["properties-personalAgentId"];
+                        actionType: components["schemas"]["properties-actionType"];
                         targetSummary: components["schemas"]["targetSummary"];
-                        amountMinor?: components["schemas"]["amountMinor"];
+                        amountMinor?: components["schemas"]["properties-amountMinor"];
                         amountCurrency?: components["schemas"]["amountCurrency"];
                         status: components["schemas"]["ConnectedAction_properties-status"];
                         resultSummary?: components["schemas"]["resultSummary"];
@@ -2923,13 +3005,29 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Action log entries. */
+            /** @description Action log entries; agent entries carry the acting personal agent owner's display name. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ActionLogEntry"][];
+                    "application/json": {
+                        id: components["schemas"]["id"];
+                        accountId: components["schemas"]["ActionLogEntry_properties-accountId"];
+                        personalAgentId?: components["schemas"]["ActionLogEntry_properties-personalAgentId"];
+                        actorKind: components["schemas"]["actorKind"];
+                        ownerSessionId?: components["schemas"]["properties-ownerSessionId"];
+                        friendThreadId?: components["schemas"]["properties-friendThreadId"];
+                        approvalRequestId?: components["schemas"]["properties-approvalRequestId"];
+                        connectedActionId?: components["schemas"]["connectedActionId"];
+                        summary: components["schemas"]["summary"];
+                        outcome: components["schemas"]["outcome"];
+                        undoStatus: components["schemas"]["undoStatus"];
+                        relatedEntryId?: components["schemas"]["relatedEntryId"];
+                        createdAt: components["schemas"]["createdAt"];
+                        /** @description Transport-only projection: server-resolved Account.displayName of the owner of the acting PersonalAgent; present when personalAgentId is present, absent for system or support entries without personalAgentId; not an ActionLogEntry entity property. */
+                        actorDisplayName?: components["schemas"]["displayName"];
+                    }[];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -2947,13 +3045,29 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Action log entry. */
+            /** @description Action log entry; agent entries carry the acting personal agent owner's display name. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ActionLogEntry"];
+                    "application/json": {
+                        id: components["schemas"]["id"];
+                        accountId: components["schemas"]["ActionLogEntry_properties-accountId"];
+                        personalAgentId?: components["schemas"]["ActionLogEntry_properties-personalAgentId"];
+                        actorKind: components["schemas"]["actorKind"];
+                        ownerSessionId?: components["schemas"]["properties-ownerSessionId"];
+                        friendThreadId?: components["schemas"]["properties-friendThreadId"];
+                        approvalRequestId?: components["schemas"]["properties-approvalRequestId"];
+                        connectedActionId?: components["schemas"]["connectedActionId"];
+                        summary: components["schemas"]["summary"];
+                        outcome: components["schemas"]["outcome"];
+                        undoStatus: components["schemas"]["undoStatus"];
+                        relatedEntryId?: components["schemas"]["relatedEntryId"];
+                        createdAt: components["schemas"]["createdAt"];
+                        /** @description Transport-only projection: server-resolved Account.displayName of the owner of the acting PersonalAgent; present when personalAgentId is present, absent for system or support entries without personalAgentId; not an ActionLogEntry entity property. */
+                        actorDisplayName?: components["schemas"]["displayName"];
+                    };
                 };
             };
             401: components["responses"]["Unauthorized"];

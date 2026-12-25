@@ -106,6 +106,11 @@ export const approvalStatusEnum = pgEnum("approval_status", [
   "approved",
   "denied",
 ]);
+export const approvalReasonEnum = pgEnum("approval_reason", [
+  "highRisk",
+  "overSpendLimit",
+  "contract",
+]);
 export const connectedProviderEnum = pgEnum("connected_provider", [
   "google",
   "microsoft",
@@ -394,6 +399,7 @@ export const approvalRequests = pgTable("approval_requests", {
   counterpartyLabel: varchar("counterparty_label", { length: 200 }).notNull(),
   amountMinor: integer("amount_minor"),
   amountCurrency: varchar("amount_currency", { length: 3 }),
+  approvalReason: approvalReasonEnum("approval_reason"),
   status: approvalStatusEnum("status").notNull(),
   decidedAt: timestamp("decided_at", { withTimezone: true }),
   createdAt: createdAt(),

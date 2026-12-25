@@ -15,6 +15,13 @@
       "when": 1797734129763,
       "tag": "0001_plain_sprite",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798177522178,
+      "tag": "0002_red_devos",
+      "breakpoints": true
     }
   ]
 }
