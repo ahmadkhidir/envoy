@@ -251,6 +251,8 @@ FakeEnvoyApi _approvalsPopulated() {
         actionType: 'purchase',
         amountMinor: 4000,
         amountCurrency: 'USD',
+        approvalReason: 'overSpendLimit',
+        requesterDisplayName: 'Elena',
       ),
       FakeEnvoyApi.approval(
         id: 'appr-2',
@@ -258,6 +260,8 @@ FakeEnvoyApi _approvalsPopulated() {
         counterpartyLabel: "Jordan Kim's Personal Agent",
         actionCategory: 'dataSharing',
         actionType: 'other',
+        approvalReason: 'highRisk',
+        requesterDisplayName: 'Elena',
       ),
     ];
 }

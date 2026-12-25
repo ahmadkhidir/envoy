@@ -56,18 +56,21 @@ ResponseBody _json(int status, Object? data) => ResponseBody.fromString(
 Map<String, Object?> _entry({
   required String id,
   String? relatedEntryId,
+  String actorKind = 'personalAgent',
+  String? actorDisplayName = 'Elena Vance',
   String outcome = 'completed',
   String undo = 'available',
 }) => {
   'id': id,
   'accountId': 'me-1',
-  'personalAgentId': 'agent-1',
-  'actorKind': 'personalAgent',
+  if (actorKind == 'personalAgent') 'personalAgentId': 'agent-1',
+  'actorKind': actorKind,
   'summary': 'Sent Friday dinner plan.',
   'outcome': outcome,
   'undoStatus': undo,
   if (relatedEntryId != null) 'relatedEntryId': relatedEntryId,
   'createdAt': '2026-12-20T10:00:00.000Z',
+  if (actorDisplayName != null) 'actorDisplayName': actorDisplayName,
 };
 
 Future<DioActionLogApi> _api(_FakeAdapter adapter) async {
@@ -93,6 +96,21 @@ void main() {
     expect(adapter.requests.single.path, '/action-log');
     expect(entries.single.id, 'log-1');
     expect(entries.single.undoStatus, ActionLogEntryUndoStatus.available);
+    expect(entries.single.actorDisplayName, 'Elena Vance');
+  });
+
+  test('C-049 parses system entry without actorDisplayName', () async {
+    final adapter = _FakeAdapter((req) async {
+      return _json(200, [
+        _entry(id: 'log-system', actorKind: 'system', actorDisplayName: null),
+      ]);
+    });
+    final api = await _api(adapter);
+
+    final entries = await api.listActionLog();
+
+    expect(entries.single.actorKind, ActionLogEntryActorKind.system);
+    expect(entries.single.actorDisplayName, isNull);
   });
 
   test('C-050 reads one action log entry', () async {
@@ -106,6 +124,7 @@ void main() {
 
     expect(adapter.requests.single.path, '/action-log/log-2');
     expect(entry.id, 'log-2');
+    expect(entry.actorDisplayName, 'Elena Vance');
   });
 
   test('C-051 posts undo and parses the appended entry', () async {

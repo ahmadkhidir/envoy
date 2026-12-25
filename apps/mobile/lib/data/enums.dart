@@ -155,6 +155,29 @@ enum ApprovalRequestActionType {
 }
 
 /// Wire values for class ApprovalRequest.
+enum ApprovalRequestApprovalReason {
+  highRisk('highRisk'),
+  overSpendLimit('overSpendLimit'),
+  contract('contract');
+
+  const ApprovalRequestApprovalReason(this.wireValue);
+
+  /// The exact JSON wire value.
+  final String wireValue;
+
+  /// Decodes a wire value; throws [FormatException] on drift.
+  static ApprovalRequestApprovalReason fromWire(String value) =>
+      switch (value) {
+        'highRisk' => highRisk,
+        'overSpendLimit' => overSpendLimit,
+        'contract' => contract,
+        _ => throw FormatException(
+          'Unknown ApprovalRequestApprovalReason wire value: $value',
+        ),
+      };
+}
+
+/// Wire values for class ApprovalRequest.
 enum ApprovalRequestStatus {
   pending('pending'),
   approved('approved'),

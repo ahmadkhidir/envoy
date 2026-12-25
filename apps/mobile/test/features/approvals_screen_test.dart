@@ -13,6 +13,7 @@ import 'package:mobile/data/envoy_models.dart';
 import 'package:mobile/l10n/app_strings.dart';
 import 'package:mobile/routing/app_routes.dart';
 import 'package:mobile/shared/shell_scaffold.dart';
+import 'package:mobile/theme/envoy_tokens.dart';
 
 import '../support/fake_envoy_api.dart';
 
@@ -40,6 +41,8 @@ FakeEnvoyApi _seeded() => FakeEnvoyApi()
       counterpartyLabel: 'Riverside Hall',
       amountMinor: 12000,
       amountCurrency: 'USD',
+      approvalReason: 'overSpendLimit',
+      requesterDisplayName: 'Elena Vance',
     ),
   ];
 
@@ -81,12 +84,119 @@ void main() {
       findsNothing,
     );
     expect(find.text('Counterparty: Riverside Hall'), findsNothing);
-    expect(find.textContaining('Requested by'), findsNothing);
+    expect(
+      find.text(AppStrings.approvalRequestedBy('Elena Vance')),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Book Riverside Hall for Saturday'));
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.approvalSheetHeading), findsOneWidget);
     expect(find.text(AppStrings.approvalSheetBody), findsOneWidget);
+  });
+
+  testWidgets('card shows amount prominently and gate reason with kind', (
+    tester,
+  ) async {
+    await _pump(tester, _seeded());
+
+    final amount = tester.widget<Text>(find.text('120.00 USD'));
+    expect(amount.style?.fontSize, EnvoyTypography.heading.fontSize);
+    expect(
+      find.text(
+        AppStrings.approvalKindWithReason(
+          AppStrings.actionPurchase,
+          AppStrings.approvalReasonOverSpendLimit,
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('sheet shows requester, gate reason, and spend-limit warning', (
+    tester,
+  ) async {
+    await _pump(tester, _seeded());
+
+    await tester.tap(find.text('Book Riverside Hall for Saturday'));
+    await tester.pumpAndSettle();
+
+    // Requester line appears on both the list card and inside the sheet.
+    expect(
+      find.text(AppStrings.approvalRequestedBy('Elena Vance')),
+      findsNWidgets(2),
+    );
+    expect(find.text(AppStrings.approvalGateReasonLabel), findsOneWidget);
+    expect(find.text(AppStrings.approvalReasonOverSpendLimit), findsOneWidget);
+    expect(find.text(AppStrings.approvalSpendLimitWarning), findsOneWidget);
+  });
+
+  testWidgets(
+    'high-risk and contract reasons render; spend warning only for limit',
+    (tester) async {
+      final api = FakeEnvoyApi()
+        ..approvals = [
+          FakeEnvoyApi.approval(
+            id: 'appr-high',
+            actionSummary: 'Share phone number with Jordan Kim',
+            counterpartyLabel: "Jordan Kim's personal agent",
+            actionCategory: 'dataSharing',
+            actionType: 'other',
+            approvalReason: 'highRisk',
+            requesterDisplayName: 'Elena Vance',
+          ),
+          FakeEnvoyApi.approval(
+            id: 'appr-contract',
+            actionSummary: 'Sign venue rental contract',
+            counterpartyLabel: 'Riverside Hall',
+            actionCategory: 'dataSharing',
+            actionType: 'contract',
+            approvalReason: 'contract',
+            requesterDisplayName: 'Elena Vance',
+          ),
+        ];
+      await _pump(tester, api);
+
+      expect(
+        find.textContaining(AppStrings.approvalReasonHighRisk),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(AppStrings.approvalReasonContract),
+        findsOneWidget,
+      );
+      expect(find.text(AppStrings.approvalSpendLimitWarning), findsNothing);
+
+      await tester.tap(find.text('Share phone number with Jordan Kim'));
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.approvalReasonHighRisk), findsOneWidget);
+      expect(find.text(AppStrings.approvalSpendLimitWarning), findsNothing);
+    },
+  );
+
+  testWidgets('absent approvalReason renders kind with no gate reason', (
+    tester,
+  ) async {
+    final api = FakeEnvoyApi()
+      ..approvals = [
+        FakeEnvoyApi.approval(
+          id: 'appr-plain',
+          actionSummary: 'Share phone number with Jordan Kim',
+          counterpartyLabel: "Jordan Kim's personal agent",
+          actionCategory: 'dataSharing',
+          actionType: 'other',
+          requesterDisplayName: 'Elena Vance',
+        ),
+      ];
+    await _pump(tester, api);
+
+    expect(find.text('Action · Data sharing'), findsOneWidget);
+    expect(find.text(AppStrings.approvalSpendLimitWarning), findsNothing);
+
+    await tester.tap(find.text('Share phone number with Jordan Kim'));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.approvalGateReasonLabel), findsNothing);
+    expect(find.text(AppStrings.approvalSpendLimitWarning), findsNothing);
   });
 
   testWidgets('sheet shows the exact action; deny records C-043', (

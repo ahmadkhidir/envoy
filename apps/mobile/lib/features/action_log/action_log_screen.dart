@@ -55,7 +55,7 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
     });
   }
 
-  void _select(ActionLogEntry entry) {
+  void _select(ListActionLogResponseItem entry) {
     setState(() {
       _selectedId = entry.id;
       _undoError = null;
@@ -83,7 +83,7 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
     }
   }
 
-  Future<void> _undo(ActionLogEntry entry) async {
+  Future<void> _undo(ListActionLogResponseItem entry) async {
     if (_undoing || _offline) return;
     setState(() {
       _undoing = true;
@@ -123,13 +123,25 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
     }
   }
 
-  String _actorLabel(ActionLogEntryActorKind kind) => switch (kind) {
-    ActionLogEntryActorKind.personalAgent =>
-      AppStrings.actionLogActorPersonalAgent,
-    ActionLogEntryActorKind.owner => AppStrings.actionLogActorOwner,
-    ActionLogEntryActorKind.system => AppStrings.actionLogActorSystem,
-    ActionLogEntryActorKind.support => AppStrings.actionLogActorSupport,
-  };
+  /// Acting personal agent is named from C-049/C-050 actorDisplayName
+  /// (FEAT-009, NFR-025); system/support entries without an agent keep
+  /// their plain actor kind and no agent name.
+  String _actorLabel(ListActionLogResponseItem entry) {
+    switch (entry.actorKind) {
+      case ActionLogEntryActorKind.personalAgent:
+        final name = entry.actorDisplayName?.trim();
+        if (name == null || name.isEmpty) {
+          return AppStrings.actionLogActorPersonalAgent;
+        }
+        return AppStrings.actionLogAgentLabel(name);
+      case ActionLogEntryActorKind.owner:
+        return AppStrings.actionLogActorOwner;
+      case ActionLogEntryActorKind.system:
+        return AppStrings.actionLogActorSystem;
+      case ActionLogEntryActorKind.support:
+        return AppStrings.actionLogActorSupport;
+    }
+  }
 
   String _outcomeLabel(ActionLogEntryOutcome outcome) => switch (outcome) {
     ActionLogEntryOutcome.completed => AppStrings.actionLogOutcomeCompleted,
@@ -157,9 +169,9 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
   /// A later appended undo entry with relatedEntryId points back at
   /// the original entry; derive display state from it without mutating
   /// the append-only original record.
-  ActionLogEntry? _undoMarker(
-    List<ActionLogEntry> entries,
-    ActionLogEntry entry,
+  ListActionLogResponseItem? _undoMarker(
+    List<ListActionLogResponseItem> entries,
+    ListActionLogResponseItem entry,
   ) {
     for (final candidate in entries) {
       if (candidate.id == entry.id) continue;
@@ -174,8 +186,8 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
   }
 
   _UndoDisplay _undoDisplay(
-    List<ActionLogEntry> entries,
-    ActionLogEntry entry,
+    List<ListActionLogResponseItem> entries,
+    ListActionLogResponseItem entry,
   ) {
     final marker = _undoMarker(entries, entry);
     if (marker != null) {
@@ -207,9 +219,18 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
     _UndoDisplay.failed => AppStrings.actionLogUndoFailedPill,
   };
 
-  String? _undoExplanation(_UndoDisplay display) => switch (display) {
+  /// Unavailable undo copy is provider-aware only for entries tied to a
+  /// connected provider action; internal entries use neutral copy
+  /// (issue #127, FEAT-009).
+  String? _undoExplanation(
+    _UndoDisplay display,
+    ListActionLogResponseItem entry,
+  ) => switch (display) {
     _UndoDisplay.notApplicable => AppStrings.actionLogUndoNotApplicable,
-    _UndoDisplay.unavailable => AppStrings.actionLogUndoUnavailable,
+    _UndoDisplay.unavailable =>
+      entry.connectedActionId != null
+          ? AppStrings.actionLogUndoUnavailableProvider
+          : AppStrings.actionLogUndoUnavailable,
     _UndoDisplay.undone => AppStrings.actionLogUndoAlready,
     _UndoDisplay.failed => AppStrings.actionLogUndoFailed,
     _UndoDisplay.available => null,
@@ -226,7 +247,7 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
     return '$date · $time';
   }
 
-  ({String label, String route}) _subjectLink(ActionLogEntry entry) {
+  ({String label, String route}) _subjectLink(ListActionLogResponseItem entry) {
     if (entry.approvalRequestId != null) {
       return (
         label: AppStrings.actionLogOpenApprovals,
@@ -266,22 +287,128 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
     );
   }
 
-  Widget _loading(EnvoyColors colors) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: EnvoySpacing.space8),
-      child: Column(
-        children: [
-          CircularProgressIndicator(
-            strokeWidth: EnvoyFocus.ringWidth,
-            color: colors.primary,
+  Widget _skeletonBar(
+    EnvoyColors colors, {
+    required double widthFactor,
+    required double height,
+  }) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: FractionallySizedBox(
+        widthFactor: widthFactor,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.outline.withValues(alpha: EnvoyOpacity.focusRing),
+            borderRadius: BorderRadius.circular(EnvoyRadii.full),
           ),
-          const SizedBox(height: EnvoySpacing.space3),
-          Text(
-            AppStrings.actionLogLoading,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ],
+          child: SizedBox(height: height),
+        ),
       ),
+    );
+  }
+
+  /// Composed loading holding state over the action-log list region
+  /// (screens/09-action-log.md loading row; issues #114/#127): a real
+  /// list header and entry-shaped skeleton cards with the progress
+  /// status attached to the region instead of a bare centered spinner.
+  Widget _loading(EnvoyColors colors) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Text(
+                AppStrings.actionLogRecentHeading,
+                style: textTheme.headlineSmall,
+              ),
+            ),
+            const SizedBox(width: EnvoySpacing.space2),
+            Text(
+              AppStrings.actionLogNewestFirst,
+              style: EnvoyTypography.caption.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: EnvoySpacing.space3),
+        Semantics(
+          liveRegion: true,
+          label: AppStrings.actionLogLoading,
+          child: Row(
+            children: [
+              SizedBox(
+                width: EnvoySpacing.iconSm,
+                height: EnvoySpacing.iconSm,
+                child: CircularProgressIndicator(
+                  strokeWidth: EnvoyFocus.ringWidth,
+                  color: colors.primary,
+                ),
+              ),
+              const SizedBox(width: EnvoySpacing.space2),
+              Expanded(
+                child: Text(
+                  AppStrings.actionLogLoading,
+                  style: EnvoyTypography.caption.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: EnvoySpacing.space3),
+        for (var i = 0; i < 3; i++) ...[
+          EnvoyCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: _skeletonBar(
+                        colors,
+                        widthFactor: 0.55,
+                        height: EnvoySpacing.space2,
+                      ),
+                    ),
+                    const SizedBox(width: EnvoySpacing.space5),
+                    Expanded(
+                      child: _skeletonBar(
+                        colors,
+                        widthFactor: 0.6,
+                        height: EnvoySpacing.space2,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: EnvoySpacing.space3),
+                _skeletonBar(
+                  colors,
+                  widthFactor: 0.95,
+                  height: EnvoySpacing.space3,
+                ),
+                const SizedBox(height: EnvoySpacing.space2),
+                _skeletonBar(
+                  colors,
+                  widthFactor: 0.7,
+                  height: EnvoySpacing.space3,
+                ),
+                const SizedBox(height: EnvoySpacing.space3),
+                _skeletonBar(
+                  colors,
+                  widthFactor: 0.35,
+                  height: EnvoySpacing.space4,
+                ),
+              ],
+            ),
+          ),
+          if (i < 2) const SizedBox(height: EnvoySpacing.space2),
+        ],
+      ],
     );
   }
 
@@ -332,48 +459,61 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
   }
 
   Widget _entryCard(
-    ActionLogEntry entry,
-    List<ActionLogEntry> entries,
+    ListActionLogResponseItem entry,
+    List<ListActionLogResponseItem> entries,
     EnvoyColors colors, {
     required bool selected,
   }) {
     final display = _undoDisplay(entries, entry);
+    final actorLabel = _actorLabel(entry);
     final actorColor = entry.actorKind == ActionLogEntryActorKind.personalAgent
         ? colors.primary
         : colors.onSurfaceVariant;
     return EnvoyCard(
       variant: EnvoyCardVariant.interactive,
       onTap: () => _select(entry),
-      semanticLabel: entry.summary,
+      semanticLabel: '$actorLabel: ${entry.summary}',
       borderColor: selected ? colors.lagoon500 : colors.outline,
       borderOpacity: selected ? 1 : EnvoyOpacity.borderStrong,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  _actorLabel(entry.actorKind),
-                  style: EnvoyTypography.caption.copyWith(
-                    color: actorColor,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final actor = Text(
+                actorLabel,
+                style: EnvoyTypography.caption.copyWith(
+                  color: actorColor,
+                  fontWeight: FontWeight.w600,
                 ),
-              ),
-              const SizedBox(width: EnvoySpacing.space2),
-              Text(
+              );
+              final time = Text(
                 _timeLabel(context, entry.createdAt),
                 style: EnvoyTypography.caption.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-              ),
-            ],
+              );
+              if (constraints.maxWidth < EnvoySizes.motionPanelMaxWidth) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    actor,
+                    const SizedBox(height: EnvoySpacing.space1),
+                    time,
+                  ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: actor),
+                  const SizedBox(width: EnvoySpacing.space2),
+                  time,
+                ],
+              );
+            },
           ),
           const SizedBox(height: EnvoySpacing.space2),
           Text(
@@ -445,12 +585,13 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
   }
 
   Widget _detailCard(
-    ActionLogEntry entry,
-    List<ActionLogEntry> entries,
+    ListActionLogResponseItem entry,
+    List<ListActionLogResponseItem> entries,
     EnvoyColors colors,
   ) {
     final display = _undoDisplay(entries, entry);
-    final explanation = _undoExplanation(display);
+    final explanation = _undoExplanation(display, entry);
+    final actorLabel = _actorLabel(entry);
     final canUndo =
         display == _UndoDisplay.available ||
         (display == _UndoDisplay.failed &&
@@ -522,7 +663,7 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
                   _detailRow(
                     context,
                     AppStrings.actionLogActorLabel,
-                    _actorLabel(entry.actorKind),
+                    actorLabel,
                   ),
                   _detailRow(
                     context,
@@ -625,7 +766,7 @@ class _ActionLogScreenState extends ConsumerState<ActionLogScreen> {
     final loadFailed = async.hasError && entries == null;
     final offlineInitialLoad = loadFailed && _offline;
 
-    ActionLogEntry? selected;
+    ListActionLogResponseItem? selected;
     if (entries != null && entries.isNotEmpty) {
       selected = entries.firstWhere(
         (entry) => entry.id == _selectedId,

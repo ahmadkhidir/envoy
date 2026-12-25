@@ -80,6 +80,26 @@ Map<String, Object?> _account() => {
   'updatedAt': '2026-12-20T00:00:00.000Z',
 };
 
+Map<String, Object?> _approval({
+  required String id,
+  String? approvalReason,
+  String requesterDisplayName = 'Elena Vance',
+}) => {
+  'id': id,
+  'accountId': 'me-1',
+  'personalAgentId': 'agent-1',
+  'actionCategory': 'purchases',
+  'actionType': 'purchase',
+  'actionSummary': 'Pay deposit',
+  'counterpartyLabel': 'Riverside Hall',
+  'amountMinor': 4000,
+  'amountCurrency': 'USD',
+  if (approvalReason != null) 'approvalReason': approvalReason,
+  'status': 'pending',
+  'createdAt': '2026-12-20T10:00:00.000Z',
+  'requesterDisplayName': requesterDisplayName,
+};
+
 Map<String, Object?> _friendship() => {
   'id': 'fs-1',
   'accountAId': 'me-1',
@@ -157,6 +177,58 @@ void main() {
         friendships.single.accountAConsentStatus,
         FriendshipAccountAConsentStatus.consented,
       );
+    });
+
+    test(
+      'C-041 projects requesterDisplayName and optional approvalReason',
+      () async {
+        final store = await _signedInStore(InMemoryTokenStorage());
+        final adapter = _FakeAdapter((req) async {
+          expect(req.headers.value('Authorization'), 'Bearer access-1');
+          return _json(200, [
+            _approval(id: 'appr-reason', approvalReason: 'overSpendLimit'),
+            _approval(id: 'appr-no-reason'),
+          ]);
+        });
+        final client = _client(adapter, store);
+
+        final approvals = await client.listApprovalRequests();
+
+        expect(adapter.requests.single.path, '/approval-requests');
+        expect(approvals.first.requesterDisplayName, 'Elena Vance');
+        expect(
+          approvals.first.approvalReason,
+          ApprovalRequestApprovalReason.overSpendLimit,
+        );
+        expect(approvals.last.approvalReason, isNull);
+      },
+    );
+
+    test('C-042 and C-043 parse the projected approval response', () async {
+      final store = await _signedInStore(InMemoryTokenStorage());
+      final adapter = _FakeAdapter((req) async {
+        if (req.path == '/approval-requests/appr-1') {
+          expect(req.method, 'GET');
+          return _json(
+            200,
+            _approval(id: 'appr-1', approvalReason: 'highRisk'),
+          );
+        }
+        expect(req.method, 'POST');
+        return _json(200, _approval(id: 'appr-1', approvalReason: 'contract'));
+      });
+      final client = _client(adapter, store);
+
+      final fresh = await client.getApprovalRequest('appr-1');
+      final decided = await client.recordApprovalDecision(
+        'appr-1',
+        ApprovalRequestStatus.denied,
+      );
+
+      expect(fresh.requesterDisplayName, 'Elena Vance');
+      expect(fresh.approvalReason, ApprovalRequestApprovalReason.highRisk);
+      expect(decided.requesterDisplayName, 'Elena Vance');
+      expect(decided.approvalReason, ApprovalRequestApprovalReason.contract);
     });
 
     test('401 refreshes once via C-002 and retries with new token', () async {

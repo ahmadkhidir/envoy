@@ -150,6 +150,8 @@ FakeEnvoyApi _approvalsPopulated() {
         actionType: 'purchase',
         amountMinor: 4000,
         amountCurrency: 'USD',
+        approvalReason: 'overSpendLimit',
+        requesterDisplayName: 'Elena Vance',
       ),
       FakeEnvoyApi.approval(
         id: 'appr-2',
@@ -157,6 +159,8 @@ FakeEnvoyApi _approvalsPopulated() {
         counterpartyLabel: "Jordan Kim's Personal Agent",
         actionCategory: 'dataSharing',
         actionType: 'other',
+        approvalReason: 'highRisk',
+        requesterDisplayName: 'Elena Vance',
       ),
     ];
 }
@@ -166,6 +170,7 @@ FakeEnvoyApi _actionLogPopulated() {
   api.actionLogEntries = [
     FakeEnvoyApi.actionLogEntry(
       id: 'log-1',
+      actorDisplayName: 'Elena Vance',
       summary: 'Paused 40.00 USD Flour + Water deposit for owner approval.',
       outcome: 'approvalRequired',
       undoStatus: 'notApplicable',
@@ -174,6 +179,7 @@ FakeEnvoyApi _actionLogPopulated() {
     ),
     FakeEnvoyApi.actionLogEntry(
       id: 'log-2',
+      actorDisplayName: 'Elena Vance',
       summary:
           "Sent Friday 7:30 PM dinner proposal to Maya's & Samira's "
           'Personal Agents.',
@@ -184,6 +190,7 @@ FakeEnvoyApi _actionLogPopulated() {
     ),
     FakeEnvoyApi.actionLogEntry(
       id: 'log-3',
+      actorDisplayName: 'Elena Vance',
       summary: 'Confirmed Friday 7:30 PM availability in Mission Dolores.',
       outcome: 'recorded',
       undoStatus: 'notApplicable',
@@ -192,6 +199,7 @@ FakeEnvoyApi _actionLogPopulated() {
     ),
     FakeEnvoyApi.actionLogEntry(
       id: 'log-4',
+      actorDisplayName: 'Elena Vance',
       summary:
           "Saved 'Prefers quiet boutique hotels near transit' to "
           'confirmed memory.',

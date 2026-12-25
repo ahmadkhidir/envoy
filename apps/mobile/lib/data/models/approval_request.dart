@@ -20,6 +20,7 @@ class ApprovalRequest {
     required this.counterpartyLabel,
     this.amountMinor,
     this.amountCurrency,
+    this.approvalReason,
     required this.status,
     this.decidedAt,
     required this.createdAt,
@@ -61,6 +62,11 @@ class ApprovalRequest {
   /// is present.
   final String? amountCurrency;
 
+  /// Reason the gated action requires owner approval under FEAT-007:
+  /// high-risk action, purchase above the owner spend limit, or contract.
+  /// Optional; present when approval is required by one of these gates.
+  final ApprovalRequestApprovalReason? approvalReason;
+
   /// Owner decision state. Pending never expires into approval.
   final ApprovalRequestStatus status;
 
@@ -96,6 +102,11 @@ class ApprovalRequest {
         amountCurrency: json['amountCurrency'] == null
             ? null
             : json['amountCurrency'] as String,
+        approvalReason: json['approvalReason'] == null
+            ? null
+            : ApprovalRequestApprovalReason.fromWire(
+                json['approvalReason'] as String,
+              ),
         status: ApprovalRequestStatus.fromWire(json['status'] as String),
         decidedAt: json['decidedAt'] == null
             ? null
@@ -115,6 +126,7 @@ class ApprovalRequest {
     'counterpartyLabel': counterpartyLabel,
     if (amountMinor != null) 'amountMinor': amountMinor,
     if (amountCurrency != null) 'amountCurrency': amountCurrency,
+    if (approvalReason != null) 'approvalReason': approvalReason?.wireValue,
     'status': status.wireValue,
     if (decidedAt != null) 'decidedAt': decidedAt?.toIso8601String(),
     'createdAt': createdAt.toIso8601String(),
@@ -135,6 +147,7 @@ class ApprovalRequest {
           counterpartyLabel == other.counterpartyLabel &&
           amountMinor == other.amountMinor &&
           amountCurrency == other.amountCurrency &&
+          approvalReason == other.approvalReason &&
           status == other.status &&
           decidedAt == other.decidedAt &&
           createdAt == other.createdAt;
@@ -151,6 +164,7 @@ class ApprovalRequest {
     counterpartyLabel,
     amountMinor,
     amountCurrency,
+    approvalReason,
     status,
     decidedAt,
     createdAt,
@@ -158,5 +172,5 @@ class ApprovalRequest {
 
   @override
   String toString() =>
-      'ApprovalRequest(id: $id, accountId: $accountId, personalAgentId: $personalAgentId, ownerSessionId: $ownerSessionId, friendThreadId: $friendThreadId, actionCategory: $actionCategory, actionType: $actionType, actionSummary: $actionSummary, counterpartyLabel: $counterpartyLabel, amountMinor: $amountMinor, amountCurrency: $amountCurrency, status: $status, decidedAt: $decidedAt, createdAt: $createdAt)';
+      'ApprovalRequest(id: $id, accountId: $accountId, personalAgentId: $personalAgentId, ownerSessionId: $ownerSessionId, friendThreadId: $friendThreadId, actionCategory: $actionCategory, actionType: $actionType, actionSummary: $actionSummary, counterpartyLabel: $counterpartyLabel, amountMinor: $amountMinor, amountCurrency: $amountCurrency, approvalReason: $approvalReason, status: $status, decidedAt: $decidedAt, createdAt: $createdAt)';
 }

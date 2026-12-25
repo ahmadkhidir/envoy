@@ -75,10 +75,10 @@ class FakeEnvoyApi
   List<PolicyRule> policyRules = [];
   String? responseDesignText;
   List<ConfirmedMemory> memories = [];
-  List<ApprovalRequest> approvals = [];
+  List<ListApprovalRequestsResponseItem> approvals = [];
   List<ListConnectedAccountsResponseItem> connectedAccounts = [];
   List<ListConnectedActionsResponseItem> connectedActions = [];
-  List<ActionLogEntry> actionLogEntries = [];
+  List<ListActionLogResponseItem> actionLogEntries = [];
   int? spendLimitMinor;
   String? spendCurrency;
 
@@ -238,7 +238,7 @@ class FakeEnvoyApi
     updatedAt: _now,
   );
 
-  static ApprovalRequest approval({
+  static ListApprovalRequestsResponseItem approval({
     required String id,
     String actionSummary = 'Book the venue',
     String counterpartyLabel = 'Riverside Hall',
@@ -246,9 +246,10 @@ class FakeEnvoyApi
     String actionType = 'purchase',
     int? amountMinor,
     String? amountCurrency,
+    String? approvalReason,
     String status = 'pending',
-    String? approvalRequestId,
-  }) => ApprovalRequest(
+    String requesterDisplayName = 'Me',
+  }) => ListApprovalRequestsResponseItem(
     id: id,
     accountId: 'me-1',
     personalAgentId: 'agent-1',
@@ -258,8 +259,12 @@ class FakeEnvoyApi
     counterpartyLabel: counterpartyLabel,
     amountMinor: amountMinor,
     amountCurrency: amountCurrency,
+    approvalReason: approvalReason == null
+        ? null
+        : ApprovalRequestApprovalReason.fromWire(approvalReason),
     status: ApprovalRequestStatus.fromWire(status),
     createdAt: _now,
+    requesterDisplayName: requesterDisplayName,
   );
 
   static FriendThread friendThread({
@@ -356,9 +361,10 @@ class FakeEnvoyApi
     createdAt: _now,
   );
 
-  static ActionLogEntry actionLogEntry({
+  static ListActionLogResponseItem actionLogEntry({
     required String id,
     String actorKind = 'personalAgent',
+    String? actorDisplayName = 'Me',
     String summary = 'Sent Friday dinner plan to Maya.',
     String outcome = 'completed',
     String undoStatus = 'notApplicable',
@@ -368,7 +374,7 @@ class FakeEnvoyApi
     String? approvalRequestId,
     String? connectedActionId,
     DateTime? createdAt,
-  }) => ActionLogEntry(
+  }) => ListActionLogResponseItem(
     id: id,
     accountId: 'me-1',
     personalAgentId: actorKind == 'personalAgent' ? 'agent-1' : null,
@@ -382,6 +388,7 @@ class FakeEnvoyApi
     undoStatus: ActionLogEntryUndoStatus.fromWire(undoStatus),
     relatedEntryId: relatedEntryId,
     createdAt: createdAt ?? _now,
+    actorDisplayName: actorKind == 'personalAgent' ? actorDisplayName : null,
   );
 
   void releaseAgentReply(String sessionId, String body) {
@@ -1201,7 +1208,7 @@ class FakeEnvoyApi
   }
 
   @override
-  Future<List<ApprovalRequest>> listApprovalRequests({
+  Future<List<ListApprovalRequestsResponseItem>> listApprovalRequests({
     ApprovalRequestStatus? status,
   }) async {
     calls.add('listApprovalRequests');
@@ -1212,16 +1219,19 @@ class FakeEnvoyApi
   }
 
   @override
-  Future<ApprovalRequest> getApprovalRequest(String approvalRequestId) async {
+  Future<GetApprovalRequestResponse> getApprovalRequest(
+    String approvalRequestId,
+  ) async {
     calls.add('getApprovalRequest:$approvalRequestId');
     if (getApprovalFailures.isNotEmpty) {
       throw getApprovalFailures.removeAt(0);
     }
-    return approvals.firstWhere((a) => a.id == approvalRequestId);
+    final current = approvals.firstWhere((a) => a.id == approvalRequestId);
+    return GetApprovalRequestResponse.fromJson(current.toJson());
   }
 
   @override
-  Future<ApprovalRequest> recordApprovalDecision(
+  Future<RecordApprovalDecisionResponse> recordApprovalDecision(
     String approvalRequestId,
     ApprovalRequestStatus status,
   ) async {
@@ -1230,7 +1240,7 @@ class FakeEnvoyApi
     if (approvalFailures.isNotEmpty) throw approvalFailures.removeAt(0);
     final index = approvals.indexWhere((a) => a.id == approvalRequestId);
     final current = approvals[index];
-    final decided = ApprovalRequest(
+    final decided = ListApprovalRequestsResponseItem(
       id: current.id,
       accountId: current.accountId,
       personalAgentId: current.personalAgentId,
@@ -1242,13 +1252,15 @@ class FakeEnvoyApi
       counterpartyLabel: current.counterpartyLabel,
       amountMinor: current.amountMinor,
       amountCurrency: current.amountCurrency,
+      approvalReason: current.approvalReason,
       status: status,
       decidedAt: _now,
       createdAt: current.createdAt,
+      requesterDisplayName: current.requesterDisplayName,
     );
     approvals = [...approvals];
     approvals[index] = decided;
-    return decided;
+    return RecordApprovalDecisionResponse.fromJson(decided.toJson());
   }
 
   @override
@@ -1369,7 +1381,7 @@ class FakeEnvoyApi
   }
 
   @override
-  Future<List<ActionLogEntry>> listActionLog() async {
+  Future<List<ListActionLogResponseItem>> listActionLog() async {
     calls.add('listActionLog');
     if (listActionLogGate != null) await listActionLogGate!.future;
     if (actionLogPersistentError != null) throw actionLogPersistentError!;
@@ -1380,12 +1392,14 @@ class FakeEnvoyApi
   }
 
   @override
-  Future<ActionLogEntry> getActionLogEntry(String actionLogEntryId) async {
+  Future<GetActionLogEntryResponse> getActionLogEntry(
+    String actionLogEntryId,
+  ) async {
     calls.add('getActionLogEntry:$actionLogEntryId');
     if (getActionLogEntryFailures.isNotEmpty) {
       throw getActionLogEntryFailures.removeAt(0);
     }
-    return actionLogEntries.firstWhere(
+    final current = actionLogEntries.firstWhere(
       (entry) => entry.id == actionLogEntryId,
       orElse: () => throw const EnvoyApiException(
         statusCode: 404,
@@ -1393,6 +1407,7 @@ class FakeEnvoyApi
         message: 'Action log entry not found.',
       ),
     );
+    return GetActionLogEntryResponse.fromJson(current.toJson());
   }
 
   @override
@@ -1404,11 +1419,13 @@ class FakeEnvoyApi
       (entry) => entry.id == actionLogEntryId,
     );
     final outcome = undoOutcome;
+    // Server appends an owner undo entry tied to the original
+    // (action-log-service.ts appendUndoEntry, C-051).
     final appended = ActionLogEntry(
       id: 'log-undo-${_actionLogSeq++}',
       accountId: original.accountId,
       personalAgentId: original.personalAgentId,
-      actorKind: original.actorKind,
+      actorKind: ActionLogEntryActorKind.owner,
       ownerSessionId: original.ownerSessionId,
       friendThreadId: original.friendThreadId,
       approvalRequestId: original.approvalRequestId,
@@ -1426,7 +1443,12 @@ class FakeEnvoyApi
       relatedEntryId: original.id,
       createdAt: original.createdAt.add(const Duration(minutes: 1)),
     );
-    actionLogEntries = [appended, ...actionLogEntries];
+    final appendedItem = ListActionLogResponseItem.fromJson({
+      ...appended.toJson(),
+      if (original.actorDisplayName != null)
+        'actorDisplayName': original.actorDisplayName,
+    });
+    actionLogEntries = [appendedItem, ...actionLogEntries];
     return appended;
   }
 

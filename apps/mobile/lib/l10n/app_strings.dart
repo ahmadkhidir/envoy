@@ -417,11 +417,27 @@ abstract final class AppStrings {
   static const String approvalTargetAccountLabel = 'Target account';
   static const String approvalAmountLabel = 'Amount';
   static const String approvalActionLabel = 'Action type';
+  static const String approvalGateReasonLabel = 'Gate reason';
   static const String approvalDetailsLabel = 'Details';
   static const String approvalRequestedLabel = 'Requested';
+  static const String approvalReasonHighRisk = 'High risk';
+  static const String approvalReasonOverSpendLimit = 'Exceeds spend limit';
+  static const String approvalReasonContract = 'Contract';
+  static const String approvalSpendLimitWarning =
+      'This purchase exceeds your per-purchase spend limit.';
   static String pendingCount(int count) =>
       count == 1 ? '1 pending' : '$count pending';
   static String approvalRequestedLine(String date) => 'Requested $date';
+
+  /// Requester line on Screen 08 list cards and decision sheet, naming
+  /// the owner of the requesting personal agent (FEAT-007, NFR-025).
+  static String approvalRequestedBy(String requesterDisplayName) =>
+      'Requested by $requesterDisplayName\'s personal agent (AI)';
+
+  /// Gate reason shown beside the action category/type on Screen 08
+  /// (FEAT-007).
+  static String approvalKindWithReason(String kind, String reason) =>
+      '$kind · $reason';
   static const String approvalsEmptyHeading = 'No pending approvals';
   static const String approvalsEmptyBody =
       'New requests will wait here for your decision.';
@@ -460,7 +476,9 @@ abstract final class AppStrings {
   static const String actionLogUndoNotApplicable =
       'Undo doesn\'t apply to this entry.';
   static const String actionLogUndoUnavailable =
-      'The provider doesn\'t support undoing this action.';
+      'Undo isn\'t available for this entry.';
+  static const String actionLogUndoUnavailableProvider =
+      'The connected provider doesn\'t support undoing this action.';
   static const String actionLogUndoAlready = 'This action is already undone.';
   static const String actionLogUndoFailed =
       'The last undo attempt failed. Try again.';
@@ -475,7 +493,12 @@ abstract final class AppStrings {
   static const String actionLogOutcomeUndone = 'Undone';
   static const String actionLogOutcomeUndoUnavailable = 'Undo unavailable';
   static const String actionLogOutcomeRecorded = 'Recorded';
-  static const String actionLogActorPersonalAgent = 'Personal agent';
+  static const String actionLogActorPersonalAgent = 'Personal agent (AI)';
+
+  /// Acting personal agent named on Screen 09 entries (FEAT-009,
+  /// NFR-025): `<owner display name>'s personal agent (AI)`.
+  static String actionLogAgentLabel(String actorDisplayName) =>
+      '$actorDisplayName\'s personal agent (AI)';
   static const String actionLogActorOwner = 'You';
   static const String actionLogActorSystem = 'System';
   static const String actionLogActorSupport = 'Support';

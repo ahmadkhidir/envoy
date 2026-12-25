@@ -121,6 +121,7 @@ FakeEnvoyApi _actionLogPopulated() {
   api.actionLogEntries = [
     FakeEnvoyApi.actionLogEntry(
       id: 'log-1',
+      actorDisplayName: 'Elena',
       summary: 'Paused 40.00 USD Flour + Water deposit for owner approval.',
       outcome: 'approvalRequired',
       undoStatus: 'notApplicable',
@@ -129,6 +130,7 @@ FakeEnvoyApi _actionLogPopulated() {
     ),
     FakeEnvoyApi.actionLogEntry(
       id: 'log-2',
+      actorDisplayName: 'Elena',
       summary:
           'Sent Friday 7:30 PM dinner proposal to Maya\'s & Samira\'s '
           'Personal Agents.',
@@ -139,6 +141,7 @@ FakeEnvoyApi _actionLogPopulated() {
     ),
     FakeEnvoyApi.actionLogEntry(
       id: 'log-3',
+      actorDisplayName: 'Elena',
       summary: 'Confirmed Friday 7:30 PM availability in Mission Dolores.',
       outcome: 'recorded',
       undoStatus: 'notApplicable',
@@ -147,6 +150,7 @@ FakeEnvoyApi _actionLogPopulated() {
     ),
     FakeEnvoyApi.actionLogEntry(
       id: 'log-4',
+      actorDisplayName: 'Elena',
       summary:
           'Saved \'Prefers quiet boutique hotels near transit\' to '
           'confirmed memory.',
@@ -224,6 +228,8 @@ void main() {
         find.textContaining('Sent Friday 7:30 PM dinner proposal').first,
       );
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(AppStrings.actionLogUndoAction));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(AppStrings.actionLogUndoAction));
       await tester.pumpAndSettle();
       await _fitHeight(tester, width);
@@ -238,6 +244,8 @@ void main() {
       await tester.tap(
         find.textContaining('Sent Friday 7:30 PM dinner proposal').first,
       );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(AppStrings.actionLogUndoAction));
       await tester.pumpAndSettle();
       await tester.tap(find.text(AppStrings.actionLogUndoAction));
       await tester.pumpAndSettle();
@@ -264,6 +272,8 @@ void main() {
       await tester.tap(
         find.textContaining('Sent Friday 7:30 PM dinner proposal').first,
       );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(AppStrings.actionLogUndoAction));
       await tester.pumpAndSettle();
       await tester.tap(find.text(AppStrings.actionLogUndoAction));
       await tester.pumpAndSettle();
