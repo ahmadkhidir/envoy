@@ -200,6 +200,65 @@ export interface ApprovalRequestRecord {
   createdAt: Date;
 }
 
+export type ConnectedProvider = "google" | "microsoft";
+export type ConnectedAccountStatus = "connected" | "revoked" | "expired";
+export interface ConnectedAccountRecord {
+  id: string;
+  accountId: string;
+  provider: ConnectedProvider;
+  providerAccountLabel: string;
+  externalAccountId: string;
+  secretReference: string;
+  status: ConnectedAccountStatus;
+  connectedAt: Date;
+  revokedAt: Date | null;
+  updatedAt: Date;
+}
+
+export interface ConnectedAccountPatch {
+  providerAccountLabel?: string;
+  externalAccountId?: string;
+  secretReference?: string;
+  status?: ConnectedAccountStatus;
+  revokedAt?: Date | null;
+  updatedAt: Date;
+}
+
+export type ConnectedActionType =
+  | "emailSend"
+  | "calendarCreate"
+  | "calendarUpdate"
+  | "purchase"
+  | "other";
+export type ConnectedActionStatus =
+  | "proposed"
+  | "executed"
+  | "failed"
+  | "denied"
+  | "unknown";
+export interface ConnectedActionRecord {
+  id: string;
+  connectedAccountId: string;
+  approvalRequestId: string | null;
+  personalAgentId: string;
+  actionType: ConnectedActionType;
+  targetSummary: string;
+  amountMinor: number | null;
+  amountCurrency: string | null;
+  idempotencyKey: string;
+  status: ConnectedActionStatus;
+  resultSummary: string | null;
+  createdAt: Date;
+  completedAt: Date | null;
+}
+
+export interface ConnectedActionPatch {
+  approvalRequestId?: string | null;
+  status?: ConnectedActionStatus;
+  resultSummary?: string | null;
+  completedAt?: Date | null;
+}
+
 export type FriendThreadStatus = "pending" | "active" | "closed";
 export type NegotiationStatus =
   | "proposed"
@@ -596,6 +655,62 @@ export interface CoreStore {
     decision: { status: "approved" | "denied"; decidedAt: Date },
     audit: ActionLogRecord,
   ): Promise<RecordApprovalDecisionResult>;
+
+  // Connected accounts (FEAT-008, C-044..C-046, NFR-015/NFR-034).
+  // Credential values never enter these rows: secretReference is the
+  // only link into the Secrets Store.
+  listConnectedAccountsForAccount(
+    accountId: string,
+  ): Promise<ConnectedAccountRecord[]>;
+  findConnectedAccountByIdForAccount(
+    connectedAccountId: string,
+    accountId: string,
+  ): Promise<ConnectedAccountRecord | null>;
+  insertConnectedAccount(
+    record: ConnectedAccountRecord,
+  ): Promise<ConnectedAccountRecord>;
+  updateConnectedAccountForAccount(
+    connectedAccountId: string,
+    accountId: string,
+    patch: ConnectedAccountPatch,
+  ): Promise<ConnectedAccountRecord | null>;
+
+  // Connected actions (FEAT-008, C-047..C-048). Reads join the owning
+  // connected account so an owner never sees another owner's action.
+  listConnectedActionsForAccount(
+    accountId: string,
+  ): Promise<ConnectedActionRecord[]>;
+  findConnectedActionByIdForAccount(
+    connectedActionId: string,
+    accountId: string,
+  ): Promise<ConnectedActionRecord | null>;
+  findConnectedActionById(
+    connectedActionId: string,
+  ): Promise<ConnectedActionRecord | null>;
+  findConnectedActionByIdempotencyKey(
+    idempotencyKey: string,
+  ): Promise<ConnectedActionRecord | null>;
+  /**
+   * Insert-or-return-existing keyed by idempotencyKey: a duplicate step
+   * delivery returns the recorded row without re-executing (FEAT-008).
+   */
+  insertConnectedActionIfAbsent(
+    record: ConnectedActionRecord,
+  ): Promise<{ action: ConnectedActionRecord; created: boolean }>;
+  updateConnectedActionForAccount(
+    connectedActionId: string,
+    accountId: string,
+    patch: ConnectedActionPatch,
+  ): Promise<ConnectedActionRecord | null>;
+
+  // Action log reads and append-only writes (FEAT-009, C-049..C-051).
+  listActionLogEntriesForAccount(
+    accountId: string,
+  ): Promise<ActionLogRecord[]>;
+  findActionLogEntryByIdForAccount(
+    entryId: string,
+    accountId: string,
+  ): Promise<ActionLogRecord | null>;
 }
 
 /**

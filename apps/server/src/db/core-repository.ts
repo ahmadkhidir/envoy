@@ -16,6 +16,8 @@ import {
   approvalRequests,
   authSessions,
   confirmedMemories,
+  connectedAccounts,
+  connectedActions,
   friendGroupMembers,
   friendGroups,
   friendships,
@@ -31,6 +33,9 @@ import {
 } from "./schema.js";
 import {
   EmailSubjectMismatchError,
+  type ActionLogRecord,
+  type ConnectedAccountRecord,
+  type ConnectedActionRecord,
   type CoreStore,
   type FriendshipPatch,
   type RotateSessionResult,
@@ -979,6 +984,177 @@ export function createDrizzleCoreStore(database: Database): CoreStore {
         await tx.insert(actionLogEntries).values(audit);
         return { kind: "recorded", request: row } as const;
       });
+    },
+
+    async listConnectedAccountsForAccount(accountId) {
+      return db
+        .select()
+        .from(connectedAccounts)
+        .where(eq(connectedAccounts.accountId, accountId))
+        .orderBy(
+          asc(connectedAccounts.connectedAt),
+          asc(connectedAccounts.id),
+        ) as Promise<ConnectedAccountRecord[]>;
+    },
+
+    async findConnectedAccountByIdForAccount(connectedAccountId, accountId) {
+      const [row] = await db
+        .select()
+        .from(connectedAccounts)
+        .where(
+          and(
+            eq(connectedAccounts.id, connectedAccountId),
+            eq(connectedAccounts.accountId, accountId),
+          ),
+        )
+        .limit(1);
+      return (row as ConnectedAccountRecord | undefined) ?? null;
+    },
+
+    async insertConnectedAccount(record) {
+      const [row] = await db
+        .insert(connectedAccounts)
+        .values(record)
+        .returning();
+      return row as ConnectedAccountRecord;
+    },
+
+    async updateConnectedAccountForAccount(connectedAccountId, accountId, patch) {
+      const [row] = await db
+        .update(connectedAccounts)
+        .set({ ...patch })
+        .where(
+          and(
+            eq(connectedAccounts.id, connectedAccountId),
+            eq(connectedAccounts.accountId, accountId),
+          ),
+        )
+        .returning();
+      return (row as ConnectedAccountRecord | undefined) ?? null;
+    },
+
+    async listConnectedActionsForAccount(accountId) {
+      const rows = await db
+        .select({ action: connectedActions })
+        .from(connectedActions)
+        .innerJoin(
+          connectedAccounts,
+          eq(connectedAccounts.id, connectedActions.connectedAccountId),
+        )
+        .where(eq(connectedAccounts.accountId, accountId))
+        .orderBy(
+          asc(connectedActions.createdAt),
+          asc(connectedActions.id),
+        );
+      return rows.map((row) => row.action as ConnectedActionRecord);
+    },
+
+    async findConnectedActionByIdForAccount(connectedActionId, accountId) {
+      const [row] = await db
+        .select({ action: connectedActions })
+        .from(connectedActions)
+        .innerJoin(
+          connectedAccounts,
+          eq(connectedAccounts.id, connectedActions.connectedAccountId),
+        )
+        .where(
+          and(
+            eq(connectedActions.id, connectedActionId),
+            eq(connectedAccounts.accountId, accountId),
+          ),
+        )
+        .limit(1);
+      return (row?.action as ConnectedActionRecord | undefined) ?? null;
+    },
+
+    async findConnectedActionById(connectedActionId) {
+      const [row] = await db
+        .select()
+        .from(connectedActions)
+        .where(eq(connectedActions.id, connectedActionId))
+        .limit(1);
+      return (row as ConnectedActionRecord | undefined) ?? null;
+    },
+
+    async findConnectedActionByIdempotencyKey(idempotencyKey) {
+      const [row] = await db
+        .select()
+        .from(connectedActions)
+        .where(eq(connectedActions.idempotencyKey, idempotencyKey))
+        .limit(1);
+      return (row as ConnectedActionRecord | undefined) ?? null;
+    },
+
+    async insertConnectedActionIfAbsent(record) {
+      const inserted = await db
+        .insert(connectedActions)
+        .values(record)
+        .onConflictDoNothing({ target: connectedActions.idempotencyKey })
+        .returning();
+      if (inserted[0]) {
+        return {
+          action: inserted[0] as ConnectedActionRecord,
+          created: true,
+        };
+      }
+      const [existing] = await db
+        .select()
+        .from(connectedActions)
+        .where(eq(connectedActions.idempotencyKey, record.idempotencyKey))
+        .limit(1);
+      if (!existing) {
+        throw new Error("connected action idempotency insert lost a race");
+      }
+      return { action: existing as ConnectedActionRecord, created: false };
+    },
+
+    async updateConnectedActionForAccount(connectedActionId, accountId, patch) {
+      return db.transaction(async (tx) => {
+        const [owned] = await tx
+          .select({ id: connectedActions.id })
+          .from(connectedActions)
+          .innerJoin(
+            connectedAccounts,
+            eq(connectedAccounts.id, connectedActions.connectedAccountId),
+          )
+          .where(
+            and(
+              eq(connectedActions.id, connectedActionId),
+              eq(connectedAccounts.accountId, accountId),
+            ),
+          )
+          .limit(1);
+        if (!owned) return null;
+        const [row] = await tx
+          .update(connectedActions)
+          .set({ ...patch })
+          .where(eq(connectedActions.id, connectedActionId))
+          .returning();
+        return (row as ConnectedActionRecord | undefined) ?? null;
+      });
+    },
+
+    async listActionLogEntriesForAccount(accountId) {
+      const rows = await db
+        .select()
+        .from(actionLogEntries)
+        .where(eq(actionLogEntries.accountId, accountId))
+        .orderBy(desc(actionLogEntries.createdAt), desc(actionLogEntries.id));
+      return rows as unknown as ActionLogRecord[];
+    },
+
+    async findActionLogEntryByIdForAccount(entryId, accountId) {
+      const [row] = await db
+        .select()
+        .from(actionLogEntries)
+        .where(
+          and(
+            eq(actionLogEntries.id, entryId),
+            eq(actionLogEntries.accountId, accountId),
+          ),
+        )
+        .limit(1);
+      return (row as unknown as ActionLogRecord | undefined) ?? null;
     },
   };
 }

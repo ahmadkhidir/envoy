@@ -183,6 +183,16 @@ const addThreadParticipantBody = {
   },
 } as const;
 
+const connectConnectedAccountBody = {
+  type: "object",
+  additionalProperties: false,
+  required: ["provider", "authorizationCode"],
+  properties: {
+    provider: { type: "string", enum: ["google", "microsoft"] },
+    authorizationCode: { type: "string", minLength: 1 },
+  },
+} as const;
+
 /**
  * Core Service HTTP routes for the frozen friendship/account surface
  * (C-001..C-016, C-052) and the Phase 2 owner-control surface
@@ -822,5 +832,82 @@ export function registerCoreRoutes<
       );
       return reply.status(201).send(created);
     },
+  );
+
+  // Connected accounts, connected actions, and action log with undo
+  // (C-044..C-051, FEAT-008/FEAT-009). Responses never carry provider
+  // tokens, secret references, or idempotency keys.
+  app.get(
+    "/connected-accounts",
+    { preHandler: requireActor },
+    async (request: FastifyRequest) =>
+      core.connectedAccounts.listConnectedAccounts(request.actor),
+  );
+
+  app.post<{
+    Body: { provider: string; authorizationCode: string };
+  }>(
+    "/connected-accounts",
+    { preHandler: requireActor, schema: { body: connectConnectedAccountBody } },
+    async (request, reply) => {
+      const created = await core.connectedAccounts.connectConnectedAccount(
+        request.actor,
+        request.body,
+      );
+      return reply.status(201).send(created);
+    },
+  );
+
+  app.delete<{ Params: { connectedAccountId: string } }>(
+    "/connected-accounts/:connectedAccountId",
+    { preHandler: requireActor },
+    async (request) =>
+      core.connectedAccounts.disconnectConnectedAccount(
+        request.actor,
+        request.params.connectedAccountId,
+      ),
+  );
+
+  app.get(
+    "/connected-actions",
+    { preHandler: requireActor },
+    async (request: FastifyRequest) =>
+      core.connectedActions.listConnectedActions(request.actor),
+  );
+
+  app.get<{ Params: { connectedActionId: string } }>(
+    "/connected-actions/:connectedActionId",
+    { preHandler: requireActor },
+    async (request) =>
+      core.connectedActions.getConnectedAction(
+        request.actor,
+        request.params.connectedActionId,
+      ),
+  );
+
+  app.get(
+    "/action-log",
+    { preHandler: requireActor },
+    async (request: FastifyRequest) => core.actionLog.listActionLog(request.actor),
+  );
+
+  app.get<{ Params: { actionLogEntryId: string } }>(
+    "/action-log/:actionLogEntryId",
+    { preHandler: requireActor },
+    async (request) =>
+      core.actionLog.getActionLogEntry(
+        request.actor,
+        request.params.actionLogEntryId,
+      ),
+  );
+
+  app.post<{ Params: { actionLogEntryId: string } }>(
+    "/action-log/:actionLogEntryId/undo",
+    { preHandler: requireActor },
+    async (request) =>
+      core.actionLog.undoActionLogEntry(
+        request.actor,
+        request.params.actionLogEntryId,
+      ),
   );
 }

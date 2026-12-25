@@ -1,42 +1,5 @@
 {
   "format_version": 1,
   "schemathesis_version": "4.36.4",
-  "entries": [
-    {
-      "id": "e16f30",
-      "operation": "GET /action-log",
-      "check": "status_code_conformance",
-      "failure": "UndefinedStatusCode",
-      "signature": "404",
-      "first_seen": "2026-12-20",
-      "last_seen": "2026-12-20"
-    },
-    {
-      "id": "d54b9b",
-      "operation": "GET /connected-accounts",
-      "check": "status_code_conformance",
-      "failure": "UndefinedStatusCode",
-      "signature": "404",
-      "first_seen": "2026-12-20",
-      "last_seen": "2026-12-20"
-    },
-    {
-      "id": "0f9d62",
-      "operation": "GET /connected-actions",
-      "check": "status_code_conformance",
-      "failure": "UndefinedStatusCode",
-      "signature": "404",
-      "first_seen": "2026-12-20",
-      "last_seen": "2026-12-20"
-    },
-    {
-      "id": "57e8d5",
-      "operation": "POST /connected-accounts",
-      "check": "status_code_conformance",
-      "failure": "UndefinedStatusCode",
-      "signature": "404",
-      "first_seen": "2026-12-20",
-      "last_seen": "2026-12-20"
-    }
-  ]
+  "entries": []
 }

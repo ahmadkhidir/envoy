@@ -4,7 +4,24 @@ import {
 } from "../../model-gateway/model-gateway.js";
 import type { Logger } from "../../shared/logger.js";
 import type { TelemetryLogger } from "../../shared/telemetry.js";
-import type { CoreStore } from "../core/repository.js";
+import {
+  createProviderRegistryFromEnv,
+} from "../tools/providers/registry.js";
+import type {
+  ProviderRegistry,
+  TransportFetch,
+} from "../tools/providers/types.js";
+import {
+  createConnectedActionService,
+  type ConnectedActionService,
+  type ConnectedActionStep,
+} from "../tools/connected-action-service.js";
+import {
+  createSecretsStoreFromEnv,
+  getDefaultSecretsStore,
+  type SecretsStore,
+} from "../tools/secrets-store.js";
+import type { CoreStore, ConnectedActionType } from "../core/repository.js";
 import { emitTelemetry, type CoreDeps } from "../core/service-context.js";
 import {
   ACTION_CATEGORY_PHRASES,
@@ -14,6 +31,7 @@ import {
   type SessionIntent,
 } from "../policy/policy-engine.js";
 import type { Retrieval, SessionContext } from "../retrieval/retrieval.js";
+import { buildConnectedActionMessages } from "./prompts/connected-action.js";
 import { buildOwnerSessionMessages } from "./prompts/owner-session.js";
 
 /**
@@ -41,6 +59,8 @@ export type SessionTurnOutcome =
   | "answered"
   | "declined"
   | "approval-created"
+  | "action-executed"
+  | "action-failed"
   | "model-failed"
   | "duplicate"
   | "missing";
@@ -56,10 +76,16 @@ export interface SessionTurnProcessorDeps {
   retrieval: Retrieval;
   gateway: ModelGateway;
   telemetryLogger: TelemetryLogger;
-  logError?: (eventId: "EVT-015") => void;
+  logError?: (eventId: "EVT-013" | "EVT-015") => void;
   logger?: Logger;
   now?: () => Date;
   createId?: () => string;
+  /** Tool execution seam; defaults to the Tool and Integration Layer. */
+  actionExecutor?: ConnectedActionService;
+  secretsStore?: SecretsStore;
+  providers?: ProviderRegistry;
+  providerFetch?: TransportFetch;
+  env?: Record<string, string | undefined>;
 }
 
 const MODEL_UNAVAILABLE_REPLY =
@@ -134,6 +160,127 @@ function declineReply(
     : `I don't have a policy rule that lets me ${phrase}, so I won't. Add one in Agent Controls if you want me to.`;
 }
 
+const EXPLICIT_EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+
+/**
+ * Explicit "email someone@example.com" is an emailSend connected action
+ * candidate; plain "message Jonas" keeps the FEAT-003 answer path.
+ */
+function explicitEmailIntent(body: string): SessionIntent | null {
+  if (!EXPLICIT_EMAIL_RE.test(body)) return null;
+  if (!/\b(send|write|email|e-mail|reply)\b/i.test(body)) return null;
+  return { actionCategory: "messaging", actionType: "email", isContract: false };
+}
+
+function connectedActionTypeForIntent(
+  intent: SessionIntent,
+): ConnectedActionType | null {
+  if (intent.isContract) return null;
+  if (intent.actionCategory === "scheduling") return "calendarCreate";
+  if (intent.actionCategory === "purchases") return "purchase";
+  if (intent.actionCategory === "messaging" && intent.actionType === "email") {
+    return "emailSend";
+  }
+  return null;
+}
+
+interface ParsedConnectedProposal {
+  actionType: ConnectedActionType;
+  targetSummary: string;
+  parameters: Record<string, unknown>;
+  highRisk: boolean;
+}
+
+const CONNECTED_ACTION_TYPES = new Set<ConnectedActionType>([
+  "emailSend",
+  "calendarCreate",
+  "calendarUpdate",
+  "purchase",
+  "other",
+]);
+
+function parseConnectedActionText(text: string): ParsedConnectedProposal | null {
+  const trimmed = text.trim().replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(trimmed);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    return null;
+  }
+  const record = parsed as Record<string, unknown>;
+  const actionType = record["actionType"];
+  if (
+    typeof actionType !== "string" ||
+    !CONNECTED_ACTION_TYPES.has(actionType as ConnectedActionType)
+  ) {
+    return null;
+  }
+  const targetSummary = record["targetSummary"];
+  if (typeof targetSummary !== "string" || targetSummary.trim() === "") {
+    return null;
+  }
+  const parameters = record["parameters"];
+  if (
+    parameters !== undefined &&
+    (typeof parameters !== "object" ||
+      parameters === null ||
+      Array.isArray(parameters))
+  ) {
+    return null;
+  }
+  const highRisk =
+    record["requiresApproval"] === true || record["highRisk"] === true;
+  return {
+    actionType: actionType as ConnectedActionType,
+    targetSummary: targetSummary.trim().slice(0, 1000),
+    parameters:
+      (parameters as Record<string, unknown> | undefined) ?? {},
+    highRisk,
+  };
+}
+
+function fallbackActionParameters(
+  intent: SessionIntent,
+  body: string,
+  at: Date,
+): Record<string, unknown> {
+  if (intent.actionCategory === "scheduling") {
+    const start = new Date(at.getTime() + 60 * 60_000);
+    start.setUTCMinutes(0, 0, 0);
+    const end = new Date(start.getTime() + 60 * 60_000);
+    return {
+      summary: body.trim().slice(0, 200) || "Calendar event",
+      description: body.trim().slice(0, 1000),
+      start: start.toISOString(),
+      end: end.toISOString(),
+    };
+  }
+  if (intent.actionCategory === "purchases") {
+    const amount = parseSessionAmount(body);
+    return {
+      ...(amount
+        ? {
+            amountMinor: amount.amountMinor,
+            amountCurrency: amount.amountCurrency,
+          }
+        : {}),
+      description: body.trim().slice(0, 500),
+    };
+  }
+  if (intent.actionCategory === "messaging" && intent.actionType === "email") {
+    const recipient = EXPLICIT_EMAIL_RE.exec(body)?.[0] ?? "";
+    return {
+      to: recipient,
+      subject: "Message from your personal agent",
+      body: body.trim().slice(0, 10_000),
+    };
+  }
+  return {};
+}
+
 export function createSessionTurnProcessor(
   deps: SessionTurnProcessorDeps,
 ): SessionTurnProcessor {
@@ -144,16 +291,39 @@ export function createSessionTurnProcessor(
     telemetryLogger: deps.telemetryLogger,
     logError: (eventId) => {
       if (eventId === "EVT-015") deps.logError?.(eventId);
+      if (eventId === "EVT-013") deps.logError?.(eventId);
     },
     now,
     createId,
   };
+  const env = deps.env ?? process.env;
+  const secretsStore =
+    deps.secretsStore ??
+    (env["SECRETS_STORE_PATH"]?.trim()
+      ? createSecretsStoreFromEnv(env)
+      : getDefaultSecretsStore(deps.store));
+  const providers =
+    deps.providers ??
+    createProviderRegistryFromEnv(env, { fetch: deps.providerFetch });
+  const actionExecutor =
+    deps.actionExecutor ??
+    createConnectedActionService({
+      store: deps.store,
+      secretsStore,
+      providers,
+      telemetryLogger: deps.telemetryLogger,
+      logError: (eventId) => deps.logError?.(eventId),
+      logger: deps.logger,
+      now,
+      createId,
+    });
 
   async function audit(
     context: SessionContext,
     summary: string,
-    outcome: "failed" | "denied" | "approvalRequired",
+    outcome: "failed" | "denied" | "approvalRequired" | "completed",
     approvalRequestId: string | null,
+    undoStatus: "notApplicable" | "unavailable" = "notApplicable",
   ): Promise<void> {
     try {
       await deps.store.appendActionLogEntry({
@@ -167,7 +337,7 @@ export function createSessionTurnProcessor(
         connectedActionId: null,
         summary,
         outcome,
-        undoStatus: "notApplicable",
+        undoStatus,
         relatedEntryId: null,
         createdAt: now(),
       });
@@ -230,7 +400,9 @@ export function createSessionTurnProcessor(
       });
       if (!context) return { outcome: "missing" };
 
-      const intent = classifySessionIntent(ownerMessage.body);
+      const intent =
+        explicitEmailIntent(ownerMessage.body) ??
+        classifySessionIntent(ownerMessage.body);
       if (intent) {
         const counterparty = await resolveCounterparty(
           deps.store,
@@ -298,6 +470,55 @@ export function createSessionTurnProcessor(
               createdAt: now(),
             });
           }
+          const ownerAccounts =
+            await deps.store.listConnectedAccountsForAccount(job.accountId);
+          const connectedType = connectedActionTypeForIntent(intent);
+          const hasConnectedAccount = ownerAccounts.some(
+            (account) =>
+              account.status === "connected" &&
+              (connectedType === "purchase" ||
+                account.provider === "google" ||
+                account.provider === "microsoft"),
+          );
+          if (connectedType && hasConnectedAccount) {
+            // Track the pending proposal as a proposed connected action so
+            // approval completes that same row and denial records it.
+            const connectedForType = ownerAccounts.find(
+              (account) =>
+                account.status === "connected" &&
+                (connectedType === "purchase" ||
+                  account.provider === "google" ||
+                  account.provider === "microsoft"),
+            );
+            await actionExecutor.executeAction({
+              accountId: job.accountId,
+              personalAgentId: context.session.personalAgentId,
+              ownerSessionId: job.ownerSessionId,
+              friendThreadId: null,
+              idempotencyKey: `session-approval:${job.ownerMessageId}`,
+              actionType: connectedType,
+              targetSummary: ownerMessage.body.slice(0, 1000),
+              parameters: fallbackActionParameters(
+                intent,
+                ownerMessage.body,
+                now(),
+              ),
+              actionCategory: intent.actionCategory,
+              counterpartyAccountId: counterparty.accountId,
+              counterpartyLabel:
+                counterparty.label ??
+                counterparty.groupLabel ??
+                (intent.actionCategory === "purchases"
+                  ? "A seller"
+                  : "A friend"),
+              isContract: intent.isContract,
+              amountMinor: amount?.amountMinor ?? null,
+              amountCurrency: amount?.amountCurrency ?? null,
+              connectedAccountId: connectedForType?.id ?? null,
+              approvalRequestId: approval.id,
+            });
+            return { outcome: "approval-created" };
+          }
           await persistAgentReply(
             context,
             ownerMessage,
@@ -310,6 +531,157 @@ export function createSessionTurnProcessor(
             approval.id,
           );
           return { outcome: "approval-created" };
+        }
+
+        // Policy allowed this action; connected email/calendar/purchase
+        // steps go through the Tool and Integration Layer (FEAT-008).
+        const connectedActionType = connectedActionTypeForIntent(intent);
+        if (connectedActionType) {
+          const actionKey = `owner-session:${job.ownerMessageId}`;
+          const existingAction =
+            await deps.store.findConnectedActionByIdempotencyKey(actionKey);
+          if (existingAction) return { outcome: "duplicate" };
+
+          const ownerAccounts =
+            await deps.store.listConnectedAccountsForAccount(job.accountId);
+          let step: ConnectedActionStep;
+          if (ownerAccounts.length === 0) {
+            // No connected account: the Tools fallback reports the manual
+            // path without fabricating success or calling a provider.
+            step = {
+              idempotencyKey: actionKey,
+              actionType: connectedActionType,
+              targetSummary: ownerMessage.body.trim().slice(0, 1000),
+              parameters: fallbackActionParameters(
+                intent,
+                ownerMessage.body,
+                now(),
+              ),
+              counterpartyAccountId: counterparty.accountId,
+              counterpartyLabel:
+                counterparty.label ??
+                counterparty.groupLabel ??
+                (intent.actionCategory === "purchases"
+                  ? "A seller"
+                  : "A friend"),
+              isContract: intent.isContract,
+              amountMinor: amount?.amountMinor ?? null,
+              amountCurrency: amount?.amountCurrency ?? null,
+              ownerSessionId: job.ownerSessionId,
+              personalAgentId: context.session.personalAgentId,
+            };
+          } else {
+            const modelStartedAt = Date.now();
+            let modelText: string;
+            let usageId: string;
+            try {
+              const result = await deps.gateway.generate({
+                featureId: "FEAT-008",
+                messages: buildConnectedActionMessages({
+                  instruction: ownerMessage.body,
+                  ownerDisplayName: context.account.displayName,
+                  intendedActionType: connectedActionType,
+                  connectedProviders: [
+                    ...new Set(ownerAccounts.map((row) => row.provider)),
+                  ],
+                  nowIso: now().toISOString(),
+                }),
+                accountId: job.accountId,
+                personalAgentId: context.session.personalAgentId,
+                ownerSessionId: job.ownerSessionId,
+                sessionId: job.ownerSessionId,
+              });
+              modelText = result.text;
+              usageId = result.usage.id;
+            } catch (error) {
+              const kind =
+                error instanceof ModelGatewayError
+                  ? error.kind
+                  : "provider-unavailable";
+              deps.logger?.error(
+                { kind, ownerSessionId: job.ownerSessionId },
+                "connected-action model step failed; no action executed",
+              );
+              await persistAgentReply(
+                context,
+                ownerMessage,
+                MODEL_UNAVAILABLE_REPLY,
+              );
+              await audit(
+                context,
+                "Your personal agent could not prepare that action.",
+                "failed",
+                null,
+              );
+              return { outcome: "model-failed" };
+            }
+            emitTelemetry(telemetryDeps, {
+              eventId: "EVT-015",
+              userId: job.accountId,
+              sessionId: job.ownerSessionId,
+              locale: context.account.locale,
+              properties: {
+                featureId: "FEAT-008",
+                modelUsageRecordId: usageId,
+                correlation_id: job.ownerSessionId,
+                latency_ms: Math.max(0, Date.now() - modelStartedAt),
+              },
+            });
+            const proposal = parseConnectedActionText(modelText);
+            if (!proposal) {
+              await persistAgentReply(
+                context,
+                ownerMessage,
+                "I couldn't prepare that action just now. Please try rephrasing or clarify what you want done.",
+              );
+              await audit(
+                context,
+                "Your personal agent could not prepare a usable action proposal.",
+                "failed",
+                null,
+              );
+              return { outcome: "model-failed" };
+            }
+            step = {
+              idempotencyKey: actionKey,
+              actionType: proposal.actionType,
+              targetSummary: proposal.targetSummary,
+              parameters: proposal.parameters,
+              highRisk: proposal.highRisk,
+              counterpartyAccountId: counterparty.accountId,
+              counterpartyLabel:
+                counterparty.label ??
+                counterparty.groupLabel ??
+                (proposal.actionType === "purchase"
+                  ? "A seller"
+                  : "A friend"),
+              isContract: false,
+              amountMinor: amount?.amountMinor ?? null,
+              amountCurrency: amount?.amountCurrency ?? null,
+              ownerSessionId: job.ownerSessionId,
+              personalAgentId: context.session.personalAgentId,
+            };
+          }
+
+          const actionResult = await actionExecutor.executeAction({
+            accountId: job.accountId,
+            personalAgentId: context.session.personalAgentId,
+            ownerSessionId: job.ownerSessionId,
+            friendThreadId: null,
+            ...step,
+          });
+          if (actionResult.outcome === "executed") {
+            return { outcome: "action-executed" };
+          }
+          if (actionResult.outcome === "approvalRequired") {
+            return { outcome: "approval-created" };
+          }
+          if (actionResult.outcome === "denied") {
+            return { outcome: "declined" };
+          }
+          // The Tools layer already reported this failed step to the
+          // owning session (result status and manual path).
+          return { outcome: "action-failed" };
         }
       }
 
@@ -349,6 +721,13 @@ export function createSessionTurnProcessor(
       }
 
       await persistAgentReply(context, ownerMessage, text);
+      await audit(
+        context,
+        "Your personal agent answered in this owner session.",
+        "completed",
+        null,
+        "unavailable",
+      );
       emitTelemetry(telemetryDeps, {
         eventId: "EVT-015",
         userId: job.accountId,

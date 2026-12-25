@@ -5,6 +5,8 @@ import {
   type ApprovalRequestRecord,
   type AuthSessionRecord,
   type ConfirmedMemoryRecord,
+  type ConnectedAccountRecord,
+  type ConnectedActionRecord,
   type CoreStore,
   type FriendGroupMemberRecord,
   type FriendGroupRecord,
@@ -49,6 +51,8 @@ export class InMemoryCoreStore implements CoreStore {
   readonly responseDesigns = new Map<string, ResponseDesignRecord>();
   readonly confirmedMemories = new Map<string, ConfirmedMemoryRecord>();
   readonly approvalRequests = new Map<string, ApprovalRequestRecord>();
+  readonly connectedAccounts = new Map<string, ConnectedAccountRecord>();
+  readonly connectedActions = new Map<string, ConnectedActionRecord>();
 
   /** Test seed: registers a thread and its participants (later-phase data). */
   seedThread(friendThreadId: string, accountIds: string[]): void {
@@ -813,5 +817,141 @@ export class InMemoryCoreStore implements CoreStore {
     this.approvalRequests.set(approvalRequestId, next);
     this.actionLogEntries.set(audit.id, audit);
     return { kind: "recorded", request: next } as const;
+  }
+
+  async listConnectedAccountsForAccount(accountId: string) {
+    return [...this.connectedAccounts.values()]
+      .filter((row) => row.accountId === accountId)
+      .sort((a, b) => {
+        const byTime = a.connectedAt.getTime() - b.connectedAt.getTime();
+        return byTime !== 0 ? byTime : a.id.localeCompare(b.id);
+      });
+  }
+
+  async findConnectedAccountByIdForAccount(
+    connectedAccountId: string,
+    accountId: string,
+  ) {
+    const row = this.connectedAccounts.get(connectedAccountId);
+    return row && row.accountId === accountId ? row : null;
+  }
+
+  async insertConnectedAccount(record: ConnectedAccountRecord) {
+    this.connectedAccounts.set(record.id, record);
+    return record;
+  }
+
+  async updateConnectedAccountForAccount(
+    connectedAccountId: string,
+    accountId: string,
+    patch: Parameters<CoreStore["updateConnectedAccountForAccount"]>[2],
+  ) {
+    const row = await this.findConnectedAccountByIdForAccount(
+      connectedAccountId,
+      accountId,
+    );
+    if (!row) return null;
+    const next: ConnectedAccountRecord = {
+      ...row,
+      ...(patch.providerAccountLabel !== undefined
+        ? { providerAccountLabel: patch.providerAccountLabel }
+        : {}),
+      ...(patch.externalAccountId !== undefined
+        ? { externalAccountId: patch.externalAccountId }
+        : {}),
+      ...(patch.secretReference !== undefined
+        ? { secretReference: patch.secretReference }
+        : {}),
+      ...(patch.status !== undefined ? { status: patch.status } : {}),
+      ...(patch.revokedAt !== undefined ? { revokedAt: patch.revokedAt } : {}),
+      updatedAt: patch.updatedAt,
+    };
+    this.connectedAccounts.set(connectedAccountId, next);
+    return next;
+  }
+
+  private connectedActionOwner(action: ConnectedActionRecord): string | null {
+    return (
+      this.connectedAccounts.get(action.connectedAccountId)?.accountId ?? null
+    );
+  }
+
+  async listConnectedActionsForAccount(accountId: string) {
+    return this.byCreated(
+      [...this.connectedActions.values()].filter(
+        (row) => this.connectedActionOwner(row) === accountId,
+      ),
+    );
+  }
+
+  async findConnectedActionByIdForAccount(
+    connectedActionId: string,
+    accountId: string,
+  ) {
+    const row = this.connectedActions.get(connectedActionId);
+    if (!row) return null;
+    return this.connectedActionOwner(row) === accountId ? row : null;
+  }
+
+  async findConnectedActionById(connectedActionId: string) {
+    return this.connectedActions.get(connectedActionId) ?? null;
+  }
+
+  async findConnectedActionByIdempotencyKey(idempotencyKey: string) {
+    for (const row of this.connectedActions.values()) {
+      if (row.idempotencyKey === idempotencyKey) return row;
+    }
+    return null;
+  }
+
+  async insertConnectedActionIfAbsent(record: ConnectedActionRecord) {
+    const existing = await this.findConnectedActionByIdempotencyKey(
+      record.idempotencyKey,
+    );
+    if (existing) return { action: existing, created: false };
+    this.connectedActions.set(record.id, record);
+    return { action: record, created: true };
+  }
+
+  async updateConnectedActionForAccount(
+    connectedActionId: string,
+    accountId: string,
+    patch: Parameters<CoreStore["updateConnectedActionForAccount"]>[2],
+  ) {
+    const row = await this.findConnectedActionByIdForAccount(
+      connectedActionId,
+      accountId,
+    );
+    if (!row) return null;
+    const next: ConnectedActionRecord = {
+      ...row,
+      ...(patch.approvalRequestId !== undefined
+        ? { approvalRequestId: patch.approvalRequestId }
+        : {}),
+      ...(patch.status !== undefined ? { status: patch.status } : {}),
+      ...(patch.resultSummary !== undefined
+        ? { resultSummary: patch.resultSummary }
+        : {}),
+      ...(patch.completedAt !== undefined
+        ? { completedAt: patch.completedAt }
+        : {}),
+    };
+    this.connectedActions.set(connectedActionId, next);
+    return next;
+  }
+
+  async listActionLogEntriesForAccount(accountId: string) {
+    const rows = [...this.actionLogEntries.values()].filter(
+      (row) => row.accountId === accountId,
+    );
+    // Newest first; stable sort keeps later-appended entries ahead on
+    // equal timestamps (deterministic test clocks).
+    rows.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+    return rows.reverse();
+  }
+
+  async findActionLogEntryByIdForAccount(entryId: string, accountId: string) {
+    const row = this.actionLogEntries.get(entryId);
+    return row && row.accountId === accountId ? row : null;
   }
 }
