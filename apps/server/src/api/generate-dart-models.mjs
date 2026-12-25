@@ -13,6 +13,7 @@ import process from "node:process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { mergeSchemaAllOf } from "./schema-allof.mjs";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url)); // apps/server/src/api
 const repoRoot = resolve(scriptDir, "../../../..");
@@ -111,6 +112,19 @@ function registerEnum(name, values, source) {
 // Descriptor kinds: string | int | double | bool | datetime | enum | model | list
 const pendingClasses = []; // { name, schema, contractId, doc, file }
 
+function resolveRefSchema(ref) {
+  const [filePart, fragment] = ref.split("#");
+  const file = filePart.split("/").pop();
+  const entity = entityByFile.get(file);
+  if (!entity) throw new Error(`Unresolvable schema reference: ${ref}`);
+  if (!fragment) return entity;
+  const match = fragment.match(/^\/properties\/(.+)$/);
+  if (!match) throw new Error(`Unsupported schema reference fragment: ${ref}`);
+  const propSchema = entity.properties?.[decodeURIComponent(match[1])];
+  if (!propSchema) throw new Error(`Referenced property does not exist: ${ref}`);
+  return propSchema;
+}
+
 function resolveRef(ref, _enumContext) {
   const [filePart, fragment] = ref.split("#");
   const file = filePart.split("/").pop();
@@ -121,14 +135,16 @@ function resolveRef(ref, _enumContext) {
   }
   const match = fragment.match(/^\/properties\/(.+)$/);
   if (!match) throw new Error(`Unsupported schema reference fragment: ${ref}`);
-  const propSchema = entity.properties?.[decodeURIComponent(match[1])];
-  if (!propSchema) throw new Error(`Referenced property does not exist: ${ref}`);
+  const propSchema = resolveRefSchema(ref);
   return resolveSchema(propSchema, `${entity.title}${pascal(match[1])}`, `entity ${entity.title}`);
 }
 
 function resolveSchema(schema, enumContext, nestedContext) {
   if (schema === null || typeof schema !== "object") {
     throw new Error(`Expected a schema object for ${enumContext}`);
+  }
+  if (Array.isArray(schema.allOf)) {
+    schema = mergeSchemaAllOf(schema, enumContext, resolveRefSchema);
   }
   if (schema.$ref) return resolveRef(schema.$ref, enumContext);
   if (Array.isArray(schema.enum)) {
