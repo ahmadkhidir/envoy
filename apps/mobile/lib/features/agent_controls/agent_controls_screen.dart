@@ -5,9 +5,11 @@
 // region wired to C-032..C-036 (policy by category x
 // relationship/group, response design) and C-005 (spend limit),
 // with conflict/missing-permission errors surfaced; connected
-// accounts wired to C-044..C-046 (connect via C-045; the server
-// endpoint lands in Phase 4, failures surface contract errors —
-// never fake success). Server state in `agentControlsProvider`
+// accounts wired to C-044..C-046 (system-browser authorization code +
+// PKCE via flutter_appauth, code sent to C-045, tokens never on
+// device; missing provider configuration renders an explicit setup
+// error — never fake success; disconnect revokes via C-046). Server
+// state in `agentControlsProvider`
 // (ADR-004); this widget owns the editor draft and field state.
 // Failed saves keep unsaved edits in the form (screen 06 error
 // state); offline keeps cached controls readable, saves disabled.
@@ -23,6 +25,8 @@ import '../../l10n/app_strings.dart';
 import '../../routing/app_routes.dart';
 import '../../shared/shell_scaffold.dart';
 import '../../theme/envoy_tokens.dart';
+import 'oauth_authorizer.dart';
+import 'oauth_providers.dart';
 
 class AgentControlsScreen extends ConsumerStatefulWidget {
   const AgentControlsScreen({super.key});
@@ -56,12 +60,14 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
   final TextEditingController _responseDesign = TextEditingController();
   bool _formSeeded = false;
 
-  // Connected accounts.
+  // Connected accounts. OAuth authorization runs in the system
+  // browser through [oauthAuthorizerProvider]; only the returned
+  // authorization code is sent to C-045 (never stored on device).
   ConnectedAccountProvider _provider = ConnectedAccountProvider.google;
-  final TextEditingController _authCode = TextEditingController();
   bool _connecting = false;
   String? _connectError;
-  String? _connectFieldError;
+  String? _connectNotice;
+  bool _connectSetupError = false;
   String? _disconnectBusyId;
   String? _disconnectError;
 
@@ -74,7 +80,6 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
     _spendAmount.dispose();
     _spendCurrency.dispose();
     _responseDesign.dispose();
-    _authCode.dispose();
     super.dispose();
   }
 
@@ -274,30 +279,72 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
     }
   }
 
+  String _providerLabel(ConnectedAccountProvider provider) =>
+      provider == ConnectedAccountProvider.google
+      ? AppStrings.providerGoogle
+      : AppStrings.providerMicrosoft;
+
+  /// C-045 failures that name missing provider configuration are a
+  /// setup problem, not a transient retry: render them as the
+  /// explicit setup-error state and never report a connection.
+  bool _isSetupFailure(EnvoyApiException error, String message) {
+    final text = '${error.code} ${message.toLowerCase()}';
+    return text.contains('not_configured') ||
+        text.contains('not configured') ||
+        text.contains('setup') ||
+        text.contains('providerconfig') ||
+        text.contains('missing') ||
+        text.contains('envoy_google_oauth') ||
+        text.contains('envoy_microsoft_oauth') ||
+        text.contains('oauth_client');
+  }
+
   Future<void> _connect() async {
     if (_connecting || _offline) return;
-    final code = _authCode.text.trim();
-    if (code.isEmpty) {
-      setState(() => _connectFieldError = AppStrings.authCodeRequired);
-      return;
-    }
+    final provider = _provider;
+    final providerLabel = _providerLabel(provider);
     setState(() {
       _connecting = true;
       _connectError = null;
-      _connectFieldError = null;
+      _connectNotice = null;
+      _connectSetupError = false;
       _screenMessage = null;
     });
     try {
+      final code = await ref.read(oauthAuthorizerProvider).authorize(provider);
+      if (code == null) {
+        if (!mounted) return;
+        setState(() {
+          _connecting = false;
+          _connectNotice = AppStrings.oauthCancelled;
+        });
+        return;
+      }
       await ref
           .read(agentControlsProvider.notifier)
-          .connectAccount(_provider, code);
+          .connectAccount(provider, code);
       if (!mounted) return;
       setState(() {
         _connecting = false;
         _offlineOverride = false;
         _screenMessage = AppStrings.connectDone;
       });
-      _authCode.clear();
+    } on OAuthProviderNotConfiguredException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _connecting = false;
+        _connectSetupError = true;
+        _connectError = AppStrings.oauthSetupError(
+          providerLabel,
+          error.missingVariables.join(', '),
+        );
+      });
+    } on OAuthAuthorizationException {
+      if (!mounted) return;
+      setState(() {
+        _connecting = false;
+        _connectError = AppStrings.oauthLaunchError;
+      });
     } on EnvoyOfflineException {
       if (!mounted) return;
       setState(() {
@@ -309,11 +356,18 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
       if (!mounted) return;
       setState(() {
         _connecting = false;
-        // Surface the contract error; never fake success while
-        // the C-045 server endpoint is pending (Phase 4).
-        _connectError = error.message.isEmpty
-            ? AppStrings.connectError
-            : '${AppStrings.connectError} ${error.message}';
+        final message = error.message.trim();
+        if (_isSetupFailure(error, message)) {
+          _connectSetupError = true;
+          _connectError = AppStrings.oauthServerSetupError(
+            providerLabel,
+            message.isEmpty ? AppStrings.oauthSetupNamedConfig : message,
+          );
+        } else {
+          _connectError = message.isEmpty
+              ? AppStrings.connectError
+              : '${AppStrings.connectError} $message';
+        }
       });
     }
   }
@@ -1049,9 +1103,7 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
 
   Widget _connectedSection(AgentControlsData data, EnvoyColors colors) {
     String providerLabel(ConnectedAccountProvider provider) =>
-        provider == ConnectedAccountProvider.google
-        ? AppStrings.providerGoogle
-        : AppStrings.providerMicrosoft;
+        _providerLabel(provider);
     (String, EnvoyPillTone) statusPill(ConnectedAccountStatus status) =>
         switch (status) {
           ConnectedAccountStatus.connected => (
@@ -1071,16 +1123,37 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          AppStrings.connectedAccountsHeading,
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
-        const SizedBox(height: EnvoySpacing.space2),
-        Text(
-          AppStrings.connectedAccountsBody,
-          style: EnvoyTypography.caption.copyWith(
-            color: colors.onSurfaceVariant,
-          ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final heading = Text(
+              AppStrings.connectedAccountsHeading,
+              style: Theme.of(context).textTheme.headlineSmall,
+            );
+            final tag = Text(
+              AppStrings.connectedAccountsTag,
+              style: EnvoyTypography.caption.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            );
+            if (constraints.maxWidth < EnvoySizes.motionPanelMaxWidth) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  heading,
+                  const SizedBox(height: EnvoySpacing.space1),
+                  tag,
+                ],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(child: heading),
+                const SizedBox(width: EnvoySpacing.space2),
+                tag,
+              ],
+            );
+          },
         ),
         const SizedBox(height: EnvoySpacing.space4),
         if (data.connectedAccounts.isEmpty) ...[
@@ -1120,7 +1193,12 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
           groupValue: _provider,
           onChanged: (value) {
             if (value == null || _connecting || _offline) return;
-            setState(() => _provider = value);
+            setState(() {
+              _provider = value;
+              _connectError = null;
+              _connectNotice = null;
+              _connectSetupError = false;
+            });
           },
           child: Row(
             children: [
@@ -1133,23 +1211,17 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
                     label: providerLabel(provider),
                     selected: _provider == provider,
                     enabled: !_connecting && !_offline,
-                    onTap: () => setState(() => _provider = provider),
+                    onTap: () => setState(() {
+                      _provider = provider;
+                      _connectError = null;
+                      _connectNotice = null;
+                      _connectSetupError = false;
+                    }),
                   ),
                 ),
               ],
             ],
           ),
-        ),
-        const SizedBox(height: EnvoySpacing.space3),
-        EnvoyInputField(
-          label: AppStrings.authCodeLabel,
-          fieldKey: const ValueKey('connected-auth-code'),
-          controller: _authCode,
-          enabled: !_connecting && !_offline,
-          autocorrect: false,
-          hintText: AppStrings.authCodeHint,
-          errorText: _connectFieldError,
-          maxLines: 2,
         ),
         const SizedBox(height: EnvoySpacing.space3),
         EnvoyButton(
@@ -1161,12 +1233,19 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
           loading: _connecting,
           onPressed: (_connecting || _offline) ? null : _connect,
         ),
+        if (_connectNotice != null) ...[
+          const SizedBox(height: EnvoySpacing.space3),
+          EnvoyFeedbackStrip(
+            kind: EnvoyFeedbackKind.info,
+            message: _connectNotice!,
+          ),
+        ],
         if (_connectError != null) ...[
           const SizedBox(height: EnvoySpacing.space3),
           EnvoyFeedbackStrip(
             kind: EnvoyFeedbackKind.error,
             message: _connectError!,
-            onRetry: _connecting ? null : _connect,
+            onRetry: (_connecting || _connectSetupError) ? null : _connect,
           ),
         ],
       ],

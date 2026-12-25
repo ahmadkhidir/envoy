@@ -224,11 +224,31 @@ FakeEnvoyApi _memoryPopulated() {
 
 FakeEnvoyApi _approvalsPopulated() {
   return FakeEnvoyApi()
+    ..connectedAccounts = [
+      FakeEnvoyApi.connectedAccount(
+        id: 'acct-1',
+        provider: 'google',
+        label: 'elena@gmail.com',
+      ),
+    ]
+    ..connectedActions = [
+      FakeEnvoyApi.connectedAction(
+        id: 'ca-1',
+        connectedAccountId: 'acct-1',
+        approvalRequestId: 'appr-1',
+        actionType: 'purchase',
+        targetSummary: '3 seats at Flour + Water, Friday 7:30 PM',
+        amountMinor: 4000,
+        amountCurrency: 'USD',
+      ),
+    ]
     ..approvals = [
       FakeEnvoyApi.approval(
         id: 'appr-1',
         actionSummary: 'Pay reservation deposit for Friday dinner',
         counterpartyLabel: 'Flour + Water via Resy',
+        actionCategory: 'purchases',
+        actionType: 'purchase',
         amountMinor: 4000,
         amountCurrency: 'USD',
       ),
@@ -236,6 +256,8 @@ FakeEnvoyApi _approvalsPopulated() {
         id: 'appr-2',
         actionSummary: 'Share phone number with Jordan Kim',
         counterpartyLabel: "Jordan Kim's Personal Agent",
+        actionCategory: 'dataSharing',
+        actionType: 'other',
       ),
     ];
 }
@@ -565,6 +587,40 @@ void main() {
         await _capture(tester, '06-controls-offline-$label');
       });
 
+      testWidgets('06 oauth setup error $label', (tester) async {
+        _setSurface(tester, width, brightness);
+        final api = _controlsPopulated()..oauthConfigured = false;
+        await tester.pumpWidget(_app(api, AppRoutes.agentControls));
+        await tester.pumpAndSettle();
+        await _fitHeight(tester, width);
+        await tester.ensureVisible(find.text(AppStrings.connectAccountAction));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(AppStrings.connectAccountAction));
+        await tester.pumpAndSettle();
+        await _fitHeight(tester, width);
+        await _capture(tester, '06-controls-oauth-setup-$label');
+      });
+
+      testWidgets('06 offline cached $label', (tester) async {
+        _setSurface(tester, width, brightness);
+        final api = _controlsPopulated()
+          ..controlsFailures.add(const EnvoyOfflineException());
+        await tester.pumpWidget(_app(api, AppRoutes.agentControls));
+        await tester.pumpAndSettle();
+        await _fitHeight(tester, width);
+        await tester.enterText(
+          find.byKey(const ValueKey('response-design')),
+          'Plain and direct',
+        );
+        await tester.pump();
+        await tester.ensureVisible(find.text(AppStrings.saveControlsAction));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(AppStrings.saveControlsAction));
+        await tester.pumpAndSettle();
+        await _fitHeight(tester, width);
+        await _capture(tester, '06-controls-offline-cached-$label');
+      });
+
       testWidgets('06 conflict $label', (tester) async {
         _setSurface(tester, width, brightness);
         final api = _controlsPopulated()
@@ -775,6 +831,21 @@ void main() {
         await tester.tap(find.text(AppStrings.approveAction).first);
         await tester.pumpAndSettle();
         await _capture(tester, '08-approvals-sheet-error-$label');
+      });
+
+      testWidgets('08 offline cached $label', (tester) async {
+        _setSurface(tester, width, brightness);
+        final api = _approvalsPopulated()
+          ..approvalFailures.add(const EnvoyOfflineException());
+        await tester.pumpWidget(_app(api, AppRoutes.approvals));
+        await tester.pumpAndSettle();
+        await _openApproval(tester);
+        await tester.tap(find.text(AppStrings.approveAction).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(AppStrings.cancelDecisionAction));
+        await tester.pumpAndSettle();
+        await _fitHeight(tester, width);
+        await _capture(tester, '08-approvals-offline-cached-$label');
       });
 
       testWidgets('08 approval decided $label', (tester) async {

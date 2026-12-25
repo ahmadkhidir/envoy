@@ -183,7 +183,7 @@ void main() {
         // Let raster assets finish decoding (golden frames render
         // before async image IO settles otherwise).
         await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
         );
         await tester.pump();
         await expectLater(
@@ -214,7 +214,7 @@ void main() {
       await tester.pumpWidget(_app(api, '/sessions/session-a'));
       await tester.pumpAndSettle();
       await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
       );
       await tester.pump();
 
@@ -257,7 +257,7 @@ void main() {
       await tester.pumpWidget(_app(api, '/sessions/session-a'));
       await tester.pumpAndSettle();
       await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
       );
       await tester.pump();
 
@@ -296,7 +296,7 @@ void main() {
       await tester.pumpWidget(_app(api, '/sessions/session-a'));
       await tester.pumpAndSettle();
       await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
       );
       await tester.pump();
 

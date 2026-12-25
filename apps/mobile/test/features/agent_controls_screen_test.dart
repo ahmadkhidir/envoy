@@ -12,7 +12,9 @@ import 'package:mobile/app.dart';
 import 'package:mobile/data/client/envoy_api.dart';
 import 'package:mobile/data/envoy_models.dart';
 import 'package:mobile/l10n/app_strings.dart';
+import 'package:mobile/features/agent_controls/oauth_authorizer.dart';
 import 'package:mobile/routing/app_routes.dart';
+import 'package:mobile/shared/envoy_button.dart';
 
 import '../support/fake_envoy_api.dart';
 
@@ -229,6 +231,37 @@ void main() {
     expect(api.policyRules, isEmpty);
   });
 
+  testWidgets('connect runs system-browser OAuth then C-045', (tester) async {
+    final api = _seeded();
+    await _pump(tester, api);
+
+    await tester.tap(find.text(AppStrings.connectAccountAction));
+    await tester.pumpAndSettle();
+
+    expect(api.oauthAttempts, 1);
+    expect(api.oauthProviders.single, ConnectedAccountProvider.google);
+    expect(api.connectAttempts.length, 1);
+    expect(api.connectAttempts.single.$1, ConnectedAccountProvider.google);
+    expect(api.connectAttempts.single.$2, 'auth-code-123');
+    expect(api.connectedAccounts.length, 1);
+    expect(find.textContaining('me@gmail.com'), findsOneWidget);
+    expect(find.text(AppStrings.connectDone), findsOneWidget);
+  });
+
+  testWidgets('Microsoft provider choice reaches C-045', (tester) async {
+    final api = _seeded();
+    await _pump(tester, api);
+
+    await tester.tap(find.text(AppStrings.providerMicrosoft));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.connectAccountAction));
+    await tester.pumpAndSettle();
+
+    expect(api.oauthProviders.single, ConnectedAccountProvider.microsoft);
+    expect(api.connectAttempts.single.$1, ConnectedAccountProvider.microsoft);
+    expect(find.textContaining('me@outlook.com'), findsOneWidget);
+  });
+
   testWidgets('connect failure surfaces the contract error', (tester) async {
     final api = _seeded()
       ..connectFailures.add(
@@ -240,13 +273,10 @@ void main() {
       );
     await _pump(tester, api);
 
-    await tester.enterText(
-      find.byKey(const ValueKey('connected-auth-code')),
-      'auth-code-123',
-    );
     await tester.tap(find.text(AppStrings.connectAccountAction));
     await tester.pumpAndSettle();
 
+    expect(api.oauthAttempts, 1);
     expect(api.connectAttempts.length, 1);
     expect(api.connectAttempts.single.$1, ConnectedAccountProvider.google);
     expect(
@@ -256,16 +286,89 @@ void main() {
     expect(api.connectedAccounts, isEmpty);
   });
 
+  testWidgets(
+    'unconfigured provider shows explicit setup error, no wire call',
+    (tester) async {
+      final api = _seeded()..oauthConfigured = false;
+      await _pump(tester, api);
+
+      await tester.tap(find.text(AppStrings.connectAccountAction));
+      await tester.pumpAndSettle();
+
+      expect(api.oauthAttempts, 1);
+      expect(api.connectAttempts, isEmpty);
+      expect(api.connectedAccounts, isEmpty);
+      expect(
+        find.text(
+          AppStrings.oauthSetupError(
+            AppStrings.providerGoogle,
+            'ENVOY_GOOGLE_OAUTH_CLIENT_ID, ENVOY_OAUTH_REDIRECT_URI',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(AppStrings.connectDone), findsNothing);
+    },
+  );
+
+  testWidgets('server provider-setup failure renders setup error', (
+    tester,
+  ) async {
+    final api = _seeded()
+      ..connectFailures.add(
+        const EnvoyApiException(
+          statusCode: 500,
+          code: 'provider_not_configured',
+          message: 'Google OAuth is not configured on the Core Service.',
+        ),
+      );
+    await _pump(tester, api);
+
+    await tester.tap(find.text(AppStrings.connectAccountAction));
+    await tester.pumpAndSettle();
+
+    expect(api.connectedAccounts, isEmpty);
+    expect(
+      find.textContaining('Google setup couldn\'t complete'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('not configured'), findsOneWidget);
+  });
+
+  testWidgets('cancelled browser returns to idle, nothing connected', (
+    tester,
+  ) async {
+    final api = _seeded()..oauthCancelled = true;
+    await _pump(tester, api);
+
+    await tester.tap(find.text(AppStrings.connectAccountAction));
+    await tester.pumpAndSettle();
+
+    expect(api.oauthAttempts, 1);
+    expect(api.connectAttempts, isEmpty);
+    expect(find.text(AppStrings.oauthCancelled), findsOneWidget);
+    expect(api.connectedAccounts, isEmpty);
+  });
+
+  testWidgets('authorization failure makes no C-045 call', (tester) async {
+    final api = _seeded()
+      ..oauthFailure = const OAuthAuthorizationException('denied');
+    await _pump(tester, api);
+
+    await tester.tap(find.text(AppStrings.connectAccountAction));
+    await tester.pumpAndSettle();
+
+    expect(api.oauthAttempts, 1);
+    expect(api.connectAttempts, isEmpty);
+    expect(find.text(AppStrings.oauthLaunchError), findsOneWidget);
+  });
+
   testWidgets('connect success lists the account; disconnect confirms', (
     tester,
   ) async {
     final api = _seeded();
     await _pump(tester, api);
 
-    await tester.enterText(
-      find.byKey(const ValueKey('connected-auth-code')),
-      'auth-code-123',
-    );
     await tester.tap(find.text(AppStrings.connectAccountAction));
     await tester.pumpAndSettle();
 
@@ -281,6 +384,38 @@ void main() {
 
     expect(api.disconnectAttempts.length, 1);
     expect(api.connectedAccounts.single.status, ConnectedAccountStatus.revoked);
+    expect(find.text(AppStrings.disconnectDone), findsOneWidget);
+  });
+
+  testWidgets('offline cached controls stay readable; saves disabled', (
+    tester,
+  ) async {
+    final api = _seeded()
+      ..connectedAccounts = [
+        FakeEnvoyApi.connectedAccount(id: 'acct-1', label: 'me@gmail.com'),
+      ]
+      ..controlsFailures.add(const EnvoyOfflineException());
+    await _pump(tester, api);
+
+    expect(find.textContaining('me@gmail.com'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('response-design')),
+      'Plain and direct',
+    );
+    await tester.tap(find.text(AppStrings.saveControlsAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.controlsOfflineBanner), findsOneWidget);
+    expect(find.textContaining('me@gmail.com'), findsOneWidget);
+    final design = tester.widget<TextField>(
+      find.byKey(const ValueKey('response-design')),
+    );
+    expect(design.controller!.text, 'Plain and direct');
+    expect(design.enabled, isFalse);
+    final save = tester.widget<EnvoyButton>(
+      find.widgetWithText(EnvoyButton, AppStrings.saveControlsAction),
+    );
+    expect(save.onPressed, isNull);
   });
 
   testWidgets('offline initial load shows only the offline banner', (

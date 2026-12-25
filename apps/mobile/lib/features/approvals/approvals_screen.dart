@@ -129,6 +129,8 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
     bool loading = true;
     String? sheetError;
     String? executionNote;
+    String? targetAccount;
+    String? actionDetails;
     ApprovalRequestStatus? decidedStatus;
 
     await showModalBottomSheet<void>(
@@ -142,6 +144,48 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
             final colors = context.envoyColors;
             final textTheme = Theme.of(context).textTheme;
 
+            /// Resolve the linked connected action (C-047) and its
+            /// target account (C-044) for the decision sheet. This is
+            /// supporting detail: a failure leaves the exact request
+            /// and its decision path intact.
+            Future<void> loadLinkedAction() async {
+              try {
+                final api = ref.read(apiProvider);
+                final actions = await api.listConnectedActions();
+                ListConnectedActionsResponseItem? linked;
+                for (final action in actions) {
+                  if (action.approvalRequestId == request.id) {
+                    linked = action;
+                    break;
+                  }
+                }
+                if (linked == null) return;
+                String? accountLabel;
+                try {
+                  final accounts = await api.listConnectedAccounts();
+                  for (final account in accounts) {
+                    if (account.id == linked.connectedAccountId) {
+                      final provider =
+                          account.provider == ConnectedAccountProvider.google
+                          ? AppStrings.providerGoogle
+                          : AppStrings.providerMicrosoft;
+                      accountLabel =
+                          '${account.providerAccountLabel} · $provider';
+                      break;
+                    }
+                  }
+                } catch (_) {
+                  // Account label is optional when the read fails.
+                }
+                refresh(() {
+                  targetAccount = accountLabel;
+                  actionDetails = linked!.targetSummary;
+                });
+              } catch (_) {
+                // Supporting detail only; keep the exact request visible.
+              }
+            }
+
             Future<void> loadFresh() async {
               try {
                 final fresh = await ref
@@ -152,6 +196,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
                   loading = false;
                   sheetError = null;
                 });
+                await loadLinkedAction();
               } on EnvoyOfflineException {
                 if (!mounted) return;
                 setState(() => _offlineOverride = true);
@@ -346,11 +391,25 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
                               AppStrings.approvalCounterpartyLabel,
                               current.counterpartyLabel,
                             ),
+                            if (targetAccount != null)
+                              _sheetDetailRow(
+                                context,
+                                AppStrings.approvalTargetAccountLabel,
+                                targetAccount!,
+                              ),
                             _sheetDetailRow(
                               context,
                               AppStrings.approvalActionLabel,
                               _requestKind(current),
                             ),
+                            if (actionDetails != null &&
+                                actionDetails!.trim().isNotEmpty &&
+                                actionDetails != current.actionSummary)
+                              _sheetDetailRow(
+                                context,
+                                AppStrings.approvalDetailsLabel,
+                                actionDetails!,
+                              ),
                             if (amount != null)
                               _sheetDetailRow(
                                 context,
