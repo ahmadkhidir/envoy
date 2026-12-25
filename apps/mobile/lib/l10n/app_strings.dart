@@ -414,8 +414,10 @@ abstract final class AppStrings {
   static const String openApprovalRequestAction = 'Open approval request';
   static const String approvalSheetPill = 'Exact action review';
   static const String approvalCounterpartyLabel = 'Counterparty';
+  static const String approvalTargetAccountLabel = 'Target account';
   static const String approvalAmountLabel = 'Amount';
-  static const String approvalActionLabel = 'Action';
+  static const String approvalActionLabel = 'Action type';
+  static const String approvalDetailsLabel = 'Details';
   static const String approvalRequestedLabel = 'Requested';
   static String pendingCount(int count) =>
       count == 1 ? '1 pending' : '$count pending';
@@ -427,11 +429,60 @@ abstract final class AppStrings {
   // 09 Action Log (/action-log) — Visual Focus: Action log entries
   // with outcome and undo state
   static const String actionLogTitle = 'Action log';
-  static const String actionLogHeading = 'Action log';
-  static const String actionLogEmptyHeading = 'No activity yet';
+  static const String actionLogIntro =
+      'Every personal agent exchange and action, newest first. '
+      'Tap an entry to inspect details or undo.';
+  static const String actionLogRecentHeading = 'Recent activity';
+  static const String actionLogNewestFirst = 'Newest first';
+  static const String actionLogDetailHeading = 'Entry detail';
+  static const String actionLogActorLabel = 'Actor';
+  static const String actionLogOutcomeLabel = 'Outcome';
+  static const String actionLogUndoStateLabel = 'Undo state';
+  static const String actionLogLoading = 'Loading action log…';
+  static const String actionLogLoadError =
+      'Your action log couldn\'t load. Your saved view is unchanged.';
+  static const String actionLogOfflineBanner =
+      'You\'re offline. Cached entries stay readable; undo is paused '
+      'until you reconnect.';
+  static const String noActionLogRouteSemantics =
+      'A dashed route frame with no logged activity yet';
+  static const String actionLogEmptyHeading = 'No logged activity yet';
   static const String actionLogEmptyBody =
-      'Agent exchanges and actions will appear here, newest first, '
-      'with their outcome and undo state.';
+      'Agent exchanges and actions will appear here once you start a '
+      'session.';
+  static const String startSessionFromActionLog = 'Start an owner session';
+  static const String actionLogUndoAction = 'Undo action';
+  static const String actionLogUndoing = 'Undoing…';
+  static const String actionLogUndoDone = 'Undo entry appended to Action Log.';
+  static const String actionLogUndoError =
+      'Your undo didn\'t complete. The original entry is unchanged — '
+      'try again.';
+  static const String actionLogUndoNotApplicable =
+      'Undo doesn\'t apply to this entry.';
+  static const String actionLogUndoUnavailable =
+      'The provider doesn\'t support undoing this action.';
+  static const String actionLogUndoAlready = 'This action is already undone.';
+  static const String actionLogUndoFailed =
+      'The last undo attempt failed. Try again.';
+  static const String actionLogUndoAvailablePill = 'Undo available';
+  static const String actionLogUndonePill = 'Undone';
+  static const String actionLogUndoUnavailablePill = 'Undo unavailable';
+  static const String actionLogUndoFailedPill = 'Undo failed';
+  static const String actionLogOutcomeCompleted = 'Completed';
+  static const String actionLogOutcomeDenied = 'Denied';
+  static const String actionLogOutcomeFailed = 'Failed';
+  static const String actionLogOutcomeApprovalRequired = 'Awaiting approval';
+  static const String actionLogOutcomeUndone = 'Undone';
+  static const String actionLogOutcomeUndoUnavailable = 'Undo unavailable';
+  static const String actionLogOutcomeRecorded = 'Recorded';
+  static const String actionLogActorPersonalAgent = 'Personal agent';
+  static const String actionLogActorOwner = 'You';
+  static const String actionLogActorSystem = 'System';
+  static const String actionLogActorSupport = 'Support';
+  static const String actionLogOpenApprovals = 'Open in Approvals';
+  static const String actionLogOpenFriendThread = 'Open friend thread';
+  static const String actionLogOpenOwnerSession = 'Open owner session';
+  static const String actionLogOpenMemory = 'Open memory';
 
   // Firebase setup (ADR-005): shown when this build has no Firebase
   // project configuration. Sign-in never falls back to a fake token.
@@ -655,17 +706,25 @@ abstract final class AppStrings {
   static const String controlsForbidden =
       'You don\'t have permission to save that change.';
   static const String connectedAccountsHeading = 'Connected accounts';
-  static const String connectedAccountsBody =
-      'Email and calendar accounts for plans.';
+  static const String connectedAccountsTag = 'Email & calendar';
   static const String noConnectedAccounts = 'No accounts connected yet.';
   static const String providerGoogle = 'Google';
   static const String providerMicrosoft = 'Microsoft';
-  static const String providerChoiceLegend = 'Provider';
-  static const String authCodeLabel = 'Authorization code';
-  static const String authCodeHint = 'Paste your provider code.';
-  static const String authCodeRequired = 'Paste the authorization code first.';
+  static const String providerChoiceLegend = 'Add provider account';
   static const String connectAccountAction = 'Connect account';
   static const String connectingAccount = 'Connecting…';
+  static const String oauthCancelled =
+      'Connection cancelled. Nothing was connected.';
+  static const String oauthLaunchError =
+      'Couldn\'t open the provider sign-in. Nothing was connected — '
+      'try again.';
+  static const String oauthSetupNamedConfig =
+      'The provider configuration is missing on the server.';
+  static String oauthSetupError(String provider, String variables) =>
+      '$provider setup is incomplete. Set $variables and rebuild — '
+      'nothing was connected.';
+  static String oauthServerSetupError(String provider, String detail) =>
+      '$provider setup couldn\'t complete: $detail Nothing was connected.';
   static const String disconnectAccountAction = 'Disconnect';
   static const String disconnectConfirmTitle = 'Disconnect this account?';
   static const String disconnectConfirmBody =

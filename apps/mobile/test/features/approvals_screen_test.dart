@@ -142,6 +142,102 @@ void main() {
     expect(find.text('Book Riverside Hall for Saturday'), findsOneWidget);
   });
 
+  testWidgets(
+    'sheet shows connected action type, target account, cost and details',
+    (tester) async {
+      final api = FakeEnvoyApi()
+        ..connectedAccounts = [
+          FakeEnvoyApi.connectedAccount(
+            id: 'acct-1',
+            provider: 'google',
+            label: 'elena@gmail.com',
+          ),
+        ]
+        ..connectedActions = [
+          FakeEnvoyApi.connectedAction(
+            id: 'ca-1',
+            connectedAccountId: 'acct-1',
+            approvalRequestId: 'appr-1',
+            actionType: 'purchase',
+            targetSummary: '3 seats at Flour + Water, Friday 7:30 PM',
+            amountMinor: 4000,
+            amountCurrency: 'USD',
+          ),
+        ]
+        ..approvals = [
+          FakeEnvoyApi.approval(
+            id: 'appr-1',
+            actionSummary: 'Pay 40.00 USD reservation deposit',
+            counterpartyLabel: 'Flour + Water via Resy',
+            actionCategory: 'purchases',
+            actionType: 'purchase',
+            amountMinor: 4000,
+            amountCurrency: 'USD',
+          ),
+        ];
+      await _pump(tester, api);
+
+      await tester.tap(find.text('Pay 40.00 USD reservation deposit'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppStrings.approvalActionLabel), findsOneWidget);
+      expect(find.text(AppStrings.approvalTargetAccountLabel), findsOneWidget);
+      expect(find.text('elena@gmail.com · Google'), findsOneWidget);
+      expect(find.text(AppStrings.approvalDetailsLabel), findsOneWidget);
+      expect(
+        find.text('3 seats at Flour + Water, Friday 7:30 PM'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('40.00 USD'), findsWidgets);
+    },
+  );
+
+  testWidgets('approval records decision and shows execution result', (
+    tester,
+  ) async {
+    final api = _seeded()
+      ..connectedActions = [
+        FakeEnvoyApi.connectedAction(
+          id: 'ca-2',
+          approvalRequestId: 'appr-1',
+          status: 'executed',
+          resultSummary: 'Booking confirmed',
+        ),
+      ];
+    await _pump(tester, api);
+
+    await tester.tap(find.text('Book Riverside Hall for Saturday'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.approveAction).first);
+    await tester.pumpAndSettle();
+
+    expect(api.approvalDecisions, [('appr-1', ApprovalRequestStatus.approved)]);
+    expect(find.text(AppStrings.executionCompletedNote), findsOneWidget);
+  });
+
+  testWidgets('offline cached requests stay readable; decisions disabled', (
+    tester,
+  ) async {
+    final api = _seeded()..approvalFailures.add(const EnvoyOfflineException());
+    await _pump(tester, api);
+
+    await tester.tap(find.text('Book Riverside Hall for Saturday'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.approveAction).first);
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.decisionOffline), findsOneWidget);
+    expect(api.approvals.single.status, ApprovalRequestStatus.pending);
+
+    await tester.tap(find.text(AppStrings.cancelDecisionAction));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.approvalsOfflineBanner), findsOneWidget);
+    expect(find.text('Book Riverside Hall for Saturday'), findsOneWidget);
+    await tester.tap(find.text('Book Riverside Hall for Saturday'));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.approvalSheetHeading), findsNothing);
+  });
+
   testWidgets('offline initial load shows only the offline banner', (
     tester,
   ) async {

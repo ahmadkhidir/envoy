@@ -9,8 +9,11 @@ import 'package:mobile/data/client/envoy_api.dart';
 import 'package:mobile/data/client/session_store.dart';
 import 'package:mobile/data/envoy_models.dart';
 import 'package:mobile/features/friend_thread/thread_api.dart';
+import 'package:mobile/features/action_log/action_log_api.dart';
+import 'package:mobile/features/agent_controls/oauth_authorizer.dart';
 
-class FakeEnvoyApi implements EnvoyApi, FriendThreadApi {
+class FakeEnvoyApi
+    implements EnvoyApi, FriendThreadApi, ActionLogApi, OAuthAuthorizer {
   FakeEnvoyApi({
     this.accountId = 'me-1',
     List<ListFriendshipsResponseItem>? friendships,
@@ -75,6 +78,7 @@ class FakeEnvoyApi implements EnvoyApi, FriendThreadApi {
   List<ApprovalRequest> approvals = [];
   List<ListConnectedAccountsResponseItem> connectedAccounts = [];
   List<ListConnectedActionsResponseItem> connectedActions = [];
+  List<ActionLogEntry> actionLogEntries = [];
   int? spendLimitMinor;
   String? spendCurrency;
 
@@ -88,6 +92,13 @@ class FakeEnvoyApi implements EnvoyApi, FriendThreadApi {
   final List<Object> getApprovalFailures = [];
   final List<Object> connectFailures = [];
   final List<Object> disconnectFailures = [];
+  final List<Object> listActionLogFailures = [];
+  final List<Object> getActionLogEntryFailures = [];
+  final List<Object> undoFailures = [];
+  final List<String> undoAttempts = [];
+  String undoOutcome = 'undone';
+  Object? actionLogPersistentError;
+  Completer<void>? listActionLogGate;
   final List<Object> threadFailures = [];
   final List<Object> sendThreadFailures = [];
   final List<Object> controlFailures = [];
@@ -148,6 +159,17 @@ class FakeEnvoyApi implements EnvoyApi, FriendThreadApi {
   int _ruleSeq = 0;
   int _memorySeq = 0;
   int _accountSeq = 0;
+  int _actionLogSeq = 0;
+
+  // OAuth system-browser seam (ADR-007): configuration and code are
+  // controlled at the plugin boundary; no token ever crosses it.
+  bool oauthConfigured = true;
+  bool oauthCancelled = false;
+  String oauthCode = 'auth-code-123';
+  Object? oauthFailure;
+  List<String>? oauthMissingVariables;
+  int oauthAttempts = 0;
+  final List<ConnectedAccountProvider> oauthProviders = [];
 
   static OwnerSession ownerSession({
     required String id,
@@ -218,6 +240,8 @@ class FakeEnvoyApi implements EnvoyApi, FriendThreadApi {
     required String id,
     String actionSummary = 'Book the venue',
     String counterpartyLabel = 'Riverside Hall',
+    String actionCategory = 'purchases',
+    String actionType = 'purchase',
     int? amountMinor,
     String? amountCurrency,
     String status = 'pending',
@@ -226,8 +250,8 @@ class FakeEnvoyApi implements EnvoyApi, FriendThreadApi {
     id: id,
     accountId: 'me-1',
     personalAgentId: 'agent-1',
-    actionCategory: ApprovalRequestActionCategory.purchases,
-    actionType: ApprovalRequestActionType.purchase,
+    actionCategory: ApprovalRequestActionCategory.fromWire(actionCategory),
+    actionType: ApprovalRequestActionType.fromWire(actionType),
     actionSummary: actionSummary,
     counterpartyLabel: counterpartyLabel,
     amountMinor: amountMinor,
@@ -304,6 +328,58 @@ class FakeEnvoyApi implements EnvoyApi, FriendThreadApi {
     status: ConnectedAccountStatus.fromWire(status),
     connectedAt: _now,
     updatedAt: _now,
+  );
+
+  static ListConnectedActionsResponseItem connectedAction({
+    required String id,
+    String connectedAccountId = 'acct-1',
+    String? approvalRequestId,
+    String actionType = 'emailSend',
+    String targetSummary = 'Friday dinner plan to Maya',
+    int? amountMinor,
+    String? amountCurrency,
+    String status = 'proposed',
+    String? resultSummary,
+  }) => ListConnectedActionsResponseItem(
+    id: id,
+    connectedAccountId: connectedAccountId,
+    approvalRequestId: approvalRequestId,
+    personalAgentId: 'agent-1',
+    actionType: ConnectedActionActionType.fromWire(actionType),
+    targetSummary: targetSummary,
+    amountMinor: amountMinor,
+    amountCurrency: amountCurrency,
+    status: ConnectedActionStatus.fromWire(status),
+    resultSummary: resultSummary,
+    createdAt: _now,
+  );
+
+  static ActionLogEntry actionLogEntry({
+    required String id,
+    String actorKind = 'personalAgent',
+    String summary = 'Sent Friday dinner plan to Maya.',
+    String outcome = 'completed',
+    String undoStatus = 'notApplicable',
+    String? relatedEntryId,
+    String? ownerSessionId,
+    String? friendThreadId,
+    String? approvalRequestId,
+    String? connectedActionId,
+    DateTime? createdAt,
+  }) => ActionLogEntry(
+    id: id,
+    accountId: 'me-1',
+    personalAgentId: actorKind == 'personalAgent' ? 'agent-1' : null,
+    actorKind: ActionLogEntryActorKind.fromWire(actorKind),
+    ownerSessionId: ownerSessionId,
+    friendThreadId: friendThreadId,
+    approvalRequestId: approvalRequestId,
+    connectedActionId: connectedActionId,
+    summary: summary,
+    outcome: ActionLogEntryOutcome.fromWire(outcome),
+    undoStatus: ActionLogEntryUndoStatus.fromWire(undoStatus),
+    relatedEntryId: relatedEntryId,
+    createdAt: createdAt ?? _now,
   );
 
   void releaseAgentReply(String sessionId, String body) {
@@ -1259,6 +1335,119 @@ class FakeEnvoyApi implements EnvoyApi, FriendThreadApi {
   Future<List<ListConnectedActionsResponseItem>> listConnectedActions() async {
     calls.add('listConnectedActions');
     return List.of(connectedActions);
+  }
+
+  @override
+  Future<GetConnectedActionResponse> getConnectedAction(
+    String connectedActionId,
+  ) async {
+    calls.add('getConnectedAction:$connectedActionId');
+    final action = connectedActions.firstWhere(
+      (a) => a.id == connectedActionId,
+      orElse: () => throw const EnvoyApiException(
+        statusCode: 404,
+        code: 'not_found',
+        message: 'Connected action not found.',
+      ),
+    );
+    return GetConnectedActionResponse(
+      id: action.id,
+      connectedAccountId: action.connectedAccountId,
+      approvalRequestId: action.approvalRequestId,
+      personalAgentId: action.personalAgentId,
+      actionType: action.actionType,
+      targetSummary: action.targetSummary,
+      amountMinor: action.amountMinor,
+      amountCurrency: action.amountCurrency,
+      status: action.status,
+      resultSummary: action.resultSummary,
+      createdAt: action.createdAt,
+      completedAt: action.completedAt,
+    );
+  }
+
+  @override
+  Future<List<ActionLogEntry>> listActionLog() async {
+    calls.add('listActionLog');
+    if (listActionLogGate != null) await listActionLogGate!.future;
+    if (actionLogPersistentError != null) throw actionLogPersistentError!;
+    if (listActionLogFailures.isNotEmpty) {
+      throw listActionLogFailures.removeAt(0);
+    }
+    return List.of(actionLogEntries);
+  }
+
+  @override
+  Future<ActionLogEntry> getActionLogEntry(String actionLogEntryId) async {
+    calls.add('getActionLogEntry:$actionLogEntryId');
+    if (getActionLogEntryFailures.isNotEmpty) {
+      throw getActionLogEntryFailures.removeAt(0);
+    }
+    return actionLogEntries.firstWhere(
+      (entry) => entry.id == actionLogEntryId,
+      orElse: () => throw const EnvoyApiException(
+        statusCode: 404,
+        code: 'not_found',
+        message: 'Action log entry not found.',
+      ),
+    );
+  }
+
+  @override
+  Future<ActionLogEntry> undoActionLogEntry(String actionLogEntryId) async {
+    calls.add('undoActionLogEntry:$actionLogEntryId');
+    undoAttempts.add(actionLogEntryId);
+    if (undoFailures.isNotEmpty) throw undoFailures.removeAt(0);
+    final original = actionLogEntries.firstWhere(
+      (entry) => entry.id == actionLogEntryId,
+    );
+    final outcome = undoOutcome;
+    final appended = ActionLogEntry(
+      id: 'log-undo-${_actionLogSeq++}',
+      accountId: original.accountId,
+      personalAgentId: original.personalAgentId,
+      actorKind: original.actorKind,
+      ownerSessionId: original.ownerSessionId,
+      friendThreadId: original.friendThreadId,
+      approvalRequestId: original.approvalRequestId,
+      connectedActionId: original.connectedActionId,
+      summary: outcome == 'undone'
+          ? 'Undid: ${original.summary}'
+          : 'Undo: ${original.summary}',
+      outcome: ActionLogEntryOutcome.fromWire(outcome),
+      undoStatus: switch (outcome) {
+        'undone' => ActionLogEntryUndoStatus.undone,
+        'undoUnavailable' => ActionLogEntryUndoStatus.unavailable,
+        'failed' => ActionLogEntryUndoStatus.failed,
+        _ => ActionLogEntryUndoStatus.undone,
+      },
+      relatedEntryId: original.id,
+      createdAt: original.createdAt.add(const Duration(minutes: 1)),
+    );
+    actionLogEntries = [appended, ...actionLogEntries];
+    return appended;
+  }
+
+  @override
+  Future<String?> authorize(ConnectedAccountProvider provider) async {
+    oauthAttempts++;
+    oauthProviders.add(provider);
+    if (oauthFailure != null) throw oauthFailure!;
+    if (!oauthConfigured) {
+      throw OAuthProviderNotConfiguredException(
+        provider: provider,
+        missingVariables:
+            oauthMissingVariables ??
+            [
+              provider == ConnectedAccountProvider.google
+                  ? 'ENVOY_GOOGLE_OAUTH_CLIENT_ID'
+                  : 'ENVOY_MICROSOFT_OAUTH_CLIENT_ID',
+              'ENVOY_OAUTH_REDIRECT_URI',
+            ],
+      );
+    }
+    if (oauthCancelled) return null;
+    return oauthCode;
   }
 
   @override
