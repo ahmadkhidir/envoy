@@ -60,19 +60,21 @@ generated: regenerate with `scaffold.mjs entities --emit` and never edit one by 
 | C-038 | `POST /confirmed-memory` | Mobile App → Core Service | ConfirmedMemory | [`api/paths/C-038-create-confirmed-memory.yaml`](api/paths/C-038-create-confirmed-memory.yaml) |
 | C-039 | `PATCH /confirmed-memory/{confirmedMemoryId}` | Mobile App → Core Service | ConfirmedMemory | [`api/paths/C-039-update-confirmed-memory.yaml`](api/paths/C-039-update-confirmed-memory.yaml) |
 | C-040 | `DELETE /confirmed-memory/{confirmedMemoryId}` | Mobile App → Core Service | ConfirmedMemory | [`api/paths/C-040-delete-confirmed-memory.yaml`](api/paths/C-040-delete-confirmed-memory.yaml) |
-| C-041 | `GET /approval-requests` | Mobile App → Core Service | ApprovalRequest | [`api/paths/C-041-list-approval-requests.yaml`](api/paths/C-041-list-approval-requests.yaml) |
-| C-042 | `GET /approval-requests/{approvalRequestId}` | Mobile App → Core Service | ApprovalRequest | [`api/paths/C-042-get-approval-request.yaml`](api/paths/C-042-get-approval-request.yaml) |
-| C-043 | `POST /approval-requests/{approvalRequestId}/decision` | Mobile App → Core Service | ApprovalRequest | [`api/paths/C-043-approval-decision.yaml`](api/paths/C-043-approval-decision.yaml) |
+| C-041 | `GET /approval-requests` | Mobile App → Core Service | ApprovalRequest, Account | [`api/paths/C-041-list-approval-requests.yaml`](api/paths/C-041-list-approval-requests.yaml) |
+| C-042 | `GET /approval-requests/{approvalRequestId}` | Mobile App → Core Service | ApprovalRequest, Account | [`api/paths/C-042-get-approval-request.yaml`](api/paths/C-042-get-approval-request.yaml) |
+| C-043 | `POST /approval-requests/{approvalRequestId}/decision` | Mobile App → Core Service | ApprovalRequest, Account | [`api/paths/C-043-approval-decision.yaml`](api/paths/C-043-approval-decision.yaml) |
 | C-044 | `GET /connected-accounts` | Mobile App → Core Service | ConnectedAccount | [`api/paths/C-044-list-connected-accounts.yaml`](api/paths/C-044-list-connected-accounts.yaml) |
 | C-045 | `POST /connected-accounts` | Mobile App → Core Service | ConnectedAccount | [`api/paths/C-045-connect-connected-account.yaml`](api/paths/C-045-connect-connected-account.yaml) |
 | C-046 | `DELETE /connected-accounts/{connectedAccountId}` | Mobile App → Core Service | ConnectedAccount | [`api/paths/C-046-disconnect-connected-account.yaml`](api/paths/C-046-disconnect-connected-account.yaml) |
 | C-047 | `GET /connected-actions` | Mobile App → Core Service | ConnectedAction | [`api/paths/C-047-list-connected-actions.yaml`](api/paths/C-047-list-connected-actions.yaml) |
 | C-048 | `GET /connected-actions/{connectedActionId}` | Mobile App → Core Service | ConnectedAction | [`api/paths/C-048-get-connected-action.yaml`](api/paths/C-048-get-connected-action.yaml) |
-| C-049 | `GET /action-log` | Mobile App → Core Service | ActionLogEntry | [`api/paths/C-049-list-action-log.yaml`](api/paths/C-049-list-action-log.yaml) |
-| C-050 | `GET /action-log/{actionLogEntryId}` | Mobile App → Core Service | ActionLogEntry | [`api/paths/C-050-get-action-log-entry.yaml`](api/paths/C-050-get-action-log-entry.yaml) |
+| C-049 | `GET /action-log` | Mobile App → Core Service | ActionLogEntry, Account | [`api/paths/C-049-list-action-log.yaml`](api/paths/C-049-list-action-log.yaml) |
+| C-050 | `GET /action-log/{actionLogEntryId}` | Mobile App → Core Service | ActionLogEntry, Account | [`api/paths/C-050-get-action-log-entry.yaml`](api/paths/C-050-get-action-log-entry.yaml) |
 | C-051 | `POST /action-log/{actionLogEntryId}/undo` | Mobile App → Core Service | ActionLogEntry, ConnectedAction | [`api/paths/C-051-undo-action-log-entry.yaml`](api/paths/C-051-undo-action-log-entry.yaml) |
 | C-052 | `POST /safety-reports` | Mobile App → Core Service | SafetyReport | [`api/paths/C-052-create-safety-report.yaml`](api/paths/C-052-create-safety-report.yaml) |
 
 `C-045` is `frozen-revision-1` (change-request #119): its request body carries transport-only `codeVerifier` and `redirectUri`; no entity fields changed.
+
+`C-041`, `C-042`, `C-043`, `C-049`, and `C-050` are `frozen-revision-1` (change-request #124): approval request responses (C-041..C-043) carry the required server-resolved transport projection `requesterDisplayName`, and action log responses (C-049, C-050) carry the optional server-resolved transport projection `actorDisplayName` (present with `personalAgentId`, absent for system/support entries). Both are projections from `Account.displayName`, not entity properties; `ApprovalRequest.approvalReason` is carried via the emitted `ApprovalRequest` schema.
 
 

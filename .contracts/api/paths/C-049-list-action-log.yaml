@@ -1,22 +1,64 @@
 x-contract-id: C-049
-x-contract-status: frozen
+x-contract-status: frozen-revision-1
 x-contract-entities:
 - ActionLogEntry
+- Account
 operationId: listActionLog
 summary: List the acting owner's action log newest first.
 tags:
 - action-log
+description: 'Each item is an ActionLogEntry plus optional actorDisplayName, a server-resolved transport projection from Account.displayName (the owner of the acting PersonalAgent), not a new ActionLogEntry entity property. actorDisplayName is present when personalAgentId is present and absent for system or support entries without personalAgentId (change-request #124).'
 security:
 - bearerAuth: []
 responses:
   '200':
-    description: Action log entries.
+    description: Action log entries; agent entries carry the acting personal agent owner's display name.
     content:
       application/json:
         schema:
           type: array
           items:
-            $ref: ../../schemas/ActionLogEntry.json
+            type: object
+            additionalProperties: false
+            required:
+            - id
+            - accountId
+            - actorKind
+            - summary
+            - outcome
+            - undoStatus
+            - createdAt
+            properties:
+              id:
+                $ref: ../../schemas/ActionLogEntry.json#/properties/id
+              accountId:
+                $ref: ../../schemas/ActionLogEntry.json#/properties/accountId
+              personalAgentId:
+                $ref: ../../schemas/ActionLogEntry.json#/properties/personalAgentId
+              actorKind:
+                $ref: ../../schemas/ActionLogEntry.json#/properties/actorKind
+              ownerSessionId:
+                $ref: ../../schemas/ActionLogEntry.json#/properties/ownerSessionId
+              friendThreadId:
+                $ref: ../../schemas/ActionLogEntry.json#/properties/friendThreadId
+              approvalRequestId:
+                $ref: ../../schemas/ActionLogEntry.json#/properties/approvalRequestId
+              connectedActionId:
+                $ref: ../../schemas/ActionLogEntry.json#/properties/connectedActionId
+              summary:
+                $ref: ../../schemas/ActionLogEntry.json#/properties/summary
+              outcome:
+                $ref: ../../schemas/ActionLogEntry.json#/properties/outcome
+              undoStatus:
+                $ref: ../../schemas/ActionLogEntry.json#/properties/undoStatus
+              relatedEntryId:
+                $ref: ../../schemas/ActionLogEntry.json#/properties/relatedEntryId
+              createdAt:
+                $ref: ../../schemas/ActionLogEntry.json#/properties/createdAt
+              actorDisplayName:
+                description: 'Transport-only projection: server-resolved Account.displayName of the owner of the acting PersonalAgent; present when personalAgentId is present, absent for system or support entries without personalAgentId; not an ActionLogEntry entity property.'
+                allOf:
+                - $ref: ../../schemas/Account.json#/properties/displayName
   '401':
     $ref: ../openapi.yaml#/components/responses/Unauthorized
   '500':
