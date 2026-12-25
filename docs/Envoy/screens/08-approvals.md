@@ -18,9 +18,9 @@
 
 | Component | Type | Purpose | Available On | Priority | Data Source |
 |---|---|---|---|---|---|
-| Approval request list (List) | Data | Shows pending requests with action, counterparty, and amount where applicable | All | — | `READ[ApprovalRequest(actionType, actionSummary, counterpartyLabel, amountMinor, amountCurrency, status, createdAt)]` |
+| Approval request list (List) | Data | Shows pending requests with action, counterparty, amount where applicable, requester as {name}'s personal agent (AI), and gate reason | All | — | `READ[ApprovalRequest(actionType, actionSummary, counterpartyLabel, amountMinor, amountCurrency, status, createdAt, approvalReason)]; READ[Account(displayName)]` |
 | Open approval request | Action | Opens the selected exact approval request | All | Primary | `READ[ApprovalRequest]` |
-| Approval request (Bottom sheet) | Overlay | Opens from the list; blocks until the owner approves, denies, or cancels this exact action | All | Secondary | `READ[ApprovalRequest(actionSummary, counterpartyLabel, amountMinor, amountCurrency)]; WRITE[ApprovalRequest(status, decidedAt)]` |
+| Approval request (Bottom sheet) | Overlay | Opens from the list; blocks until the owner approves, denies, or cancels this exact action; shows the requester as {name}'s personal agent (AI), the gate reason, and the amount context | All | Secondary | `READ[ApprovalRequest(actionSummary, counterpartyLabel, amountMinor, amountCurrency, approvalReason)]; READ[Account(displayName)]; WRITE[ApprovalRequest(status, decidedAt)]` |
 | Execution result notice | Feedback | Shows whether execution after approval completed, failed, or is unknown | All | — | `READ[ConnectedAction(status, resultSummary)]` |
 
 ### States

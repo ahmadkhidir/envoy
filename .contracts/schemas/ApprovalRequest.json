@@ -67,6 +67,15 @@
       "pattern": "^[A-Z]{3}$",
       "description": "Personal data. Currency of amountMinor. Present exactly when amountMinor is present."
     },
+    "approvalReason": {
+      "type": "string",
+      "enum": [
+        "highRisk",
+        "overSpendLimit",
+        "contract"
+      ],
+      "description": "Reason the gated action requires owner approval under FEAT-007: high-risk action, purchase above the owner spend limit, or contract. Optional; present when approval is required by one of these gates."
+    },
     "status": {
       "type": "string",
       "enum": [
