@@ -45,16 +45,16 @@
 //   C-038 createConfirmedMemory: request CreateConfirmedMemoryRequest; response ConfirmedMemory
 //   C-039 updateConfirmedMemory: request UpdateConfirmedMemoryRequest; response ConfirmedMemory
 //   C-040 deleteConfirmedMemory: request none; response none
-//   C-041 listApprovalRequests: request none; response List<ApprovalRequest>
-//   C-042 getApprovalRequest: request none; response ApprovalRequest
-//   C-043 recordApprovalDecision: request RecordApprovalDecisionRequest; response ApprovalRequest
+//   C-041 listApprovalRequests: request none; response List<ListApprovalRequestsResponseItem>
+//   C-042 getApprovalRequest: request none; response GetApprovalRequestResponse
+//   C-043 recordApprovalDecision: request RecordApprovalDecisionRequest; response RecordApprovalDecisionResponse
 //   C-044 listConnectedAccounts: request none; response List<ListConnectedAccountsResponseItem>
 //   C-045 connectConnectedAccount: request ConnectConnectedAccountRequest; response ConnectConnectedAccountResponse
 //   C-046 disconnectConnectedAccount: request none; response DisconnectConnectedAccountResponse
 //   C-047 listConnectedActions: request none; response List<ListConnectedActionsResponseItem>
 //   C-048 getConnectedAction: request none; response GetConnectedActionResponse
-//   C-049 listActionLog: request none; response List<ActionLogEntry>
-//   C-050 getActionLogEntry: request none; response ActionLogEntry
+//   C-049 listActionLog: request none; response List<ListActionLogResponseItem>
+//   C-050 getActionLogEntry: request none; response GetActionLogEntryResponse
 //   C-051 undoActionLogEntry: request none; response ActionLogEntry
 //   C-052 createSafetyReport: request CreateSafetyReportRequest; response SafetyReport
 
@@ -1965,6 +1965,367 @@ class UpdateConfirmedMemoryRequest {
       'UpdateConfirmedMemoryRequest(label: $label, detailText: $detailText)';
 }
 
+/// List approval requests. (C-041.) One item of the list response.
+/// Contract: C-041.
+class ListApprovalRequestsResponseItem {
+  const ListApprovalRequestsResponseItem({
+    required this.id,
+    required this.accountId,
+    required this.personalAgentId,
+    this.ownerSessionId,
+    this.friendThreadId,
+    required this.actionCategory,
+    required this.actionType,
+    required this.actionSummary,
+    required this.counterpartyLabel,
+    this.amountMinor,
+    this.amountCurrency,
+    this.approvalReason,
+    required this.status,
+    this.decidedAt,
+    required this.createdAt,
+    required this.requesterDisplayName,
+  });
+
+  /// Stable identifier.
+  final String id;
+
+  /// Personal data. References the deciding owner Account.
+  final String accountId;
+
+  /// References the requesting PersonalAgent.
+  final String personalAgentId;
+
+  /// References the originating OwnerSession, when the request arose in one.
+  final String? ownerSessionId;
+
+  /// References the originating FriendThread, when the request arose in one.
+  final String? friendThreadId;
+
+  /// Policy action category of the gated action.
+  final ApprovalRequestActionCategory actionCategory;
+
+  /// Kind of gated action presented to the owner.
+  final ApprovalRequestActionType actionType;
+
+  /// Personal data. Exact action presented for approval.
+  final String actionSummary;
+
+  /// Personal data. Counterparty visible to the owner in the approval
+  /// request.
+  final String counterpartyLabel;
+
+  /// Personal data. Financial amount in minor currency units, when the action
+  /// has one.
+  final int? amountMinor;
+
+  /// Personal data. Currency of amountMinor. Present exactly when amountMinor
+  /// is present.
+  final String? amountCurrency;
+
+  /// Reason the gated action requires owner approval under FEAT-007:
+  /// high-risk action, purchase above the owner spend limit, or contract.
+  /// Optional; present when approval is required by one of these gates.
+  final ApprovalRequestApprovalReason? approvalReason;
+
+  /// Owner decision state. Pending never expires into approval.
+  final ApprovalRequestStatus status;
+
+  /// Personal data. Time of the recorded owner decision. Present exactly when
+  /// status is approved or denied.
+  final DateTime? decidedAt;
+
+  /// Creation time (UTC).
+  final DateTime createdAt;
+
+  /// Transport-only projection: server-resolved Account.displayName of the
+  /// owner whose PersonalAgent requested this approval; not an
+  /// ApprovalRequest entity property.
+  final String requesterDisplayName;
+
+  factory ListApprovalRequestsResponseItem.fromJson(
+    Map<String, dynamic> json,
+  ) => ListApprovalRequestsResponseItem(
+    id: json['id'] as String,
+    accountId: json['accountId'] as String,
+    personalAgentId: json['personalAgentId'] as String,
+    ownerSessionId: json['ownerSessionId'] == null
+        ? null
+        : json['ownerSessionId'] as String,
+    friendThreadId: json['friendThreadId'] == null
+        ? null
+        : json['friendThreadId'] as String,
+    actionCategory: ApprovalRequestActionCategory.fromWire(
+      json['actionCategory'] as String,
+    ),
+    actionType: ApprovalRequestActionType.fromWire(
+      json['actionType'] as String,
+    ),
+    actionSummary: json['actionSummary'] as String,
+    counterpartyLabel: json['counterpartyLabel'] as String,
+    amountMinor: json['amountMinor'] == null
+        ? null
+        : json['amountMinor'] as int,
+    amountCurrency: json['amountCurrency'] == null
+        ? null
+        : json['amountCurrency'] as String,
+    approvalReason: json['approvalReason'] == null
+        ? null
+        : ApprovalRequestApprovalReason.fromWire(
+            json['approvalReason'] as String,
+          ),
+    status: ApprovalRequestStatus.fromWire(json['status'] as String),
+    decidedAt: json['decidedAt'] == null
+        ? null
+        : DateTime.parse(json['decidedAt'] as String),
+    createdAt: DateTime.parse(json['createdAt'] as String),
+    requesterDisplayName: json['requesterDisplayName'] as String,
+  );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'accountId': accountId,
+    'personalAgentId': personalAgentId,
+    if (ownerSessionId != null) 'ownerSessionId': ownerSessionId,
+    if (friendThreadId != null) 'friendThreadId': friendThreadId,
+    'actionCategory': actionCategory.wireValue,
+    'actionType': actionType.wireValue,
+    'actionSummary': actionSummary,
+    'counterpartyLabel': counterpartyLabel,
+    if (amountMinor != null) 'amountMinor': amountMinor,
+    if (amountCurrency != null) 'amountCurrency': amountCurrency,
+    if (approvalReason != null) 'approvalReason': approvalReason?.wireValue,
+    'status': status.wireValue,
+    if (decidedAt != null) 'decidedAt': decidedAt?.toIso8601String(),
+    'createdAt': createdAt.toIso8601String(),
+    'requesterDisplayName': requesterDisplayName,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ListApprovalRequestsResponseItem &&
+          id == other.id &&
+          accountId == other.accountId &&
+          personalAgentId == other.personalAgentId &&
+          ownerSessionId == other.ownerSessionId &&
+          friendThreadId == other.friendThreadId &&
+          actionCategory == other.actionCategory &&
+          actionType == other.actionType &&
+          actionSummary == other.actionSummary &&
+          counterpartyLabel == other.counterpartyLabel &&
+          amountMinor == other.amountMinor &&
+          amountCurrency == other.amountCurrency &&
+          approvalReason == other.approvalReason &&
+          status == other.status &&
+          decidedAt == other.decidedAt &&
+          createdAt == other.createdAt &&
+          requesterDisplayName == other.requesterDisplayName;
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    accountId,
+    personalAgentId,
+    ownerSessionId,
+    friendThreadId,
+    actionCategory,
+    actionType,
+    actionSummary,
+    counterpartyLabel,
+    amountMinor,
+    amountCurrency,
+    approvalReason,
+    status,
+    decidedAt,
+    createdAt,
+    requesterDisplayName,
+  ]);
+
+  @override
+  String toString() =>
+      'ListApprovalRequestsResponseItem(id: $id, accountId: $accountId, personalAgentId: $personalAgentId, ownerSessionId: $ownerSessionId, friendThreadId: $friendThreadId, actionCategory: $actionCategory, actionType: $actionType, actionSummary: $actionSummary, counterpartyLabel: $counterpartyLabel, amountMinor: $amountMinor, amountCurrency: $amountCurrency, approvalReason: $approvalReason, status: $status, decidedAt: $decidedAt, createdAt: $createdAt, requesterDisplayName: $requesterDisplayName)';
+}
+
+/// Read one approval request. (C-042.)
+/// Contract: C-042.
+class GetApprovalRequestResponse {
+  const GetApprovalRequestResponse({
+    required this.id,
+    required this.accountId,
+    required this.personalAgentId,
+    this.ownerSessionId,
+    this.friendThreadId,
+    required this.actionCategory,
+    required this.actionType,
+    required this.actionSummary,
+    required this.counterpartyLabel,
+    this.amountMinor,
+    this.amountCurrency,
+    this.approvalReason,
+    required this.status,
+    this.decidedAt,
+    required this.createdAt,
+    required this.requesterDisplayName,
+  });
+
+  /// Stable identifier.
+  final String id;
+
+  /// Personal data. References the deciding owner Account.
+  final String accountId;
+
+  /// References the requesting PersonalAgent.
+  final String personalAgentId;
+
+  /// References the originating OwnerSession, when the request arose in one.
+  final String? ownerSessionId;
+
+  /// References the originating FriendThread, when the request arose in one.
+  final String? friendThreadId;
+
+  /// Policy action category of the gated action.
+  final ApprovalRequestActionCategory actionCategory;
+
+  /// Kind of gated action presented to the owner.
+  final ApprovalRequestActionType actionType;
+
+  /// Personal data. Exact action presented for approval.
+  final String actionSummary;
+
+  /// Personal data. Counterparty visible to the owner in the approval
+  /// request.
+  final String counterpartyLabel;
+
+  /// Personal data. Financial amount in minor currency units, when the action
+  /// has one.
+  final int? amountMinor;
+
+  /// Personal data. Currency of amountMinor. Present exactly when amountMinor
+  /// is present.
+  final String? amountCurrency;
+
+  /// Reason the gated action requires owner approval under FEAT-007:
+  /// high-risk action, purchase above the owner spend limit, or contract.
+  /// Optional; present when approval is required by one of these gates.
+  final ApprovalRequestApprovalReason? approvalReason;
+
+  /// Owner decision state. Pending never expires into approval.
+  final ApprovalRequestStatus status;
+
+  /// Personal data. Time of the recorded owner decision. Present exactly when
+  /// status is approved or denied.
+  final DateTime? decidedAt;
+
+  /// Creation time (UTC).
+  final DateTime createdAt;
+
+  /// Transport-only projection: server-resolved Account.displayName of the
+  /// owner whose PersonalAgent requested this approval; not an
+  /// ApprovalRequest entity property.
+  final String requesterDisplayName;
+
+  factory GetApprovalRequestResponse.fromJson(Map<String, dynamic> json) =>
+      GetApprovalRequestResponse(
+        id: json['id'] as String,
+        accountId: json['accountId'] as String,
+        personalAgentId: json['personalAgentId'] as String,
+        ownerSessionId: json['ownerSessionId'] == null
+            ? null
+            : json['ownerSessionId'] as String,
+        friendThreadId: json['friendThreadId'] == null
+            ? null
+            : json['friendThreadId'] as String,
+        actionCategory: ApprovalRequestActionCategory.fromWire(
+          json['actionCategory'] as String,
+        ),
+        actionType: ApprovalRequestActionType.fromWire(
+          json['actionType'] as String,
+        ),
+        actionSummary: json['actionSummary'] as String,
+        counterpartyLabel: json['counterpartyLabel'] as String,
+        amountMinor: json['amountMinor'] == null
+            ? null
+            : json['amountMinor'] as int,
+        amountCurrency: json['amountCurrency'] == null
+            ? null
+            : json['amountCurrency'] as String,
+        approvalReason: json['approvalReason'] == null
+            ? null
+            : ApprovalRequestApprovalReason.fromWire(
+                json['approvalReason'] as String,
+              ),
+        status: ApprovalRequestStatus.fromWire(json['status'] as String),
+        decidedAt: json['decidedAt'] == null
+            ? null
+            : DateTime.parse(json['decidedAt'] as String),
+        createdAt: DateTime.parse(json['createdAt'] as String),
+        requesterDisplayName: json['requesterDisplayName'] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'accountId': accountId,
+    'personalAgentId': personalAgentId,
+    if (ownerSessionId != null) 'ownerSessionId': ownerSessionId,
+    if (friendThreadId != null) 'friendThreadId': friendThreadId,
+    'actionCategory': actionCategory.wireValue,
+    'actionType': actionType.wireValue,
+    'actionSummary': actionSummary,
+    'counterpartyLabel': counterpartyLabel,
+    if (amountMinor != null) 'amountMinor': amountMinor,
+    if (amountCurrency != null) 'amountCurrency': amountCurrency,
+    if (approvalReason != null) 'approvalReason': approvalReason?.wireValue,
+    'status': status.wireValue,
+    if (decidedAt != null) 'decidedAt': decidedAt?.toIso8601String(),
+    'createdAt': createdAt.toIso8601String(),
+    'requesterDisplayName': requesterDisplayName,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GetApprovalRequestResponse &&
+          id == other.id &&
+          accountId == other.accountId &&
+          personalAgentId == other.personalAgentId &&
+          ownerSessionId == other.ownerSessionId &&
+          friendThreadId == other.friendThreadId &&
+          actionCategory == other.actionCategory &&
+          actionType == other.actionType &&
+          actionSummary == other.actionSummary &&
+          counterpartyLabel == other.counterpartyLabel &&
+          amountMinor == other.amountMinor &&
+          amountCurrency == other.amountCurrency &&
+          approvalReason == other.approvalReason &&
+          status == other.status &&
+          decidedAt == other.decidedAt &&
+          createdAt == other.createdAt &&
+          requesterDisplayName == other.requesterDisplayName;
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    accountId,
+    personalAgentId,
+    ownerSessionId,
+    friendThreadId,
+    actionCategory,
+    actionType,
+    actionSummary,
+    counterpartyLabel,
+    amountMinor,
+    amountCurrency,
+    approvalReason,
+    status,
+    decidedAt,
+    createdAt,
+    requesterDisplayName,
+  ]);
+
+  @override
+  String toString() =>
+      'GetApprovalRequestResponse(id: $id, accountId: $accountId, personalAgentId: $personalAgentId, ownerSessionId: $ownerSessionId, friendThreadId: $friendThreadId, actionCategory: $actionCategory, actionType: $actionType, actionSummary: $actionSummary, counterpartyLabel: $counterpartyLabel, amountMinor: $amountMinor, amountCurrency: $amountCurrency, approvalReason: $approvalReason, status: $status, decidedAt: $decidedAt, createdAt: $createdAt, requesterDisplayName: $requesterDisplayName)';
+}
+
 /// Record approval or denial for the exact action. (C-043.)
 /// Contract: C-043.
 class RecordApprovalDecisionRequest {
@@ -1991,6 +2352,186 @@ class RecordApprovalDecisionRequest {
 
   @override
   String toString() => 'RecordApprovalDecisionRequest(status: $status)';
+}
+
+/// Record approval or denial for the exact action. (C-043.)
+/// Contract: C-043.
+class RecordApprovalDecisionResponse {
+  const RecordApprovalDecisionResponse({
+    required this.id,
+    required this.accountId,
+    required this.personalAgentId,
+    this.ownerSessionId,
+    this.friendThreadId,
+    required this.actionCategory,
+    required this.actionType,
+    required this.actionSummary,
+    required this.counterpartyLabel,
+    this.amountMinor,
+    this.amountCurrency,
+    this.approvalReason,
+    required this.status,
+    this.decidedAt,
+    required this.createdAt,
+    required this.requesterDisplayName,
+  });
+
+  /// Stable identifier.
+  final String id;
+
+  /// Personal data. References the deciding owner Account.
+  final String accountId;
+
+  /// References the requesting PersonalAgent.
+  final String personalAgentId;
+
+  /// References the originating OwnerSession, when the request arose in one.
+  final String? ownerSessionId;
+
+  /// References the originating FriendThread, when the request arose in one.
+  final String? friendThreadId;
+
+  /// Policy action category of the gated action.
+  final ApprovalRequestActionCategory actionCategory;
+
+  /// Kind of gated action presented to the owner.
+  final ApprovalRequestActionType actionType;
+
+  /// Personal data. Exact action presented for approval.
+  final String actionSummary;
+
+  /// Personal data. Counterparty visible to the owner in the approval
+  /// request.
+  final String counterpartyLabel;
+
+  /// Personal data. Financial amount in minor currency units, when the action
+  /// has one.
+  final int? amountMinor;
+
+  /// Personal data. Currency of amountMinor. Present exactly when amountMinor
+  /// is present.
+  final String? amountCurrency;
+
+  /// Reason the gated action requires owner approval under FEAT-007:
+  /// high-risk action, purchase above the owner spend limit, or contract.
+  /// Optional; present when approval is required by one of these gates.
+  final ApprovalRequestApprovalReason? approvalReason;
+
+  /// Owner decision state. Pending never expires into approval.
+  final ApprovalRequestStatus status;
+
+  /// Personal data. Time of the recorded owner decision. Present exactly when
+  /// status is approved or denied.
+  final DateTime? decidedAt;
+
+  /// Creation time (UTC).
+  final DateTime createdAt;
+
+  /// Transport-only projection: server-resolved Account.displayName of the
+  /// owner whose PersonalAgent requested this approval; not an
+  /// ApprovalRequest entity property.
+  final String requesterDisplayName;
+
+  factory RecordApprovalDecisionResponse.fromJson(Map<String, dynamic> json) =>
+      RecordApprovalDecisionResponse(
+        id: json['id'] as String,
+        accountId: json['accountId'] as String,
+        personalAgentId: json['personalAgentId'] as String,
+        ownerSessionId: json['ownerSessionId'] == null
+            ? null
+            : json['ownerSessionId'] as String,
+        friendThreadId: json['friendThreadId'] == null
+            ? null
+            : json['friendThreadId'] as String,
+        actionCategory: ApprovalRequestActionCategory.fromWire(
+          json['actionCategory'] as String,
+        ),
+        actionType: ApprovalRequestActionType.fromWire(
+          json['actionType'] as String,
+        ),
+        actionSummary: json['actionSummary'] as String,
+        counterpartyLabel: json['counterpartyLabel'] as String,
+        amountMinor: json['amountMinor'] == null
+            ? null
+            : json['amountMinor'] as int,
+        amountCurrency: json['amountCurrency'] == null
+            ? null
+            : json['amountCurrency'] as String,
+        approvalReason: json['approvalReason'] == null
+            ? null
+            : ApprovalRequestApprovalReason.fromWire(
+                json['approvalReason'] as String,
+              ),
+        status: ApprovalRequestStatus.fromWire(json['status'] as String),
+        decidedAt: json['decidedAt'] == null
+            ? null
+            : DateTime.parse(json['decidedAt'] as String),
+        createdAt: DateTime.parse(json['createdAt'] as String),
+        requesterDisplayName: json['requesterDisplayName'] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'accountId': accountId,
+    'personalAgentId': personalAgentId,
+    if (ownerSessionId != null) 'ownerSessionId': ownerSessionId,
+    if (friendThreadId != null) 'friendThreadId': friendThreadId,
+    'actionCategory': actionCategory.wireValue,
+    'actionType': actionType.wireValue,
+    'actionSummary': actionSummary,
+    'counterpartyLabel': counterpartyLabel,
+    if (amountMinor != null) 'amountMinor': amountMinor,
+    if (amountCurrency != null) 'amountCurrency': amountCurrency,
+    if (approvalReason != null) 'approvalReason': approvalReason?.wireValue,
+    'status': status.wireValue,
+    if (decidedAt != null) 'decidedAt': decidedAt?.toIso8601String(),
+    'createdAt': createdAt.toIso8601String(),
+    'requesterDisplayName': requesterDisplayName,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RecordApprovalDecisionResponse &&
+          id == other.id &&
+          accountId == other.accountId &&
+          personalAgentId == other.personalAgentId &&
+          ownerSessionId == other.ownerSessionId &&
+          friendThreadId == other.friendThreadId &&
+          actionCategory == other.actionCategory &&
+          actionType == other.actionType &&
+          actionSummary == other.actionSummary &&
+          counterpartyLabel == other.counterpartyLabel &&
+          amountMinor == other.amountMinor &&
+          amountCurrency == other.amountCurrency &&
+          approvalReason == other.approvalReason &&
+          status == other.status &&
+          decidedAt == other.decidedAt &&
+          createdAt == other.createdAt &&
+          requesterDisplayName == other.requesterDisplayName;
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    accountId,
+    personalAgentId,
+    ownerSessionId,
+    friendThreadId,
+    actionCategory,
+    actionType,
+    actionSummary,
+    counterpartyLabel,
+    amountMinor,
+    amountCurrency,
+    approvalReason,
+    status,
+    decidedAt,
+    createdAt,
+    requesterDisplayName,
+  ]);
+
+  @override
+  String toString() =>
+      'RecordApprovalDecisionResponse(id: $id, accountId: $accountId, personalAgentId: $personalAgentId, ownerSessionId: $ownerSessionId, friendThreadId: $friendThreadId, actionCategory: $actionCategory, actionType: $actionType, actionSummary: $actionSummary, counterpartyLabel: $counterpartyLabel, amountMinor: $amountMinor, amountCurrency: $amountCurrency, approvalReason: $approvalReason, status: $status, decidedAt: $decidedAt, createdAt: $createdAt, requesterDisplayName: $requesterDisplayName)';
 }
 
 /// List connected email and calendar accounts. (C-044.) One item of the
@@ -2612,6 +3153,325 @@ class GetConnectedActionResponse {
   @override
   String toString() =>
       'GetConnectedActionResponse(id: $id, connectedAccountId: $connectedAccountId, approvalRequestId: $approvalRequestId, personalAgentId: $personalAgentId, actionType: $actionType, targetSummary: $targetSummary, amountMinor: $amountMinor, amountCurrency: $amountCurrency, status: $status, resultSummary: $resultSummary, createdAt: $createdAt, completedAt: $completedAt)';
+}
+
+/// List the acting owner's action log newest first. (C-049.) One item of
+/// the list response.
+/// Contract: C-049.
+class ListActionLogResponseItem {
+  const ListActionLogResponseItem({
+    required this.id,
+    required this.accountId,
+    this.personalAgentId,
+    required this.actorKind,
+    this.ownerSessionId,
+    this.friendThreadId,
+    this.approvalRequestId,
+    this.connectedActionId,
+    required this.summary,
+    required this.outcome,
+    required this.undoStatus,
+    this.relatedEntryId,
+    required this.createdAt,
+    this.actorDisplayName,
+  });
+
+  /// Stable identifier.
+  final String id;
+
+  /// Personal data. References the owner Account this entry belongs to.
+  final String accountId;
+
+  /// References the acting PersonalAgent. Absent for system or support
+  /// entries with no agent.
+  final String? personalAgentId;
+
+  /// Who or what took the logged action.
+  final ActionLogEntryActorKind actorKind;
+
+  /// References the subject OwnerSession, when applicable.
+  final String? ownerSessionId;
+
+  /// References the subject FriendThread, when applicable.
+  final String? friendThreadId;
+
+  /// References the subject ApprovalRequest, when applicable.
+  final String? approvalRequestId;
+
+  /// References the subject ConnectedAction, when applicable.
+  final String? connectedActionId;
+
+  /// Personal data. Snapshot of what happened, readable after source records
+  /// are deleted.
+  final String summary;
+
+  /// Result of the logged activity.
+  final ActionLogEntryOutcome outcome;
+
+  /// Undo eligibility for the logged action.
+  final ActionLogEntryUndoStatus undoStatus;
+
+  /// References the ActionLogEntry this entry undoes or compensates. Present
+  /// on undo entries.
+  final String? relatedEntryId;
+
+  /// Creation time (UTC).
+  final DateTime createdAt;
+
+  /// Transport-only projection: server-resolved Account.displayName of the
+  /// owner of the acting PersonalAgent; present when personalAgentId is
+  /// present, absent for system or support entries without personalAgentId;
+  /// not an ActionLogEntry entity property.
+  final String? actorDisplayName;
+
+  factory ListActionLogResponseItem.fromJson(
+    Map<String, dynamic> json,
+  ) => ListActionLogResponseItem(
+    id: json['id'] as String,
+    accountId: json['accountId'] as String,
+    personalAgentId: json['personalAgentId'] == null
+        ? null
+        : json['personalAgentId'] as String,
+    actorKind: ActionLogEntryActorKind.fromWire(json['actorKind'] as String),
+    ownerSessionId: json['ownerSessionId'] == null
+        ? null
+        : json['ownerSessionId'] as String,
+    friendThreadId: json['friendThreadId'] == null
+        ? null
+        : json['friendThreadId'] as String,
+    approvalRequestId: json['approvalRequestId'] == null
+        ? null
+        : json['approvalRequestId'] as String,
+    connectedActionId: json['connectedActionId'] == null
+        ? null
+        : json['connectedActionId'] as String,
+    summary: json['summary'] as String,
+    outcome: ActionLogEntryOutcome.fromWire(json['outcome'] as String),
+    undoStatus: ActionLogEntryUndoStatus.fromWire(json['undoStatus'] as String),
+    relatedEntryId: json['relatedEntryId'] == null
+        ? null
+        : json['relatedEntryId'] as String,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+    actorDisplayName: json['actorDisplayName'] == null
+        ? null
+        : json['actorDisplayName'] as String,
+  );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'accountId': accountId,
+    if (personalAgentId != null) 'personalAgentId': personalAgentId,
+    'actorKind': actorKind.wireValue,
+    if (ownerSessionId != null) 'ownerSessionId': ownerSessionId,
+    if (friendThreadId != null) 'friendThreadId': friendThreadId,
+    if (approvalRequestId != null) 'approvalRequestId': approvalRequestId,
+    if (connectedActionId != null) 'connectedActionId': connectedActionId,
+    'summary': summary,
+    'outcome': outcome.wireValue,
+    'undoStatus': undoStatus.wireValue,
+    if (relatedEntryId != null) 'relatedEntryId': relatedEntryId,
+    'createdAt': createdAt.toIso8601String(),
+    if (actorDisplayName != null) 'actorDisplayName': actorDisplayName,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ListActionLogResponseItem &&
+          id == other.id &&
+          accountId == other.accountId &&
+          personalAgentId == other.personalAgentId &&
+          actorKind == other.actorKind &&
+          ownerSessionId == other.ownerSessionId &&
+          friendThreadId == other.friendThreadId &&
+          approvalRequestId == other.approvalRequestId &&
+          connectedActionId == other.connectedActionId &&
+          summary == other.summary &&
+          outcome == other.outcome &&
+          undoStatus == other.undoStatus &&
+          relatedEntryId == other.relatedEntryId &&
+          createdAt == other.createdAt &&
+          actorDisplayName == other.actorDisplayName;
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    accountId,
+    personalAgentId,
+    actorKind,
+    ownerSessionId,
+    friendThreadId,
+    approvalRequestId,
+    connectedActionId,
+    summary,
+    outcome,
+    undoStatus,
+    relatedEntryId,
+    createdAt,
+    actorDisplayName,
+  ]);
+
+  @override
+  String toString() =>
+      'ListActionLogResponseItem(id: $id, accountId: $accountId, personalAgentId: $personalAgentId, actorKind: $actorKind, ownerSessionId: $ownerSessionId, friendThreadId: $friendThreadId, approvalRequestId: $approvalRequestId, connectedActionId: $connectedActionId, summary: $summary, outcome: $outcome, undoStatus: $undoStatus, relatedEntryId: $relatedEntryId, createdAt: $createdAt, actorDisplayName: $actorDisplayName)';
+}
+
+/// Read one action log entry. (C-050.)
+/// Contract: C-050.
+class GetActionLogEntryResponse {
+  const GetActionLogEntryResponse({
+    required this.id,
+    required this.accountId,
+    this.personalAgentId,
+    required this.actorKind,
+    this.ownerSessionId,
+    this.friendThreadId,
+    this.approvalRequestId,
+    this.connectedActionId,
+    required this.summary,
+    required this.outcome,
+    required this.undoStatus,
+    this.relatedEntryId,
+    required this.createdAt,
+    this.actorDisplayName,
+  });
+
+  /// Stable identifier.
+  final String id;
+
+  /// Personal data. References the owner Account this entry belongs to.
+  final String accountId;
+
+  /// References the acting PersonalAgent. Absent for system or support
+  /// entries with no agent.
+  final String? personalAgentId;
+
+  /// Who or what took the logged action.
+  final ActionLogEntryActorKind actorKind;
+
+  /// References the subject OwnerSession, when applicable.
+  final String? ownerSessionId;
+
+  /// References the subject FriendThread, when applicable.
+  final String? friendThreadId;
+
+  /// References the subject ApprovalRequest, when applicable.
+  final String? approvalRequestId;
+
+  /// References the subject ConnectedAction, when applicable.
+  final String? connectedActionId;
+
+  /// Personal data. Snapshot of what happened, readable after source records
+  /// are deleted.
+  final String summary;
+
+  /// Result of the logged activity.
+  final ActionLogEntryOutcome outcome;
+
+  /// Undo eligibility for the logged action.
+  final ActionLogEntryUndoStatus undoStatus;
+
+  /// References the ActionLogEntry this entry undoes or compensates. Present
+  /// on undo entries.
+  final String? relatedEntryId;
+
+  /// Creation time (UTC).
+  final DateTime createdAt;
+
+  /// Transport-only projection: server-resolved Account.displayName of the
+  /// owner of the acting PersonalAgent; present when personalAgentId is
+  /// present, absent for system or support entries without personalAgentId;
+  /// not an ActionLogEntry entity property.
+  final String? actorDisplayName;
+
+  factory GetActionLogEntryResponse.fromJson(
+    Map<String, dynamic> json,
+  ) => GetActionLogEntryResponse(
+    id: json['id'] as String,
+    accountId: json['accountId'] as String,
+    personalAgentId: json['personalAgentId'] == null
+        ? null
+        : json['personalAgentId'] as String,
+    actorKind: ActionLogEntryActorKind.fromWire(json['actorKind'] as String),
+    ownerSessionId: json['ownerSessionId'] == null
+        ? null
+        : json['ownerSessionId'] as String,
+    friendThreadId: json['friendThreadId'] == null
+        ? null
+        : json['friendThreadId'] as String,
+    approvalRequestId: json['approvalRequestId'] == null
+        ? null
+        : json['approvalRequestId'] as String,
+    connectedActionId: json['connectedActionId'] == null
+        ? null
+        : json['connectedActionId'] as String,
+    summary: json['summary'] as String,
+    outcome: ActionLogEntryOutcome.fromWire(json['outcome'] as String),
+    undoStatus: ActionLogEntryUndoStatus.fromWire(json['undoStatus'] as String),
+    relatedEntryId: json['relatedEntryId'] == null
+        ? null
+        : json['relatedEntryId'] as String,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+    actorDisplayName: json['actorDisplayName'] == null
+        ? null
+        : json['actorDisplayName'] as String,
+  );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'accountId': accountId,
+    if (personalAgentId != null) 'personalAgentId': personalAgentId,
+    'actorKind': actorKind.wireValue,
+    if (ownerSessionId != null) 'ownerSessionId': ownerSessionId,
+    if (friendThreadId != null) 'friendThreadId': friendThreadId,
+    if (approvalRequestId != null) 'approvalRequestId': approvalRequestId,
+    if (connectedActionId != null) 'connectedActionId': connectedActionId,
+    'summary': summary,
+    'outcome': outcome.wireValue,
+    'undoStatus': undoStatus.wireValue,
+    if (relatedEntryId != null) 'relatedEntryId': relatedEntryId,
+    'createdAt': createdAt.toIso8601String(),
+    if (actorDisplayName != null) 'actorDisplayName': actorDisplayName,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GetActionLogEntryResponse &&
+          id == other.id &&
+          accountId == other.accountId &&
+          personalAgentId == other.personalAgentId &&
+          actorKind == other.actorKind &&
+          ownerSessionId == other.ownerSessionId &&
+          friendThreadId == other.friendThreadId &&
+          approvalRequestId == other.approvalRequestId &&
+          connectedActionId == other.connectedActionId &&
+          summary == other.summary &&
+          outcome == other.outcome &&
+          undoStatus == other.undoStatus &&
+          relatedEntryId == other.relatedEntryId &&
+          createdAt == other.createdAt &&
+          actorDisplayName == other.actorDisplayName;
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    accountId,
+    personalAgentId,
+    actorKind,
+    ownerSessionId,
+    friendThreadId,
+    approvalRequestId,
+    connectedActionId,
+    summary,
+    outcome,
+    undoStatus,
+    relatedEntryId,
+    createdAt,
+    actorDisplayName,
+  ]);
+
+  @override
+  String toString() =>
+      'GetActionLogEntryResponse(id: $id, accountId: $accountId, personalAgentId: $personalAgentId, actorKind: $actorKind, ownerSessionId: $ownerSessionId, friendThreadId: $friendThreadId, approvalRequestId: $approvalRequestId, connectedActionId: $connectedActionId, summary: $summary, outcome: $outcome, undoStatus: $undoStatus, relatedEntryId: $relatedEntryId, createdAt: $createdAt, actorDisplayName: $actorDisplayName)';
 }
 
 /// Submit a safety report. (C-052.)

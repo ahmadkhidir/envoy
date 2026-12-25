@@ -642,22 +642,150 @@ class _AgentControlsScreenState extends ConsumerState<AgentControlsScreen> {
     );
   }
 
-  Widget _initialLoading(EnvoyColors colors) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: EnvoySpacing.space8),
-      child: Column(
-        children: [
-          CircularProgressIndicator(
-            strokeWidth: EnvoyFocus.ringWidth,
-            color: colors.primary,
+  Widget _skeletonBar(
+    EnvoyColors colors, {
+    required double widthFactor,
+    required double height,
+  }) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: FractionallySizedBox(
+        widthFactor: widthFactor,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.outline.withValues(alpha: EnvoyOpacity.focusRing),
+            borderRadius: BorderRadius.circular(EnvoyRadii.full),
           ),
-          const SizedBox(height: EnvoySpacing.space3),
-          Text(
-            AppStrings.controlsLoading,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ],
+          child: SizedBox(height: height),
+        ),
       ),
+    );
+  }
+
+  Widget _skeletonField(EnvoyColors colors) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(EnvoyRadii.sm),
+        border: Border.all(
+          color: colors.outline.withValues(alpha: EnvoyOpacity.borderStrong),
+          width: EnvoyStroke.hairline,
+        ),
+      ),
+      child: const SizedBox(height: EnvoySpacing.controlPrimary),
+    );
+  }
+
+  /// Composed loading holding state over the owner-controls form region
+  /// (screens/06-agent-controls.md loading row; issues #114/#127):
+  /// form-shaped section and field skeletons with the progress status
+  /// attached to the region instead of a bare centered spinner.
+  Widget _initialLoading(EnvoyColors colors) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          liveRegion: true,
+          label: AppStrings.controlsLoading,
+          child: Row(
+            children: [
+              SizedBox(
+                width: EnvoySpacing.iconSm,
+                height: EnvoySpacing.iconSm,
+                child: CircularProgressIndicator(
+                  strokeWidth: EnvoyFocus.ringWidth,
+                  color: colors.primary,
+                ),
+              ),
+              const SizedBox(width: EnvoySpacing.space2),
+              Expanded(
+                child: Text(
+                  AppStrings.controlsLoading,
+                  style: EnvoyTypography.caption.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: EnvoySpacing.space4),
+        Text(AppStrings.policyRulesHeading, style: textTheme.headlineSmall),
+        const SizedBox(height: EnvoySpacing.space3),
+        for (var i = 0; i < 2; i++) ...[
+          EnvoyCard(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _skeletonBar(
+                        colors,
+                        widthFactor: 0.45,
+                        height: EnvoySpacing.space3,
+                      ),
+                      const SizedBox(height: EnvoySpacing.space2),
+                      _skeletonBar(
+                        colors,
+                        widthFactor: 0.65,
+                        height: EnvoySpacing.space2,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: EnvoySpacing.space3),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.outline.withValues(
+                      alpha: EnvoyOpacity.focusRing,
+                    ),
+                    borderRadius: BorderRadius.circular(EnvoyRadii.full),
+                  ),
+                  child: const SizedBox(
+                    width: EnvoySpacing.space8,
+                    height: EnvoySpacing.space4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: EnvoySpacing.space2),
+        ],
+        const SizedBox(height: EnvoySpacing.space3),
+        _skeletonBar(colors, widthFactor: 0.55, height: EnvoySpacing.space3),
+        const SizedBox(height: EnvoySpacing.space4),
+        _skeletonBar(colors, widthFactor: 0.35, height: EnvoySpacing.space2),
+        const SizedBox(height: EnvoySpacing.space2),
+        _skeletonField(colors),
+        const SizedBox(height: EnvoySpacing.space3),
+        _skeletonBar(colors, widthFactor: 0.3, height: EnvoySpacing.space2),
+        const SizedBox(height: EnvoySpacing.space2),
+        _skeletonField(colors),
+        const SizedBox(height: EnvoySpacing.space4),
+        _skeletonBar(colors, widthFactor: 0.5, height: EnvoySpacing.space3),
+        const SizedBox(height: EnvoySpacing.space3),
+        EnvoyCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _skeletonBar(
+                colors,
+                widthFactor: 0.4,
+                height: EnvoySpacing.space3,
+              ),
+              const SizedBox(height: EnvoySpacing.space2),
+              _skeletonBar(
+                colors,
+                widthFactor: 0.7,
+                height: EnvoySpacing.space2,
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

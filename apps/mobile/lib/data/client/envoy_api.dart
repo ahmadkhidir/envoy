@@ -120,12 +120,15 @@ abstract class EnvoyApi {
   );
   Future<void> deleteConfirmedMemory(String confirmedMemoryId);
 
-  // Approvals (C-041..C-043, FEAT-007).
-  Future<List<ApprovalRequest>> listApprovalRequests({
+  // Approvals (C-041..C-043 rev1, FEAT-007): each response carries the
+  // ApprovalRequest projection plus requesterDisplayName.
+  Future<List<ListApprovalRequestsResponseItem>> listApprovalRequests({
     ApprovalRequestStatus? status,
   });
-  Future<ApprovalRequest> getApprovalRequest(String approvalRequestId);
-  Future<ApprovalRequest> recordApprovalDecision(
+  Future<GetApprovalRequestResponse> getApprovalRequest(
+    String approvalRequestId,
+  );
+  Future<RecordApprovalDecisionResponse> recordApprovalDecision(
     String approvalRequestId,
     ApprovalRequestStatus status,
   );

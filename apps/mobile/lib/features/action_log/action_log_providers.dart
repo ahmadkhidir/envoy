@@ -23,7 +23,9 @@ final actionLogApiProvider = Provider<ActionLogApi>((ref) {
 
 /// Order entries newest first by createdAt. Ties keep the server's
 /// relative order so stable timestamps never reshuffle rows.
-List<ActionLogEntry> _newestFirst(List<ActionLogEntry> entries) {
+List<ListActionLogResponseItem> _newestFirst(
+  List<ListActionLogResponseItem> entries,
+) {
   final indexed = entries.indexed.toList();
   indexed.sort((a, b) {
     final byTime = b.$2.createdAt.compareTo(a.$2.createdAt);
@@ -33,7 +35,28 @@ List<ActionLogEntry> _newestFirst(List<ActionLogEntry> entries) {
   return [for (final item in indexed) item.$2];
 }
 
-class ActionLogNotifier extends AsyncNotifier<List<ActionLogEntry>> {
+/// Normalize the C-051 entity response into the C-049 projection item.
+/// C-051 returns a bare ActionLogEntry, so an undo entry inherits the
+/// acting personal agent owner's display name from the related entry
+/// when the server appended it with a personalAgentId (C-049 rev1).
+ListActionLogResponseItem _undoItem(
+  ActionLogEntry appended,
+  List<ListActionLogResponseItem>? current,
+) {
+  final json = appended.toJson();
+  if (appended.personalAgentId != null && current != null) {
+    for (final entry in current) {
+      if (entry.id == appended.relatedEntryId &&
+          entry.actorDisplayName != null) {
+        json['actorDisplayName'] = entry.actorDisplayName;
+        break;
+      }
+    }
+  }
+  return ListActionLogResponseItem.fromJson(json);
+}
+
+class ActionLogNotifier extends AsyncNotifier<List<ListActionLogResponseItem>> {
   Object? _lastReloadError;
 
   /// Failure of the most recent [reload], or null when it landed
@@ -41,19 +64,19 @@ class ActionLogNotifier extends AsyncNotifier<List<ActionLogEntry>> {
   Object? get lastReloadError => _lastReloadError;
 
   @override
-  Future<List<ActionLogEntry>> build() async {
+  Future<List<ListActionLogResponseItem>> build() async {
     await ref.watch(sessionRestoredProvider.future);
     return _fetch();
   }
 
-  Future<List<ActionLogEntry>> _fetch() async {
+  Future<List<ListActionLogResponseItem>> _fetch() async {
     final entries = await ref.read(actionLogApiProvider).listActionLog();
     return _newestFirst(entries);
   }
 
   Future<void> reload() async {
     if (state.value == null) {
-      state = const AsyncLoading<List<ActionLogEntry>>();
+      state = const AsyncLoading<List<ListActionLogResponseItem>>();
       state = await AsyncValue.guard(_fetch);
       _lastReloadError = state.error;
       return;
@@ -68,41 +91,45 @@ class ActionLogNotifier extends AsyncNotifier<List<ActionLogEntry>> {
     }
   }
 
-  /// C-050 read one entry fresh for the inline detail and update the
-  /// cached row; the caller keeps the prior row visible on failure.
-  Future<ActionLogEntry> refreshEntry(String actionLogEntryId) async {
+  /// C-050 rev1 read one entry fresh for the inline detail and update
+  /// the cached row; the caller keeps the prior row visible on failure.
+  Future<ListActionLogResponseItem> refreshEntry(
+    String actionLogEntryId,
+  ) async {
     final fresh = await ref
         .read(actionLogApiProvider)
         .getActionLogEntry(actionLogEntryId);
+    final item = ListActionLogResponseItem.fromJson(fresh.toJson());
     final current = state.value;
     if (current != null) {
       state = AsyncData([
         for (final entry in current)
-          if (entry.id == fresh.id) fresh else entry,
+          if (entry.id == item.id) item else entry,
       ]);
     }
-    return fresh;
+    return item;
   }
 
   /// C-051 append an undo entry. The returned entry is prepended and
   /// the original entry remains in the list unchanged; errors propagate
   /// so the detail keeps its error state and original entry.
-  Future<ActionLogEntry> undo(String actionLogEntryId) async {
+  Future<ListActionLogResponseItem> undo(String actionLogEntryId) async {
     final appended = await ref
         .read(actionLogApiProvider)
         .undoActionLogEntry(actionLogEntryId);
     final current = state.value;
+    final item = _undoItem(appended, current);
     if (current != null) {
       final withoutDuplicate = current
-          .where((entry) => entry.id != appended.id)
+          .where((entry) => entry.id != item.id)
           .toList();
-      state = AsyncData(_newestFirst([appended, ...withoutDuplicate]));
+      state = AsyncData(_newestFirst([item, ...withoutDuplicate]));
     }
-    return appended;
+    return item;
   }
 }
 
 final actionLogProvider =
-    AsyncNotifierProvider<ActionLogNotifier, List<ActionLogEntry>>(
+    AsyncNotifierProvider<ActionLogNotifier, List<ListActionLogResponseItem>>(
       ActionLogNotifier.new,
     );

@@ -58,6 +58,7 @@ FakeEnvoyApi _seeded() {
   api.actionLogEntries = [
     FakeEnvoyApi.actionLogEntry(
       id: 'log-recorded',
+      actorDisplayName: 'Elena Vance',
       summary: 'Confirmed Friday 7:30 PM availability in Mission Dolores.',
       outcome: 'recorded',
       undoStatus: 'notApplicable',
@@ -66,6 +67,7 @@ FakeEnvoyApi _seeded() {
     ),
     FakeEnvoyApi.actionLogEntry(
       id: 'log-undoable',
+      actorDisplayName: 'Elena Vance',
       summary: 'Sent Friday 7:30 PM dinner proposal to Maya.',
       outcome: 'completed',
       undoStatus: 'available',
@@ -74,6 +76,7 @@ FakeEnvoyApi _seeded() {
     ),
     FakeEnvoyApi.actionLogEntry(
       id: 'log-approval',
+      actorDisplayName: 'Elena Vance',
       summary: 'Paused 40.00 USD deposit for owner approval.',
       outcome: 'approvalRequired',
       undoStatus: 'notApplicable',
@@ -82,6 +85,7 @@ FakeEnvoyApi _seeded() {
     ),
     FakeEnvoyApi.actionLogEntry(
       id: 'log-memory',
+      actorDisplayName: 'Elena Vance',
       summary: 'Saved quiet boutique hotels to confirmed memory.',
       outcome: 'completed',
       undoStatus: 'unavailable',
@@ -139,6 +143,78 @@ void main() {
     expect(api.calls, contains('getActionLogEntry:log-undoable'));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'agent entries name the acting personal agent with AI disclosure',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      final api = _seeded();
+      await _pump(tester, api);
+
+      final agentLabel = AppStrings.actionLogAgentLabel('Elena Vance');
+      expect(find.text(agentLabel), findsWidgets);
+
+      await tester.tap(
+        find.text('Sent Friday 7:30 PM dinner proposal to Maya.').first,
+      );
+      await tester.pumpAndSettle();
+      // List card plus the inline detail actor row name the same agent;
+      // there is no generic "Personal agent" header left.
+      expect(find.text(agentLabel), findsNWidgets(5));
+      expect(find.text(AppStrings.actionLogActorPersonalAgent), findsNothing);
+      expect(
+        find.bySemanticsLabel(RegExp(RegExp.escape(agentLabel))),
+        findsWidgets,
+      );
+      semantics.dispose();
+    },
+  );
+
+  testWidgets(
+    'system and support entries without an agent show no agent name',
+    (tester) async {
+      final api = FakeEnvoyApi();
+      api.actionLogEntries = [
+        FakeEnvoyApi.actionLogEntry(
+          id: 'log-system',
+          actorKind: 'system',
+          summary: 'System cleaned up an expired session.',
+          createdAt: DateTime(2026, 12, 20, 10, 0),
+        ),
+        FakeEnvoyApi.actionLogEntry(
+          id: 'log-support',
+          actorKind: 'support',
+          summary: 'Support reviewed the consent report.',
+          createdAt: DateTime(2026, 12, 20, 9, 0),
+        ),
+      ];
+      await _pump(tester, api);
+
+      expect(find.text(AppStrings.actionLogActorSystem), findsWidgets);
+      expect(find.text(AppStrings.actionLogActorSupport), findsWidgets);
+      expect(find.textContaining("'s personal agent"), findsNothing);
+      expect(find.text(AppStrings.actionLogActorPersonalAgent), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'personal agent entry without actorDisplayName keeps AI fallback',
+    (tester) async {
+      final api = FakeEnvoyApi();
+      api.actionLogEntries = [
+        FakeEnvoyApi.actionLogEntry(
+          id: 'log-unnamed',
+          actorDisplayName: null,
+          summary: 'Sent a refreshed reminder.',
+          createdAt: DateTime(2026, 12, 20, 10, 0),
+        ),
+      ];
+      await _pump(tester, api);
+
+      expect(find.text(AppStrings.actionLogActorPersonalAgent), findsWidgets);
+      expect(find.textContaining("'s personal agent"), findsNothing);
+    },
+  );
 
   testWidgets('undo appends returned entry and keeps original visible', (
     tester,
@@ -260,6 +336,30 @@ void main() {
     expect(undo.onPressed, isNull);
   });
 
+  testWidgets(
+    'provider action unavailable copy names the provider limitation',
+    (tester) async {
+      final api = FakeEnvoyApi();
+      api.actionLogEntries = [
+        FakeEnvoyApi.actionLogEntry(
+          id: 'log-provider',
+          summary: 'Sent the calendar invite through Google.',
+          outcome: 'completed',
+          undoStatus: 'unavailable',
+          connectedActionId: 'ca-1',
+          createdAt: DateTime(2026, 12, 20, 10, 0),
+        ),
+      ];
+      await _pump(tester, api);
+
+      expect(
+        find.text(AppStrings.actionLogUndoUnavailableProvider),
+        findsOneWidget,
+      );
+      expect(find.text(AppStrings.actionLogUndoUnavailable), findsNothing);
+    },
+  );
+
   testWidgets('not-applicable undo explains that undo does not apply', (
     tester,
   ) async {
@@ -312,6 +412,10 @@ void main() {
 
     expect(find.text(AppStrings.actionLogLoading), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    // Loading composes over the list region instead of a bare empty
+    // screen: the list header is already in place.
+    expect(find.text(AppStrings.actionLogRecentHeading), findsOneWidget);
+    expect(find.text(AppStrings.actionLogNewestFirst), findsOneWidget);
 
     gate.complete();
     await tester.pumpAndSettle();

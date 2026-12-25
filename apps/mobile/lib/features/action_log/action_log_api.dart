@@ -19,11 +19,13 @@ abstract class ActionLogApi {
     String connectedActionId,
   );
 
-  /// C-049: list the acting owner's action log, newest first.
-  Future<List<ActionLogEntry>> listActionLog();
+  /// C-049 rev1: list the acting owner's action log, newest first,
+  /// with optional actorDisplayName projection on each entry.
+  Future<List<ListActionLogResponseItem>> listActionLog();
 
-  /// C-050: read one action log entry.
-  Future<ActionLogEntry> getActionLogEntry(String actionLogEntryId);
+  /// C-050 rev1: read one action log entry with its optional
+  /// actorDisplayName projection.
+  Future<GetActionLogEntryResponse> getActionLogEntry(String actionLogEntryId);
 
   /// C-051: append an undo entry for an eligible logged action.
   Future<ActionLogEntry> undoActionLogEntry(String actionLogEntryId);
@@ -92,22 +94,26 @@ class DioActionLogApi implements ActionLogApi {
   }
 
   @override
-  Future<List<ActionLogEntry>> listActionLog() {
+  Future<List<ListActionLogResponseItem>> listActionLog() {
     return _guard(() async {
       final response = await _dio.get<List<dynamic>>('/action-log');
       return response.data!
-          .map((item) => ActionLogEntry.fromJson(item as Map<String, dynamic>))
+          .map(
+            (item) => ListActionLogResponseItem.fromJson(
+              item as Map<String, dynamic>,
+            ),
+          )
           .toList();
     });
   }
 
   @override
-  Future<ActionLogEntry> getActionLogEntry(String actionLogEntryId) {
+  Future<GetActionLogEntryResponse> getActionLogEntry(String actionLogEntryId) {
     return _guard(() async {
       final response = await _dio.get<Map<String, dynamic>>(
         '/action-log/$actionLogEntryId',
       );
-      return ActionLogEntry.fromJson(response.data!);
+      return GetActionLogEntryResponse.fromJson(response.data!);
     });
   }
 

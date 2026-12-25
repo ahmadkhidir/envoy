@@ -1034,23 +1034,24 @@ final confirmedMemoryProvider =
 // Approvals (screen 08, C-041..C-043 + C-047 notice, FEAT-007)
 // ---------------------------------------------------------------------
 
-class ApprovalsNotifier extends AsyncNotifier<List<ApprovalRequest>> {
+class ApprovalsNotifier
+    extends AsyncNotifier<List<ListApprovalRequestsResponseItem>> {
   Object? _lastReloadError;
 
   Object? get lastReloadError => _lastReloadError;
 
   @override
-  Future<List<ApprovalRequest>> build() async {
+  Future<List<ListApprovalRequestsResponseItem>> build() async {
     await ref.watch(sessionRestoredProvider.future);
     return _fetch();
   }
 
-  Future<List<ApprovalRequest>> _fetch() =>
+  Future<List<ListApprovalRequestsResponseItem>> _fetch() =>
       ref.read(apiProvider).listApprovalRequests();
 
   Future<void> reload() async {
     if (state.value == null) {
-      state = const AsyncLoading<List<ApprovalRequest>>();
+      state = const AsyncLoading<List<ListApprovalRequestsResponseItem>>();
       state = await AsyncValue.guard(_fetch);
       _lastReloadError = state.error;
       return;
@@ -1063,19 +1064,30 @@ class ApprovalsNotifier extends AsyncNotifier<List<ApprovalRequest>> {
     }
   }
 
-  /// C-042 read one exact request fresh for the decision sheet.
-  Future<ApprovalRequest> getRequest(String approvalRequestId) =>
-      ref.read(apiProvider).getApprovalRequest(approvalRequestId);
+  /// C-042 read one exact request fresh for the decision sheet. The
+  /// operation response class shares the list item projection shape, so
+  /// normalize it to one UI type.
+  Future<ListApprovalRequestsResponseItem> getRequest(
+    String approvalRequestId,
+  ) async {
+    final fresh = await ref
+        .read(apiProvider)
+        .getApprovalRequest(approvalRequestId);
+    return ListApprovalRequestsResponseItem.fromJson(fresh.toJson());
+  }
 
   /// C-043 record approval/denial for the exact action. Errors
   /// propagate; the request stays pending in the sheet.
-  Future<ApprovalRequest> decide(
+  Future<ListApprovalRequestsResponseItem> decide(
     String approvalRequestId,
     ApprovalRequestStatus status,
   ) async {
-    final decided = await ref
+    final response = await ref
         .read(apiProvider)
         .recordApprovalDecision(approvalRequestId, status);
+    final decided = ListApprovalRequestsResponseItem.fromJson(
+      response.toJson(),
+    );
     final current = state.value;
     if (current != null) {
       state = AsyncData([
@@ -1099,6 +1111,7 @@ class ApprovalsNotifier extends AsyncNotifier<List<ApprovalRequest>> {
 }
 
 final approvalsProvider =
-    AsyncNotifierProvider<ApprovalsNotifier, List<ApprovalRequest>>(
-      ApprovalsNotifier.new,
-    );
+    AsyncNotifierProvider<
+      ApprovalsNotifier,
+      List<ListApprovalRequestsResponseItem>
+    >(ApprovalsNotifier.new);

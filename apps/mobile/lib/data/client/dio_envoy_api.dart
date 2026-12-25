@@ -531,7 +531,7 @@ class DioEnvoyApi implements EnvoyApi {
   }
 
   @override
-  Future<List<ApprovalRequest>> listApprovalRequests({
+  Future<List<ListApprovalRequestsResponseItem>> listApprovalRequests({
     ApprovalRequestStatus? status,
   }) {
     return _guard(() async {
@@ -540,23 +540,29 @@ class DioEnvoyApi implements EnvoyApi {
         queryParameters: status == null ? null : {'status': status.wireValue},
       );
       return response.data!
-          .map((item) => ApprovalRequest.fromJson(item as Map<String, dynamic>))
+          .map(
+            (item) => ListApprovalRequestsResponseItem.fromJson(
+              item as Map<String, dynamic>,
+            ),
+          )
           .toList();
     });
   }
 
   @override
-  Future<ApprovalRequest> getApprovalRequest(String approvalRequestId) {
+  Future<GetApprovalRequestResponse> getApprovalRequest(
+    String approvalRequestId,
+  ) {
     return _guard(() async {
       final response = await dio.get<Map<String, dynamic>>(
         '/approval-requests/$approvalRequestId',
       );
-      return ApprovalRequest.fromJson(response.data!);
+      return GetApprovalRequestResponse.fromJson(response.data!);
     });
   }
 
   @override
-  Future<ApprovalRequest> recordApprovalDecision(
+  Future<RecordApprovalDecisionResponse> recordApprovalDecision(
     String approvalRequestId,
     ApprovalRequestStatus status,
   ) {
@@ -565,7 +571,7 @@ class DioEnvoyApi implements EnvoyApi {
         '/approval-requests/$approvalRequestId/decision',
         data: RecordApprovalDecisionRequest(status: status).toJson(),
       );
-      return ApprovalRequest.fromJson(response.data!);
+      return RecordApprovalDecisionResponse.fromJson(response.data!);
     });
   }
 

@@ -99,6 +99,8 @@ FakeEnvoyApi _populatedApi() {
             counterpartyLabel: 'Riverside Hall',
             amountMinor: 12000,
             amountCurrency: 'USD',
+            approvalReason: 'overSpendLimit',
+            requesterDisplayName: 'Elena',
           ),
         ];
   api.sessionMessages['session-a'] = [
