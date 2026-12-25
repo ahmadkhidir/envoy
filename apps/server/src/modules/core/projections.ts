@@ -1,7 +1,10 @@
 import type {
   AccountRecord,
+  ActionLogRecord,
   ApprovalRequestRecord,
   ConfirmedMemoryRecord,
+  ConnectedAccountRecord,
+  ConnectedActionRecord,
   FriendGroupRecord,
   FriendThreadRecord,
   FriendshipRecord,
@@ -434,6 +437,136 @@ export function toThreadMessageProjection(
       ? { senderPersonalAgentId: record.senderPersonalAgentId }
       : {}),
     body: record.body,
+    createdAt: record.createdAt.toISOString(),
+  };
+}
+
+/**
+ * Mobile projection of a connected account (C-044..C-046, NFR-015):
+ * externalAccountId and secretReference are server-side only and never
+ * appear on the wire.
+ */
+export interface ConnectedAccountProjection {
+  id: string;
+  accountId: string;
+  provider: string;
+  providerAccountLabel: string;
+  status: string;
+  connectedAt: string;
+  revokedAt?: string;
+  updatedAt: string;
+}
+
+export function toConnectedAccountProjection(
+  record: ConnectedAccountRecord,
+): ConnectedAccountProjection {
+  return {
+    id: record.id,
+    accountId: record.accountId,
+    provider: record.provider,
+    providerAccountLabel: record.providerAccountLabel,
+    status: record.status,
+    connectedAt: record.connectedAt.toISOString(),
+    ...(record.revokedAt !== null
+      ? { revokedAt: record.revokedAt.toISOString() }
+      : {}),
+    updatedAt: record.updatedAt.toISOString(),
+  };
+}
+
+/**
+ * Mobile projection of a connected action (C-047..C-048): the
+ * idempotency key stays internal.
+ */
+export interface ConnectedActionProjection {
+  id: string;
+  connectedAccountId: string;
+  approvalRequestId?: string;
+  personalAgentId: string;
+  actionType: string;
+  targetSummary: string;
+  amountMinor?: number;
+  amountCurrency?: string;
+  status: string;
+  resultSummary?: string;
+  createdAt: string;
+  completedAt?: string;
+}
+
+export function toConnectedActionProjection(
+  record: ConnectedActionRecord,
+): ConnectedActionProjection {
+  return {
+    id: record.id,
+    connectedAccountId: record.connectedAccountId,
+    ...(record.approvalRequestId !== null
+      ? { approvalRequestId: record.approvalRequestId }
+      : {}),
+    personalAgentId: record.personalAgentId,
+    actionType: record.actionType,
+    targetSummary: record.targetSummary,
+    ...(record.amountMinor !== null && record.amountCurrency !== null
+      ? {
+          amountMinor: record.amountMinor,
+          amountCurrency: record.amountCurrency,
+        }
+      : {}),
+    status: record.status,
+    ...(record.resultSummary !== null
+      ? { resultSummary: record.resultSummary }
+      : {}),
+    createdAt: record.createdAt.toISOString(),
+    ...(record.completedAt !== null
+      ? { completedAt: record.completedAt.toISOString() }
+      : {}),
+  };
+}
+
+/** Action log entry projection (C-049..C-051): full entity schema. */
+export interface ActionLogEntryProjection {
+  id: string;
+  accountId: string;
+  personalAgentId?: string;
+  actorKind: string;
+  ownerSessionId?: string;
+  friendThreadId?: string;
+  approvalRequestId?: string;
+  connectedActionId?: string;
+  summary: string;
+  outcome: string;
+  undoStatus: string;
+  relatedEntryId?: string;
+  createdAt: string;
+}
+
+export function toActionLogEntryProjection(
+  record: ActionLogRecord,
+): ActionLogEntryProjection {
+  return {
+    id: record.id,
+    accountId: record.accountId,
+    ...(record.personalAgentId !== null
+      ? { personalAgentId: record.personalAgentId }
+      : {}),
+    actorKind: record.actorKind,
+    ...(record.ownerSessionId !== null
+      ? { ownerSessionId: record.ownerSessionId }
+      : {}),
+    ...(record.friendThreadId !== null
+      ? { friendThreadId: record.friendThreadId }
+      : {}),
+    ...(record.approvalRequestId !== null
+      ? { approvalRequestId: record.approvalRequestId }
+      : {}),
+    ...(record.connectedActionId !== null
+      ? { connectedActionId: record.connectedActionId }
+      : {}),
+    summary: record.summary,
+    outcome: record.outcome,
+    undoStatus: record.undoStatus,
+    ...(record.relatedEntryId !== null
+      ? { relatedEntryId: record.relatedEntryId }
+      : {}),
     createdAt: record.createdAt.toISOString(),
   };
 }

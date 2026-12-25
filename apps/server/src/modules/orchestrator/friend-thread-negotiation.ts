@@ -4,6 +4,22 @@ import {
 } from "../../model-gateway/model-gateway.js";
 import type { Logger } from "../../shared/logger.js";
 import type { TelemetryLogger } from "../../shared/telemetry.js";
+import {
+  createProviderRegistryFromEnv,
+} from "../tools/providers/registry.js";
+import type {
+  ProviderRegistry,
+  TransportFetch,
+} from "../tools/providers/types.js";
+import {
+  createConnectedActionService,
+  type ConnectedActionService,
+} from "../tools/connected-action-service.js";
+import {
+  createSecretsStoreFromEnv,
+  getDefaultSecretsStore,
+  type SecretsStore,
+} from "../tools/secrets-store.js";
 import type { CoreDeps } from "../core/service-context.js";
 import { emitTelemetry } from "../core/service-context.js";
 import type {
@@ -72,6 +88,11 @@ export interface FriendThreadNegotiationDeps {
   logger?: Logger;
   now?: () => Date;
   createId?: () => string;
+  actionExecutor?: ConnectedActionService;
+  secretsStore?: SecretsStore;
+  providers?: ProviderRegistry;
+  providerFetch?: TransportFetch;
+  env?: Record<string, string | undefined>;
 }
 
 export interface ParsedFriendThreadNegotiation {
@@ -80,6 +101,7 @@ export interface ParsedFriendThreadNegotiation {
   actionCategory?: ActionCategory;
   actionType?: ApprovalActionType;
   actionSummary?: string;
+  actionParameters?: Record<string, unknown>;
   blockingConstraint?: string;
   conflict: boolean;
   amountMinor?: number;
@@ -316,12 +338,20 @@ export function parseFriendThreadNegotiationOutput(
     );
   }
 
+  let actionParameters: Record<string, unknown> | undefined;
+  const rawParameters = parsed["actionParameters"] ?? parsed["parameters"];
+  if (rawParameters !== undefined && rawParameters !== null) {
+    if (!isRecord(rawParameters)) return null;
+    actionParameters = rawParameters;
+  }
+
   return {
     state,
     messages,
     ...(actionCategory !== undefined ? { actionCategory } : {}),
     ...(actionType !== undefined ? { actionType } : {}),
     ...(actionSummary !== undefined ? { actionSummary } : {}),
+    ...(actionParameters !== undefined ? { actionParameters } : {}),
     ...(blockingConstraint !== undefined ? { blockingConstraint } : {}),
     conflict,
     ...(amountMinor !== undefined
@@ -404,6 +434,29 @@ export function createFriendThreadNegotiationProcessor(
     now,
     createId,
   };
+  const env = deps.env ?? process.env;
+  const secretsStore =
+    deps.secretsStore ??
+    (env["SECRETS_STORE_PATH"]?.trim()
+      ? createSecretsStoreFromEnv(env)
+      : getDefaultSecretsStore(deps.store));
+  const providers =
+    deps.providers ??
+    createProviderRegistryFromEnv(env, { fetch: deps.providerFetch });
+  const actionExecutor =
+    deps.actionExecutor ??
+    createConnectedActionService({
+      store: deps.store,
+      secretsStore,
+      providers,
+      telemetryLogger: deps.telemetryLogger,
+      logError: (eventId) => {
+        if (eventId === "EVT-013") deps.logError?.("EVT-015");
+      },
+      logger: deps.logger,
+      now,
+      createId,
+    });
 
   async function appendAuditOnce(entry: ActionLogRecord): Promise<void> {
     const existing = await deps.store.findActionLogEntryById(entry.id);
@@ -744,6 +797,14 @@ export function createFriendThreadNegotiationProcessor(
       let escalationState: "needsApproval" | "blocked" | null = null;
       let escalationInfo: EscalationInfo | null = null;
       let pausedCount = 0;
+      let confirmedPlan: {
+        category: ActionCategory;
+        actionType: ApprovalActionType;
+        summary: string;
+        parameters?: Record<string, unknown>;
+        amountMinor: number | null;
+        amountCurrency: string | null;
+      } | null = null;
 
       for (const participant of sortedActive) {
         const context = ownerContexts.get(participant.accountId);
@@ -1161,6 +1222,19 @@ export function createFriendThreadNegotiationProcessor(
         );
         participantOutcomes.set(participant.accountId, effectiveState);
 
+        if (effectiveState === "confirmed") {
+          confirmedPlan = {
+            category,
+            actionType,
+            summary: summaryBase.slice(0, 1000),
+            ...(parsed.actionParameters !== undefined
+              ? { parameters: parsed.actionParameters }
+              : {}),
+            amountMinor: parsed.amountMinor ?? null,
+            amountCurrency: parsed.amountCurrency ?? null,
+          };
+        }
+
         if (
           effectiveState === "needsApproval" ||
           effectiveState === "blocked"
@@ -1308,6 +1382,85 @@ export function createFriendThreadNegotiationProcessor(
           locale: eventAccount.locale,
           properties: { friendThreadId: thread.id },
         });
+      }
+
+      // A confirmed scheduling/purchases plan executes real connected
+      // actions for participants who have a connected account, with
+      // results reported back to this thread (FEAT-008). No account ->
+      // nothing to execute; existing conversation-only threads stay
+      // unchanged.
+      if (
+        finalStatus === "confirmed" &&
+        confirmedPlan &&
+        (confirmedPlan.category === "scheduling" ||
+          confirmedPlan.category === "purchases")
+      ) {
+        const planAt = now();
+        const start = new Date(planAt.getTime() + 60 * 60_000);
+        start.setUTCMinutes(0, 0, 0);
+        const end = new Date(start.getTime() + 60 * 60_000);
+        const isPurchase = confirmedPlan.category === "purchases";
+        const connectedActionType = isPurchase
+          ? ("purchase" as const)
+          : ("calendarCreate" as const);
+        const parameters: Record<string, unknown> = isPurchase
+          ? {
+              ...(confirmedPlan.amountMinor !== null
+                ? { amountMinor: confirmedPlan.amountMinor }
+                : {}),
+              ...(confirmedPlan.amountCurrency !== null
+                ? { amountCurrency: confirmedPlan.amountCurrency }
+                : {}),
+              description: confirmedPlan.summary,
+              ...(confirmedPlan.parameters ?? {}),
+            }
+          : {
+              summary: confirmedPlan.summary,
+              description: thread.purpose,
+              start: start.toISOString(),
+              end: end.toISOString(),
+              ...(confirmedPlan.parameters ?? {}),
+            };
+        for (const participant of sortedActive) {
+          const context = ownerContexts.get(participant.accountId);
+          if (!context) continue;
+          const accounts = await deps.store.listConnectedAccountsForAccount(
+            participant.accountId,
+          );
+          const connectedAccount = accounts.find(
+            (account) =>
+              account.status === "connected" &&
+              (isPurchase ||
+                account.provider === "google" ||
+                account.provider === "microsoft"),
+          );
+          if (!connectedAccount) continue;
+          const others = sortedActive
+            .filter((row) => row.accountId !== participant.accountId)
+            .map((row) => ownerContexts.get(row.accountId)?.account.displayName)
+            .filter((name): name is string => typeof name === "string");
+          const counterparty = sortedActive.find(
+            (row) => row.accountId !== participant.accountId,
+          );
+          await actionExecutor.executeAction({
+            accountId: participant.accountId,
+            personalAgentId: participant.personalAgentId,
+            ownerSessionId: null,
+            friendThreadId: thread.id,
+            idempotencyKey: `thread-plan:${thread.id}:${job.idempotencyKey}:${participant.accountId}`,
+            actionType: connectedActionType,
+            targetSummary: confirmedPlan.summary,
+            parameters,
+            actionCategory: confirmedPlan.category,
+            counterpartyAccountId: counterparty?.accountId ?? null,
+            counterpartyLabel:
+              others.join(", ") || "Friend thread participants",
+            connectedAccountId: connectedAccount.id,
+            isContract: false,
+            amountMinor: confirmedPlan.amountMinor,
+            amountCurrency: confirmedPlan.amountCurrency,
+          });
+        }
       }
 
       await appendAuditOnce(

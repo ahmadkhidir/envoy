@@ -6,7 +6,13 @@ import {
   toApprovalRequestProjection,
   type ApprovalRequestProjection,
 } from "./projections.js";
-import type { ApprovalStatus } from "./repository.js";
+import type { ApprovalRequestRecord, ApprovalStatus } from "./repository.js";
+
+export type ApprovalDecisionCallback = (
+  request: ApprovalRequestRecord,
+  actor: ActorContext,
+  decision: "approved" | "denied",
+) => Promise<void>;
 
 /**
  * Approval requests (C-041..C-043, FEAT-007, NFR-019): the owner
@@ -19,7 +25,10 @@ import type { ApprovalStatus } from "./repository.js";
  * (the orchestrator's session-turn gate); nothing is seeded here.
  */
 
-export function createApprovalService(deps: CoreDeps) {
+export function createApprovalService(
+  deps: CoreDeps,
+  options: { onDecisionRecorded?: ApprovalDecisionCallback } = {},
+) {
   const { store, now, createId } = deps;
 
   return {
@@ -82,7 +91,7 @@ export function createApprovalService(deps: CoreDeps) {
             status === "approved"
               ? "You approved an action your personal agent requested."
               : "You denied an action your personal agent requested.",
-          outcome: "recorded",
+          outcome: status === "approved" ? "recorded" : "denied",
           undoStatus: "notApplicable",
           relatedEntryId: null,
           createdAt: at,
@@ -101,6 +110,14 @@ export function createApprovalService(deps: CoreDeps) {
         locale: actor.account.locale,
         properties: { approvalRequestId, decision: status },
       });
+      if (options.onDecisionRecorded) {
+        try {
+          await options.onDecisionRecorded(result.request, actor, status);
+        } catch {
+          // The recorded decision stands; the connected-action path logs
+          // its own failure outcome and never retries automatically.
+        }
+      }
       return toApprovalRequestProjection(result.request);
     },
   };
