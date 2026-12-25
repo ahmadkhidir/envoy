@@ -359,6 +359,7 @@ erDiagram
     "counterpartyLabel": {"type": "string", "maxLength": 200, "description": "Personal data. Counterparty visible to the owner in the approval request."},
     "amountMinor": {"type": "integer", "minimum": 0, "description": "Personal data. Financial amount in minor currency units, when the action has one."},
     "amountCurrency": {"type": "string", "pattern": "^[A-Z]{3}$", "description": "Personal data. Currency of amountMinor. Present exactly when amountMinor is present."},
+    "approvalReason": {"type": "string", "enum": ["highRisk", "overSpendLimit", "contract"], "description": "Reason the gated action requires owner approval under FEAT-007: high-risk action, purchase above the owner spend limit, or contract. Optional; present when approval is required by one of these gates."},
     "status": {"type": "string", "enum": ["pending", "approved", "denied"], "description": "Owner decision state. Pending never expires into approval."},
     "decidedAt": {"type": "string", "format": "date-time", "description": "Personal data. Time of the recorded owner decision. Present exactly when status is approved or denied."},
     "createdAt": {"type": "string", "format": "date-time", "description": "Creation time (UTC)."}

@@ -18,9 +18,9 @@
 
 | Component | Type | Purpose | Available On | Priority | Data Source |
 |---|---|---|---|---|---|
-| Action log list (List) | Data | Shows logged exchanges, actions, outcomes, and undo states newest first | All | — | `READ[ActionLogEntry(actorKind, summary, outcome, undoStatus, createdAt)]` |
+| Action log list (List) | Data | Shows logged exchanges, actions, outcomes, and undo states newest first; personal agent entries show {name}'s personal agent (AI), while system and support entries without a personal agent show no agent name | All | — | `READ[ActionLogEntry(actorKind, summary, outcome, undoStatus, createdAt)]; READ[Account(displayName)]` |
 | Open log entry | Action | Opens the selected entry detail below the list | All | Primary | `READ[ActionLogEntry]` |
-| Log entry detail (Card) | Display | Shows the selected entry summary, outcome, undo state, and linked subject references | All | — | `READ[ActionLogEntry(summary, outcome, undoStatus, relatedEntryId, ownerSessionId, friendThreadId, approvalRequestId, connectedActionId)]` |
+| Log entry detail (Card) | Display | Shows the selected entry summary, outcome, undo state, linked subject references, and the acting agent as {name}'s personal agent (AI) when a personal agent acted | All | — | `READ[ActionLogEntry(summary, outcome, undoStatus, relatedEntryId, ownerSessionId, friendThreadId, approvalRequestId, connectedActionId)]; READ[Account(displayName)]` |
 | Undo action | Action | Appends an undo entry for the selected eligible action where the provider supports undo | All | Secondary | `WRITE[ActionLogEntry(relatedEntryId, outcome, undoStatus)]` |
 
 ### States
