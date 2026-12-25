@@ -1,11 +1,13 @@
 x-contract-id: C-042
-x-contract-status: frozen
+x-contract-status: frozen-revision-1
 x-contract-entities:
 - ApprovalRequest
+- Account
 operationId: getApprovalRequest
 summary: Read one approval request.
 tags:
 - approvals
+description: 'The response is an ApprovalRequest plus requesterDisplayName, a server-resolved transport projection from Account.displayName (the owner of the requesting PersonalAgent), not a new ApprovalRequest entity property. approvalReason is carried via the emitted ApprovalRequest schema (change-request #124).'
 security:
 - bearerAuth: []
 parameters:
@@ -16,11 +18,58 @@ parameters:
     $ref: ../../schemas/ApprovalRequest.json#/properties/id
 responses:
   '200':
-    description: Approval request.
+    description: Approval request carrying the requesting personal agent owner's display name.
     content:
       application/json:
         schema:
-          $ref: ../../schemas/ApprovalRequest.json
+          type: object
+          additionalProperties: false
+          required:
+          - id
+          - accountId
+          - personalAgentId
+          - actionCategory
+          - actionType
+          - actionSummary
+          - counterpartyLabel
+          - status
+          - createdAt
+          - requesterDisplayName
+          properties:
+            id:
+              $ref: ../../schemas/ApprovalRequest.json#/properties/id
+            accountId:
+              $ref: ../../schemas/ApprovalRequest.json#/properties/accountId
+            personalAgentId:
+              $ref: ../../schemas/ApprovalRequest.json#/properties/personalAgentId
+            ownerSessionId:
+              $ref: ../../schemas/ApprovalRequest.json#/properties/ownerSessionId
+            friendThreadId:
+              $ref: ../../schemas/ApprovalRequest.json#/properties/friendThreadId
+            actionCategory:
+              $ref: ../../schemas/ApprovalRequest.json#/properties/actionCategory
+            actionType:
+              $ref: ../../schemas/ApprovalRequest.json#/properties/actionType
+            actionSummary:
+              $ref: ../../schemas/ApprovalRequest.json#/properties/actionSummary
+            counterpartyLabel:
+              $ref: ../../schemas/ApprovalRequest.json#/properties/counterpartyLabel
+            amountMinor:
+              $ref: ../../schemas/ApprovalRequest.json#/properties/amountMinor
+            amountCurrency:
+              $ref: ../../schemas/ApprovalRequest.json#/properties/amountCurrency
+            approvalReason:
+              $ref: ../../schemas/ApprovalRequest.json#/properties/approvalReason
+            status:
+              $ref: ../../schemas/ApprovalRequest.json#/properties/status
+            decidedAt:
+              $ref: ../../schemas/ApprovalRequest.json#/properties/decidedAt
+            createdAt:
+              $ref: ../../schemas/ApprovalRequest.json#/properties/createdAt
+            requesterDisplayName:
+              description: 'Transport-only projection: server-resolved Account.displayName of the owner whose PersonalAgent requested this approval; not an ApprovalRequest entity property.'
+              allOf:
+              - $ref: ../../schemas/Account.json#/properties/displayName
   '401':
     $ref: ../openapi.yaml#/components/responses/Unauthorized
   '404':
