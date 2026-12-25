@@ -113,6 +113,9 @@ const _targets = <(double, Brightness, String)>[
   (320.0, Brightness.dark, '320-dark'),
 ];
 
+// Fixture timestamps are local wall-clock (not .utc) so the screen's
+// toLocal() formatting renders identical times in every host timezone
+// (issue #54 determinism rule).
 FakeEnvoyApi _actionLogPopulated() {
   final api = FakeEnvoyApi();
   api.actionLogEntries = [
@@ -122,7 +125,7 @@ FakeEnvoyApi _actionLogPopulated() {
       outcome: 'approvalRequired',
       undoStatus: 'notApplicable',
       approvalRequestId: 'appr-1',
-      createdAt: DateTime.utc(2026, 12, 20, 10, 0),
+      createdAt: DateTime(2026, 12, 20, 10, 0),
     ),
     FakeEnvoyApi.actionLogEntry(
       id: 'log-2',
@@ -132,7 +135,7 @@ FakeEnvoyApi _actionLogPopulated() {
       outcome: 'completed',
       undoStatus: 'available',
       friendThreadId: 'thread-1',
-      createdAt: DateTime.utc(2026, 12, 20, 9, 52),
+      createdAt: DateTime(2026, 12, 20, 9, 52),
     ),
     FakeEnvoyApi.actionLogEntry(
       id: 'log-3',
@@ -140,7 +143,7 @@ FakeEnvoyApi _actionLogPopulated() {
       outcome: 'recorded',
       undoStatus: 'notApplicable',
       friendThreadId: 'thread-1',
-      createdAt: DateTime.utc(2026, 12, 20, 9, 45),
+      createdAt: DateTime(2026, 12, 20, 9, 45),
     ),
     FakeEnvoyApi.actionLogEntry(
       id: 'log-4',
@@ -149,7 +152,7 @@ FakeEnvoyApi _actionLogPopulated() {
           'confirmed memory.',
       outcome: 'completed',
       undoStatus: 'unavailable',
-      createdAt: DateTime.utc(2026, 12, 19, 16, 0),
+      createdAt: DateTime(2026, 12, 19, 16, 0),
     ),
   ];
   return api;

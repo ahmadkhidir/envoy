@@ -62,7 +62,7 @@ FakeEnvoyApi _seeded() {
       outcome: 'recorded',
       undoStatus: 'notApplicable',
       friendThreadId: 'thread-1',
-      createdAt: DateTime.utc(2026, 12, 20, 9, 40),
+      createdAt: DateTime(2026, 12, 20, 9, 40),
     ),
     FakeEnvoyApi.actionLogEntry(
       id: 'log-undoable',
@@ -70,7 +70,7 @@ FakeEnvoyApi _seeded() {
       outcome: 'completed',
       undoStatus: 'available',
       friendThreadId: 'thread-1',
-      createdAt: DateTime.utc(2026, 12, 20, 9, 50),
+      createdAt: DateTime(2026, 12, 20, 9, 50),
     ),
     FakeEnvoyApi.actionLogEntry(
       id: 'log-approval',
@@ -78,14 +78,14 @@ FakeEnvoyApi _seeded() {
       outcome: 'approvalRequired',
       undoStatus: 'notApplicable',
       approvalRequestId: 'appr-1',
-      createdAt: DateTime.utc(2026, 12, 20, 10, 0),
+      createdAt: DateTime(2026, 12, 20, 10, 0),
     ),
     FakeEnvoyApi.actionLogEntry(
       id: 'log-memory',
       summary: 'Saved quiet boutique hotels to confirmed memory.',
       outcome: 'completed',
       undoStatus: 'unavailable',
-      createdAt: DateTime.utc(2026, 12, 20, 9, 30),
+      createdAt: DateTime(2026, 12, 20, 9, 30),
     ),
   ];
   return api;
