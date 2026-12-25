@@ -1,11 +1,11 @@
 // Connected-account OAuth authorization-code seam (FEAT-008, C-045,
 // ADR-007). The app runs the system-browser authorization-code + PKCE
 // flow through flutter_appauth's authorization-only API and returns
-// the transport-only authorization code to C-045; provider tokens and
-// secrets never reach the device. Tests implement [OAuthAuthorizer]
-// directly; production uses the real AppAuth adapter with no mock
-// fallback, surfacing missing build configuration as an explicit
-// setup error.
+// the transport-only authorization code, PKCE verifier, and redirect
+// URI to C-045; provider tokens and secrets never reach the device.
+// Tests implement [OAuthAuthorizer] directly; production uses the real
+// AppAuth adapter with no mock fallback, surfacing missing build
+// configuration as an explicit setup error.
 
 import 'package:flutter/services.dart';
 import 'package:flutter_appauth/flutter_appauth.dart';
@@ -76,10 +76,27 @@ class OAuthAuthorizationException implements Exception {
   String toString() => 'OAuthAuthorizationException($message)';
 }
 
-/// Returns an authorization code for [provider], or null when the
-/// owner closed the browser without authorizing.
+/// Transport-only OAuth grant fields handed to C-045 (never stored on
+/// the device): authorization code, PKCE verifier, and the exact
+/// redirect URI used for the authorization request.
+class OAuthAuthorizationResult {
+  const OAuthAuthorizationResult({
+    required this.authorizationCode,
+    required this.codeVerifier,
+    required this.redirectUri,
+  });
+
+  final String authorizationCode;
+  final String codeVerifier;
+  final String redirectUri;
+}
+
+/// Returns the authorization-code PKCE handoff for [provider], or null
+/// when the owner closed the browser without authorizing.
 abstract class OAuthAuthorizer {
-  Future<String?> authorize(ConnectedAccountProvider provider);
+  Future<OAuthAuthorizationResult?> authorize(
+    ConnectedAccountProvider provider,
+  );
 }
 
 /// Real AppAuth adapter using the authorization-code-only method so
@@ -135,7 +152,9 @@ class FlutterAppAuthOAuthAuthorizer implements OAuthAuthorizer {
   }
 
   @override
-  Future<String?> authorize(ConnectedAccountProvider provider) async {
+  Future<OAuthAuthorizationResult?> authorize(
+    ConnectedAccountProvider provider,
+  ) async {
     final request = buildRequest(provider);
     try {
       final response = await appAuth.authorize(request);
@@ -145,7 +164,17 @@ class FlutterAppAuthOAuthAuthorizer implements OAuthAuthorizer {
           'The provider returned no authorization code.',
         );
       }
-      return code;
+      final codeVerifier = response.codeVerifier?.trim();
+      if (codeVerifier == null || codeVerifier.isEmpty) {
+        throw const OAuthAuthorizationException(
+          'The provider returned no PKCE verifier.',
+        );
+      }
+      return OAuthAuthorizationResult(
+        authorizationCode: code,
+        codeVerifier: codeVerifier,
+        redirectUri: request.redirectUrl.trim(),
+      );
     } on FlutterAppAuthUserCancelledException {
       return null;
     } on FlutterAppAuthPlatformException {

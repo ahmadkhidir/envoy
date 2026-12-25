@@ -277,7 +277,12 @@ describe("phase 4 connected accounts, actions, action log, and undo (FEAT-008/00
       method: "POST",
       url: "/connected-accounts",
       headers: auth(maya.accessToken),
-      payload: { provider: "google", authorizationCode: "auth-code-1" },
+      payload: {
+        provider: "google",
+        authorizationCode: "auth-code-1",
+        codeVerifier: "google-pkce-verifier-1",
+        redirectUri: "com.example.mobile:/oauthredirect",
+      },
     });
     expect(connected.statusCode).toBe(201);
     const projection = body<Record<string, unknown>>(connected);
@@ -291,6 +296,19 @@ describe("phase 4 connected accounts, actions, action log, and undo (FEAT-008/00
     expect(projection).not.toHaveProperty("externalAccountId");
     expect(JSON.stringify(projection)).not.toContain("google-access-token");
     expect(JSON.stringify(projection)).not.toContain("google-refresh-token");
+    expect(JSON.stringify(projection)).not.toContain("google-pkce-verifier-1");
+    expect(JSON.stringify(projection)).not.toContain(
+      "com.example.mobile:/oauthredirect",
+    );
+    const tokenExchange = harness.fetchCalls.find(
+      (call) => call.url === "https://oauth2.googleapis.com/token",
+    );
+    expect(tokenExchange?.body).toContain("grant_type=authorization_code");
+    expect(tokenExchange?.body).toContain("code=auth-code-1");
+    expect(tokenExchange?.body).toContain("code_verifier=google-pkce-verifier-1");
+    expect(tokenExchange?.body).toContain(
+      "redirect_uri=com.example.mobile%3A%2Foauthredirect",
+    );
 
     const stored = [...harness.store.connectedAccounts.values()][0];
     expect(stored?.secretReference).toBeTruthy();
@@ -321,7 +339,12 @@ describe("phase 4 connected accounts, actions, action log, and undo (FEAT-008/00
       method: "POST",
       url: "/connected-accounts",
       headers: auth(maya.accessToken),
-      payload: { provider: "google", authorizationCode: "auth-code-2" },
+      payload: {
+        provider: "google",
+        authorizationCode: "auth-code-2",
+        codeVerifier: "pkce-verifier-123",
+        redirectUri: "com.example.mobile:/oauthredirect",
+      },
     });
     expect(duplicate.statusCode).toBe(409);
 
@@ -374,7 +397,12 @@ describe("phase 4 connected accounts, actions, action log, and undo (FEAT-008/00
       method: "POST",
       url: "/connected-accounts",
       headers: auth(maya.accessToken),
-      payload: { provider: "google", authorizationCode: "code" },
+      payload: {
+        provider: "google",
+        authorizationCode: "code",
+        codeVerifier: "pkce-verifier-123",
+        redirectUri: "com.example.mobile:/oauthredirect",
+      },
     });
     expect(response.statusCode).toBe(500);
     const error = body<{ message: string }>(response);
@@ -387,11 +415,62 @@ describe("phase 4 connected accounts, actions, action log, and undo (FEAT-008/00
       method: "POST",
       url: "/connected-accounts",
       headers: auth(maya.accessToken),
-      payload: { provider: "microsoft", authorizationCode: "code" },
+      payload: {
+        provider: "microsoft",
+        authorizationCode: "code",
+        codeVerifier: "pkce-verifier-123",
+        redirectUri: "com.example.mobile:/oauthredirect",
+      },
     });
     expect(microsoft.statusCode).toBe(500);
     expect(body<{ message: string }>(microsoft).message).toContain(
       "MICROSOFT_CLIENT_ID",
+    );
+  });
+
+  it("C-045 requires codeVerifier and redirectUri and maps provider rejection to a clean 400 with no account stored", async () => {
+    const harness = await makeHarness({
+      fetchHandler: (call) =>
+        call.url === "https://oauth2.googleapis.com/token"
+          ? json(400, { error: "invalid_grant" })
+          : json(404, {}),
+    });
+    apps.push(harness.app);
+    const maya = await harness.signIn("maya@example.com", "Maya");
+
+    const missing = await harness.app.inject({
+      method: "POST",
+      url: "/connected-accounts",
+      headers: auth(maya.accessToken),
+      payload: { provider: "google", authorizationCode: "code" },
+    });
+    expect(missing.statusCode).toBe(400);
+    expect(harness.fetchCalls).toHaveLength(0);
+
+    const rejected = await harness.app.inject({
+      method: "POST",
+      url: "/connected-accounts",
+      headers: auth(maya.accessToken),
+      payload: {
+        provider: "google",
+        authorizationCode: "transport-code",
+        codeVerifier: "transport-verifier",
+        redirectUri: "com.example.mobile:/oauthredirect",
+      },
+    });
+    expect(rejected.statusCode).toBe(400);
+    const error = body<{ code: string; message: string }>(rejected);
+    expect(error.code).toBe("bad_request");
+    expect(error.message).not.toContain("transport-verifier");
+    expect(error.message).not.toContain("transport-code");
+    expect(error.message).not.toContain("google-secret");
+    expect(harness.store.connectedAccounts.size).toBe(0);
+    const tokenCall = harness.fetchCalls.find(
+      (call) => call.url === "https://oauth2.googleapis.com/token",
+    );
+    expect(tokenCall?.body).toContain("code_verifier=transport-verifier");
+    expect(tokenCall?.body).toContain(
+      "redirect_uri=com.example.mobile%3A%2Foauthredirect",
     );
   });
 
@@ -416,7 +495,12 @@ describe("phase 4 connected accounts, actions, action log, and undo (FEAT-008/00
       method: "POST",
       url: "/connected-accounts",
       headers: auth(maya.accessToken),
-      payload: { provider: "google", authorizationCode: "auth-code" },
+      payload: {
+        provider: "google",
+        authorizationCode: "auth-code",
+        codeVerifier: "pkce-verifier-123",
+        redirectUri: "com.example.mobile:/oauthredirect",
+      },
     });
     expect(connected.statusCode).toBe(201);
     const rule = await harness.app.inject({
@@ -606,7 +690,12 @@ describe("phase 4 connected accounts, actions, action log, and undo (FEAT-008/00
       method: "POST",
       url: "/connected-accounts",
       headers: auth(maya.accessToken),
-      payload: { provider: "google", authorizationCode: "code" },
+      payload: {
+        provider: "google",
+        authorizationCode: "code",
+        codeVerifier: "pkce-verifier-123",
+        redirectUri: "com.example.mobile:/oauthredirect",
+      },
     });
     const agent = await harness.store.findPersonalAgentByAccountId(maya.account.id);
     await harness.app.inject({
@@ -677,7 +766,12 @@ describe("phase 4 connected accounts, actions, action log, and undo (FEAT-008/00
       method: "POST",
       url: "/connected-accounts",
       headers: auth(maya.accessToken),
-      payload: { provider: "google", authorizationCode: "code" },
+      payload: {
+        provider: "google",
+        authorizationCode: "code",
+        codeVerifier: "pkce-verifier-123",
+        redirectUri: "com.example.mobile:/oauthredirect",
+      },
     });
     const agent = await harness.store.findPersonalAgentByAccountId(maya.account.id);
     const connectedAccount = [...harness.store.connectedAccounts.values()][0];
@@ -868,7 +962,12 @@ describe("phase 4 connected accounts, actions, action log, and undo (FEAT-008/00
       method: "POST",
       url: "/connected-accounts",
       headers: auth(maya.accessToken),
-      payload: { provider: "google", authorizationCode: "code" },
+      payload: {
+        provider: "google",
+        authorizationCode: "code",
+        codeVerifier: "pkce-verifier-123",
+        redirectUri: "com.example.mobile:/oauthredirect",
+      },
     });
     const agent = await harness.store.findPersonalAgentByAccountId(maya.account.id);
     const connectedAccount = [...harness.store.connectedAccounts.values()][0];
@@ -986,7 +1085,12 @@ describe("phase 4 connected accounts, actions, action log, and undo (FEAT-008/00
       method: "POST",
       url: "/connected-accounts",
       headers: auth(maya.accessToken),
-      payload: { provider: "google", authorizationCode: "code" },
+      payload: {
+        provider: "google",
+        authorizationCode: "code",
+        codeVerifier: "pkce-verifier-123",
+        redirectUri: "com.example.mobile:/oauthredirect",
+      },
     });
     const agent = await harness.store.findPersonalAgentByAccountId(maya.account.id);
     const connectedAccount = [...harness.store.connectedAccounts.values()][0];
@@ -1094,7 +1198,12 @@ describe("phase 4 connected accounts, actions, action log, and undo (FEAT-008/00
       method: "POST",
       url: "/connected-accounts",
       headers: auth(maya.accessToken),
-      payload: { provider: "google", authorizationCode: "code" },
+      payload: {
+        provider: "google",
+        authorizationCode: "code",
+        codeVerifier: "pkce-verifier-123",
+        redirectUri: "com.example.mobile:/oauthredirect",
+      },
     });
     await harness.app.inject({
       method: "POST",

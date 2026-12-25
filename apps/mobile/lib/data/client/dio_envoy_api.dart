@@ -585,16 +585,12 @@ class DioEnvoyApi implements EnvoyApi {
 
   @override
   Future<ConnectConnectedAccountResponse> connectConnectedAccount(
-    ConnectedAccountProvider provider,
-    String authorizationCode,
+    ConnectConnectedAccountRequest request,
   ) {
     return _guard(() async {
       final response = await dio.post<Map<String, dynamic>>(
         '/connected-accounts',
-        data: ConnectConnectedAccountRequest(
-          provider: provider,
-          authorizationCode: authorizationCode,
-        ).toJson(),
+        data: request.toJson(),
       );
       return ConnectConnectedAccountResponse.fromJson(response.data!);
     });

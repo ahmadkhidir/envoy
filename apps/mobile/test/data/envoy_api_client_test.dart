@@ -258,6 +258,47 @@ void main() {
       );
     });
 
+    test(
+      'C-045 connect posts authorization code, PKCE verifier, and redirect URI',
+      () async {
+        final store = await _signedInStore(InMemoryTokenStorage());
+        final adapter = _FakeAdapter((req) async {
+          expect(req.headers.value('Authorization'), 'Bearer access-1');
+          expect(req.method, 'POST');
+          expect(req.path, '/connected-accounts');
+          expect(req.body, {
+            'provider': 'google',
+            'authorizationCode': 'auth-code-1',
+            'codeVerifier': 'pkce-verifier-1',
+            'redirectUri': 'com.example.mobile:/oauthredirect',
+          });
+          return _json(201, {
+            'id': 'conn-1',
+            'accountId': 'me-1',
+            'provider': 'google',
+            'providerAccountLabel': 'me@gmail.com',
+            'status': 'connected',
+            'connectedAt': '2026-12-25T10:00:00.000Z',
+            'updatedAt': '2026-12-25T10:00:00.000Z',
+          });
+        });
+        final client = _client(adapter, store);
+
+        final response = await client.connectConnectedAccount(
+          const ConnectConnectedAccountRequest(
+            provider: ConnectedAccountProvider.google,
+            authorizationCode: 'auth-code-1',
+            codeVerifier: 'pkce-verifier-1',
+            redirectUri: 'com.example.mobile:/oauthredirect',
+          ),
+        );
+
+        expect(response.id, 'conn-1');
+        expect(response.providerAccountLabel, 'me@gmail.com');
+        expect(response.status, ConnectedAccountStatus.connected);
+      },
+    );
+
     test('C-011 consent response posts the wire status', () async {
       final store = await _signedInStore(InMemoryTokenStorage());
       final adapter = _FakeAdapter((req) async {

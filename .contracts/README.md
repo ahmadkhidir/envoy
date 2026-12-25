@@ -73,4 +73,6 @@ generated: regenerate with `scaffold.mjs entities --emit` and never edit one by 
 | C-051 | `POST /action-log/{actionLogEntryId}/undo` | Mobile App → Core Service | ActionLogEntry, ConnectedAction | [`api/paths/C-051-undo-action-log-entry.yaml`](api/paths/C-051-undo-action-log-entry.yaml) |
 | C-052 | `POST /safety-reports` | Mobile App → Core Service | SafetyReport | [`api/paths/C-052-create-safety-report.yaml`](api/paths/C-052-create-safety-report.yaml) |
 
+`C-045` is `frozen-revision-1` (change-request #119): its request body carries transport-only `codeVerifier` and `redirectUri`; no entity fields changed.
+
 

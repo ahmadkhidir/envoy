@@ -186,10 +186,12 @@ const addThreadParticipantBody = {
 const connectConnectedAccountBody = {
   type: "object",
   additionalProperties: false,
-  required: ["provider", "authorizationCode"],
+  required: ["provider", "authorizationCode", "codeVerifier", "redirectUri"],
   properties: {
     provider: { type: "string", enum: ["google", "microsoft"] },
     authorizationCode: { type: "string", minLength: 1 },
+    codeVerifier: { type: "string", minLength: 1 },
+    redirectUri: { type: "string", minLength: 1 },
   },
 } as const;
 
@@ -845,7 +847,12 @@ export function registerCoreRoutes<
   );
 
   app.post<{
-    Body: { provider: string; authorizationCode: string };
+    Body: {
+      provider: string;
+      authorizationCode: string;
+      codeVerifier: string;
+      redirectUri: string;
+    };
   }>(
     "/connected-accounts",
     { preHandler: requireActor, schema: { body: connectConnectedAccountBody } },

@@ -241,8 +241,16 @@ void main() {
     expect(api.oauthAttempts, 1);
     expect(api.oauthProviders.single, ConnectedAccountProvider.google);
     expect(api.connectAttempts.length, 1);
-    expect(api.connectAttempts.single.$1, ConnectedAccountProvider.google);
-    expect(api.connectAttempts.single.$2, 'auth-code-123');
+    expect(
+      api.connectAttempts.single.provider,
+      ConnectedAccountProvider.google,
+    );
+    expect(api.connectAttempts.single.authorizationCode, 'auth-code-123');
+    expect(api.connectAttempts.single.codeVerifier, 'code-verifier-123');
+    expect(
+      api.connectAttempts.single.redirectUri,
+      'com.example.mobile:/oauthredirect',
+    );
     expect(api.connectedAccounts.length, 1);
     expect(find.textContaining('me@gmail.com'), findsOneWidget);
     expect(find.text(AppStrings.connectDone), findsOneWidget);
@@ -258,7 +266,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.oauthProviders.single, ConnectedAccountProvider.microsoft);
-    expect(api.connectAttempts.single.$1, ConnectedAccountProvider.microsoft);
+    expect(
+      api.connectAttempts.single.provider,
+      ConnectedAccountProvider.microsoft,
+    );
+    expect(api.connectAttempts.single.codeVerifier, 'code-verifier-123');
+    expect(
+      api.connectAttempts.single.redirectUri,
+      'com.example.mobile:/oauthredirect',
+    );
     expect(find.textContaining('me@outlook.com'), findsOneWidget);
   });
 
@@ -278,7 +294,10 @@ void main() {
 
     expect(api.oauthAttempts, 1);
     expect(api.connectAttempts.length, 1);
-    expect(api.connectAttempts.single.$1, ConnectedAccountProvider.google);
+    expect(
+      api.connectAttempts.single.provider,
+      ConnectedAccountProvider.google,
+    );
     expect(
       find.textContaining('Connected accounts are not available yet.'),
       findsOneWidget,

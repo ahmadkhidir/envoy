@@ -22,6 +22,11 @@ function envValue(source: EnvSource, ...names: string[]): string | undefined {
 export interface OAuthConfig {
   clientId: string;
   clientSecret: string;
+  /**
+   * Legacy env value kept for operator config compatibility. C-045
+   * token exchange uses the request's transport-only redirectUri so
+   * it matches the exact URI used for authorization.
+   */
   redirectUri: string;
   tenantId: string;
 }

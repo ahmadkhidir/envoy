@@ -1,12 +1,12 @@
 x-contract-id: C-045
-x-contract-status: frozen
+x-contract-status: frozen-revision-1
 x-contract-entities:
 - ConnectedAccount
 operationId: connectConnectedAccount
 summary: Connect a Google or Microsoft account.
 tags:
 - connected-accounts
-description: 'The mobile app holds no connected-account secrets. authorizationCode is transport-only: exchanged server-side with the provider; credential values stay in the Secrets Store and secretReference is server-derived, never sent by the client.'
+description: 'The mobile app holds no connected-account secrets. authorizationCode, codeVerifier, and redirectUri are transport-only OAuth grant fields: exchanged server-side with the provider, never stored, logged, or returned; credential values stay in the Secrets Store and secretReference is server-derived, never sent by the client.'
 security:
 - bearerAuth: []
 requestBody:
@@ -19,12 +19,22 @@ requestBody:
         required:
         - provider
         - authorizationCode
+        - codeVerifier
+        - redirectUri
         properties:
           provider:
             $ref: ../../schemas/ConnectedAccount.json#/properties/provider
           authorizationCode:
             type: string
             description: 'Transport-only: provider authorization code exchanged by the Core Service.'
+          codeVerifier:
+            type: string
+            minLength: 1
+            description: 'Transport-only: PKCE code verifier returned by the authorization response and sent with the authorization code to the provider token endpoint; never stored, logged, or returned.'
+          redirectUri:
+            type: string
+            minLength: 1
+            description: 'Transport-only: redirect URI used for the authorization request; sent with the authorization code to the provider token endpoint and never stored, logged, or returned.'
 responses:
   '201':
     description: Connected account.

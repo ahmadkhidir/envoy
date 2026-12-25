@@ -151,7 +151,7 @@ class FakeEnvoyApi
   final List<(String, UpdateConfirmedMemoryRequest)> updatedMemories = [];
   final List<String> deletedMemories = [];
   final List<(String, ApprovalRequestStatus)> approvalDecisions = [];
-  final List<(ConnectedAccountProvider, String)> connectAttempts = [];
+  final List<ConnectConnectedAccountRequest> connectAttempts = [];
   final List<String> disconnectAttempts = [];
   String? lastSearchQuery;
   int _sessionSeq = 0;
@@ -166,6 +166,8 @@ class FakeEnvoyApi
   bool oauthConfigured = true;
   bool oauthCancelled = false;
   String oauthCode = 'auth-code-123';
+  String oauthCodeVerifier = 'code-verifier-123';
+  String oauthRedirectUri = 'com.example.mobile:/oauthredirect';
   Object? oauthFailure;
   List<String>? oauthMissingVariables;
   int oauthAttempts = 0;
@@ -1259,11 +1261,11 @@ class FakeEnvoyApi
 
   @override
   Future<ConnectConnectedAccountResponse> connectConnectedAccount(
-    ConnectedAccountProvider provider,
-    String authorizationCode,
+    ConnectConnectedAccountRequest request,
   ) async {
+    final provider = request.provider;
     calls.add('connectConnectedAccount:${provider.wireValue}');
-    connectAttempts.add((provider, authorizationCode));
+    connectAttempts.add(request);
     if (connectFailures.isNotEmpty) throw connectFailures.removeAt(0);
     final created = ConnectConnectedAccountResponse(
       id: 'connected-${_accountSeq++}',
@@ -1429,7 +1431,9 @@ class FakeEnvoyApi
   }
 
   @override
-  Future<String?> authorize(ConnectedAccountProvider provider) async {
+  Future<OAuthAuthorizationResult?> authorize(
+    ConnectedAccountProvider provider,
+  ) async {
     oauthAttempts++;
     oauthProviders.add(provider);
     if (oauthFailure != null) throw oauthFailure!;
@@ -1447,7 +1451,11 @@ class FakeEnvoyApi
       );
     }
     if (oauthCancelled) return null;
-    return oauthCode;
+    return OAuthAuthorizationResult(
+      authorizationCode: oauthCode,
+      codeVerifier: oauthCodeVerifier,
+      redirectUri: oauthRedirectUri,
+    );
   }
 
   @override

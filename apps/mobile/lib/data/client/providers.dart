@@ -866,17 +866,26 @@ class AgentControlsNotifier extends AsyncNotifier<AgentControlsData> {
     return saved;
   }
 
-  /// C-045 connect a provider account. The authorization code is
-  /// transport-only and never stored client-side (NFR-015);
-  /// failures surface as contract errors, never fake success
-  /// (server endpoint lands in Phase 4).
+  /// C-045 connect a provider account. The authorization code, PKCE
+  /// verifier, and redirect URI are transport-only and never stored
+  /// client-side (NFR-015); failures surface as contract errors, never
+  /// fake success.
   Future<ConnectConnectedAccountResponse> connectAccount(
     ConnectedAccountProvider provider,
     String authorizationCode,
+    String codeVerifier,
+    String redirectUri,
   ) async {
     final connected = await ref
         .read(apiProvider)
-        .connectConnectedAccount(provider, authorizationCode);
+        .connectConnectedAccount(
+          ConnectConnectedAccountRequest(
+            provider: provider,
+            authorizationCode: authorizationCode,
+            codeVerifier: codeVerifier,
+            redirectUri: redirectUri,
+          ),
+        );
     final current = state.value;
     if (current != null) {
       _replaceData(

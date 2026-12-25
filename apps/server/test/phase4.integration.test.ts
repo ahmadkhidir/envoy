@@ -188,9 +188,21 @@ describeIntegration("phase 4 connected actions + action log (Postgres)", () => {
       method: "POST",
       url: "/connected-accounts",
       headers: auth,
-      payload: { provider: "google", authorizationCode: "pg-code" },
+      payload: {
+        provider: "google",
+        authorizationCode: "pg-code",
+        codeVerifier: "pg-verifier",
+        redirectUri: "com.example.mobile:/oauthredirect",
+      },
     });
     expect(connected.statusCode).toBe(201);
+    const tokenCall = fetchCalls.find(
+      (call) => call.url === "https://oauth2.googleapis.com/token",
+    );
+    expect(tokenCall?.body).toContain("code_verifier=pg-verifier");
+    expect(tokenCall?.body).toContain(
+      "redirect_uri=com.example.mobile%3A%2Foauthredirect",
+    );
     const accountProjection = connected.json() as Record<string, unknown>;
     expect(accountProjection).not.toHaveProperty("secretReference");
     expect(accountProjection).not.toHaveProperty("externalAccountId");
