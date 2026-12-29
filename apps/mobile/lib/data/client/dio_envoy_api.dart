@@ -24,6 +24,7 @@ class DioEnvoyApi implements EnvoyApi {
       responseType: ResponseType.json,
     );
     this.dio.interceptors.add(_AuthInterceptor(this));
+    this.dio.interceptors.add(_EmptyJsonBodyInterceptor());
   }
 
   factory DioEnvoyApi.defaultClient() => DioEnvoyApi();
@@ -135,7 +136,7 @@ class DioEnvoyApi implements EnvoyApi {
   @override
   Future<void> signOut() async {
     try {
-      await dio.post<void>('/auth/sign-out');
+      await dio.post<void>('/auth/sign-out', data: const <String, dynamic>{});
     } finally {
       await store.clear();
     }
@@ -155,10 +156,13 @@ class DioEnvoyApi implements EnvoyApi {
   @override
   Future<PersonalAgent> provisionPersonalAgent() {
     // C-006 is idempotent: a repeat returns the existing agent and
-    // never creates a second one (FEAT-001).
+    // never creates a second one (FEAT-001). The contract has no request
+    // body, but Fastify rejects an empty application/json body, so send
+    // an explicit empty object.
     return _guard(() async {
       final response = await dio.post<Map<String, dynamic>>(
         '/me/personal-agent',
+        data: const <String, dynamic>{},
       );
       return PersonalAgent.fromJson(response.data!);
     });
@@ -229,6 +233,7 @@ class DioEnvoyApi implements EnvoyApi {
     return _guard(() async {
       final response = await dio.post<Map<String, dynamic>>(
         '/friendships/$friendshipId/block',
+        data: const <String, dynamic>{},
       );
       return BlockFriendshipResponse.fromJson(response.data!);
     });
@@ -324,7 +329,10 @@ class DioEnvoyApi implements EnvoyApi {
   @override
   Future<OwnerSession> createOwnerSession() {
     return _guard(() async {
-      final response = await dio.post<Map<String, dynamic>>('/owner-sessions');
+      final response = await dio.post<Map<String, dynamic>>(
+        '/owner-sessions',
+        data: const <String, dynamic>{},
+      );
       return OwnerSession.fromJson(response.data!);
     });
   }
@@ -626,6 +634,25 @@ class DioEnvoyApi implements EnvoyApi {
           )
           .toList();
     });
+  }
+}
+
+/// Fastify rejects an empty body when Content-Type is application/json.
+/// Bodyless POST/PUT/PATCH contracts (C-003, C-006, C-012, C-018, C-051)
+/// therefore carry an explicit empty JSON object; this guards every
+/// feature adapter sharing [DioEnvoyApi.dio].
+class _EmptyJsonBodyInterceptor extends Interceptor {
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    final method = options.method.toUpperCase();
+    final bodyMethod = method == 'POST' || method == 'PUT' || method == 'PATCH';
+    final contentType = options.contentType;
+    final jsonContent =
+        contentType == null || contentType.startsWith(Headers.jsonContentType);
+    if (bodyMethod && options.data == null && jsonContent) {
+      options.data = const <String, dynamic>{};
+    }
+    handler.next(options);
   }
 }
 
