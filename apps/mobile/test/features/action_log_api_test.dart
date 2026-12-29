@@ -13,10 +13,11 @@ import 'package:mobile/data/envoy_models.dart';
 import 'package:mobile/features/action_log/action_log_api.dart';
 
 class _Recorded {
-  _Recorded(this.method, this.path, this.headers);
+  _Recorded(this.method, this.path, this.headers, this.body);
   final String method;
   final String path;
   final Headers headers;
+  final Object? body;
 }
 
 class _FakeAdapter implements HttpClientAdapter {
@@ -30,12 +31,21 @@ class _FakeAdapter implements HttpClientAdapter {
     Stream<List<int>>? requestStream,
     Future<void>? cancelFuture,
   ) async {
+    Object? body;
+    if (requestStream != null) {
+      final bytes = await requestStream.fold<List<int>>(
+        <int>[],
+        (acc, chunk) => acc..addAll(chunk),
+      );
+      if (bytes.isNotEmpty) body = jsonDecode(utf8.decode(bytes));
+    }
     final recorded = _Recorded(
       options.method,
       options.path,
       Headers.fromMap(
         options.headers.map((k, v) => MapEntry(k, [v.toString()])),
       ),
+      body,
     );
     requests.add(recorded);
     return handler(recorded);
@@ -127,9 +137,14 @@ void main() {
     expect(entry.actorDisplayName, 'Elena Vance');
   });
 
-  test('C-051 posts undo and parses the appended entry', () async {
+  test('C-051 posts undo with an empty JSON object', () async {
     final adapter = _FakeAdapter((req) async {
       expect(req.method, 'POST');
+      expect(
+        req.headers.value(Headers.contentTypeHeader),
+        Headers.jsonContentType,
+      );
+      expect(req.body, <String, dynamic>{});
       return _json(
         200,
         _entry(

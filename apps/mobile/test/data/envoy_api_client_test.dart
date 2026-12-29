@@ -100,6 +100,23 @@ Map<String, Object?> _approval({
   'requesterDisplayName': requesterDisplayName,
 };
 
+Map<String, Object?> _personalAgent() => {
+  'id': 'agent-1',
+  'accountId': 'me-1',
+  'status': 'active',
+  'createdAt': '2026-12-20T00:00:00.000Z',
+  'updatedAt': '2026-12-20T00:00:00.000Z',
+};
+
+Map<String, Object?> _ownerSession() => {
+  'id': 'session-1',
+  'accountId': 'me-1',
+  'personalAgentId': 'agent-1',
+  'status': 'active',
+  'createdAt': '2026-12-20T00:00:00.000Z',
+  'updatedAt': '2026-12-20T00:00:00.000Z',
+};
+
 Map<String, Object?> _friendship() => {
   'id': 'fs-1',
   'accountAId': 'me-1',
@@ -150,6 +167,74 @@ void main() {
       expect(storage.values['envoy_access_token'], 'access-1');
       expect(storage.values['envoy_refresh_token'], 'refresh-1');
     });
+
+    test(
+      'C-006 provisioning posts an empty JSON object and parses 200/201',
+      () async {
+        for (final status in [200, 201]) {
+          final store = await _signedInStore(InMemoryTokenStorage());
+          final adapter = _FakeAdapter((req) async {
+            expect(req.method, 'POST');
+            expect(req.path, '/me/personal-agent');
+            expect(
+              req.headers.value(Headers.contentTypeHeader),
+              Headers.jsonContentType,
+            );
+            expect(req.body, <String, dynamic>{});
+            return _json(status, _personalAgent());
+          });
+          final client = _client(adapter, store);
+
+          final agent = await client.provisionPersonalAgent();
+
+          expect(agent.id, 'agent-1');
+          expect(agent.accountId, 'me-1');
+          expect(agent.status, PersonalAgentStatus.active);
+        }
+      },
+    );
+
+    test(
+      'C-003, C-012, C-018 bodyless POSTs send an empty JSON object',
+      () async {
+        final store = await _signedInStore(InMemoryTokenStorage());
+        final adapter = _FakeAdapter((req) async {
+          expect(req.method, 'POST');
+          expect(
+            req.headers.value(Headers.contentTypeHeader),
+            Headers.jsonContentType,
+          );
+          expect(req.body, <String, dynamic>{});
+          switch (req.path) {
+            case '/auth/sign-out':
+              return ResponseBody.fromString('', 204);
+            case '/friendships/fs-1/block':
+              return _json(200, {
+                ..._friendship(),
+                'status': 'blocked',
+                'blockedByAccountId': 'me-1',
+              });
+            case '/owner-sessions':
+              return _json(201, _ownerSession());
+            default:
+              fail('unexpected path ${req.path}');
+          }
+        });
+        final client = _client(adapter, store);
+
+        final session = await client.createOwnerSession();
+        final blocked = await client.blockFriendship('fs-1');
+        await client.signOut();
+
+        expect(session.id, 'session-1');
+        expect(blocked.status, FriendshipStatus.blocked);
+        expect(adapter.requests.map((r) => r.path), [
+          '/owner-sessions',
+          '/friendships/fs-1/block',
+          '/auth/sign-out',
+        ]);
+      },
+    );
 
     test('saved session restores from secure storage on load', () async {
       final storage = InMemoryTokenStorage();
